@@ -2,13 +2,34 @@
 {% block title %}Панель{% endblock %}
 {% block content %}
 <h1>Панель администратора</h1>
-<ul>
-  <li><a href="{% url 'panel_products' %}">Товары</a></li>
-  <li><a href="{% url 'panel_orders' %}">Заказы</a></li>
-  <li><a href="{% url 'panel_users' %}">Пользователи</a></li>
-  <li><a href="{% url 'journal' %}">Журнал ИБ</a></li>
-  <li><a href="{% url 'incidents' %}">Инциденты</a></li>
-  <li><a href="{% url 'risks' %}">Активы и риски</a></li>
-  <li><a href="{% url 'manager_requests' %}">Обращения</a></li>
-</ul>
+<div class="grid">
+  <a class="card hub" href="{% url 'panel_products' %}">
+    <h3>Товары</h3>
+    <p class="meta">Цены, наличие и карточки каталога.</p>
+  </a>
+  <a class="card hub" href="{% url 'panel_orders' %}">
+    <h3>Заказы</h3>
+    <p class="meta">Статусы и состав заказов покупателей.</p>
+  </a>
+  <a class="card hub" href="{% url 'panel_users' %}">
+    <h3>Пользователи</h3>
+    <p class="meta">Роли: покупатель, менеджер, администратор.</p>
+  </a>
+  <a class="card hub" href="{% url 'journal' %}">
+    <h3>Журнал ИБ</h3>
+    <p class="meta">Входы, выходы и отказы в доступе.</p>
+  </a>
+  <a class="card hub" href="{% url 'incidents' %}">
+    <h3>Инциденты</h3>
+    <p class="meta">Подбор пароля и слишком крупный заказ.</p>
+  </a>
+  <a class="card hub" href="{% url 'risks' %}">
+    <h3>Активы и риски</h3>
+    <p class="meta">Что защищаем и какой балл риска.</p>
+  </a>
+  <a class="card hub" href="{% url 'manager_requests' %}">
+    <h3>Обращения</h3>
+    <p class="meta">Заявки с формы на сайте.</p>
+  </a>
+</div>
 {% endblock %}
