@@ -203,8 +203,9 @@ tr:hover td { background: #fffaf3; }
 .note {
   background: var(--warn);
   border: 1px solid var(--line);
-  padding: 12px;
-  border-radius: 8px;
+  padding: 16px;
+  border-radius: 16px;
+  margin: 0;
 }
 .errorlist { color: var(--danger); padding-left: 18px; margin: 4px 0; }
 .stock-yes { color: var(--accent-2); font-weight: 600; }
