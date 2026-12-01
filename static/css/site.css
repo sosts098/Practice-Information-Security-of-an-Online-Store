@@ -65,6 +65,7 @@ img { max-width: 100%; height: auto; }
   border-radius: 8px;
   padding: 6px 10px;
 }
+.version { margin: 12px 0 0; font-size: 0.85rem; color: var(--muted); letter-spacing: 0.02em; }
 .crumbs { font-size: 0.9rem; margin: 16px 0; color: var(--muted); }
 .crumbs a { color: var(--muted); }
 .msgs { list-style: none; padding: 0; margin: 0 0 16px; }
