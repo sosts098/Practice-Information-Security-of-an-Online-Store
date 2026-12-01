@@ -2,12 +2,27 @@
 {% block title %}Кабинет{% endblock %}
 {% block content %}
 <h1>Личный кабинет</h1>
-<p>Вы вошли как {{ user.username }}, роль: {{ role }}.</p>
-<ul>
-  <li><a href="{% url 'cabinet_orders' %}">Мои заказы</a></li>
-  <li><a href="{% url 'cabinet_reviews' %}">Мои отзывы</a></li>
-  <li><a href="{% url 'cabinet_messages' %}">Сообщения по заказам</a></li>
-  <li><a href="{% url 'cabinet_addresses' %}">Адреса доставки</a></li>
-  <li><a href="{% url 'catalog' %}">Вернуться в каталог</a></li>
-</ul>
+<p class="meta">Вы вошли как {{ user.username }}, роль: {{ role }}.</p>
+<div class="grid">
+  <a class="card hub" href="{% url 'cabinet_orders' %}">
+    <h3>Мои заказы</h3>
+    <p class="meta">Статус, состав и выгрузка справки.</p>
+  </a>
+  <a class="card hub" href="{% url 'cabinet_reviews' %}">
+    <h3>Мои отзывы</h3>
+    <p class="meta">Оценки товаров, которые уже купили.</p>
+  </a>
+  <a class="card hub" href="{% url 'cabinet_messages' %}">
+    <h3>Сообщения</h3>
+    <p class="meta">Переписка с магазином по заказу.</p>
+  </a>
+  <a class="card hub" href="{% url 'cabinet_addresses' %}">
+    <h3>Адреса</h3>
+    <p class="meta">Куда привезти следующий заказ.</p>
+  </a>
+  <a class="card hub" href="{% url 'catalog' %}">
+    <h3>Каталог</h3>
+    <p class="meta">Вернуться к маслам и присадкам.</p>
+  </a>
+</div>
 {% endblock %}
