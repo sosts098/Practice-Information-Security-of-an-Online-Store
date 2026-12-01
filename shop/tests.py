@@ -31,6 +31,15 @@ class ShopTests(TestCase):
         client.login(username="buyer2", password="Parol-Buyer-26")
         response = client.get("/panel/")
         self.assertEqual(response.status_code, 403)
+        self.assertContains(response, "не для вашей роли", status_code=403)
+
+    def test_order_without_address_keeps_cart(self):
+        client = Client()
+        client.login(username="buyer2", password="Parol-Buyer-26")
+        client.post("/cart/add/maslo-test/")
+        response = client.post("/cart/order/", {"phone": "", "address": "", "comment": ""}, follow=True)
+        self.assertContains(response, "Заполните телефон и адрес")
+        self.assertEqual(Order.objects.filter(user=self.buyer).count(), 0)
 
     def test_order_flow(self):
         client = Client()
