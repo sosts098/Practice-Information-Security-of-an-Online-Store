@@ -24,9 +24,15 @@
   </aside>
 </article>
 <h2>Отзывы о товаре</h2>
+<div class="grid">
 {% for rev in reviews %}
-  <p><strong>{{ rev.author_name }}</strong> — {{ rev.rating }}/5<br>{{ rev.text }}</p>
+  <article class="card">
+    <h3>{{ rev.author_name }}</h3>
+    <p class="price">{{ rev.rating }} из 5</p>
+    <p>{{ rev.text }}</p>
+  </article>
 {% empty %}
-  <p>Отзывов по этой позиции ещё нет.</p>
+  <p class="note">Отзывов по этой позиции ещё нет.</p>
 {% endfor %}
+</div>
 {% endblock %}
