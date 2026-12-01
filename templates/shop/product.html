@@ -1,16 +1,27 @@
 {% extends "base.html" %}
 {% block title %}{{ item.name }}{% endblock %}
 {% block content %}
-<article>
-  <h1>{{ item.name }}</h1>
-  <p>{{ item.brand }}{% if item.volume %} · {{ item.volume }}{% endif %} · {{ item.category.name }}</p>
-  <p class="price">{% if item.old_price %}<span class="old">{{ item.old_price }} ₽</span>{% endif %}{{ item.price }} ₽</p>
-  <p>{{ item.description }}</p>
-  {% if user.is_authenticated %}
-    <form method="post" action="{% url 'cart_add' item.slug %}">{% csrf_token %}<button type="submit">В корзину</button></form>
-  {% else %}
-    <p><a href="{% url 'login' %}">Войдите</a>, чтобы положить товар в корзину.</p>
-  {% endif %}
+<article class="split">
+  <div>
+    {% with shot=item.images.all|first %}
+      {% if shot and shot.image %}
+        <img class="product-photo" src="{{ shot.image.url }}" alt="{{ item.name }}">
+      {% endif %}
+    {% endwith %}
+    <h1>{{ item.name }}</h1>
+    <p class="meta">{{ item.brand }}{% if item.volume %} · {{ item.volume }}{% endif %} · {{ item.category.name }}</p>
+    <p>{{ item.description }}</p>
+  </div>
+  <aside class="side">
+    <p class="price">{% if item.old_price %}<span class="old">{{ item.old_price }} ₽</span>{% endif %}{{ item.price }} ₽</p>
+    <p class="{% if item.in_stock %}stock-yes{% else %}stock-no{% endif %}">{% if item.in_stock %}В наличии{% else %}Под заказ{% endif %}</p>
+    {% if user.is_authenticated %}
+      <form method="post" action="{% url 'cart_add' item.slug %}">{% csrf_token %}<button type="submit">В корзину</button></form>
+    {% else %}
+      <p><a class="btn" href="{% url 'login' %}">В корзину</a></p>
+      <p class="meta">Войдите, чтобы положить товар в корзину.</p>
+    {% endif %}
+  </aside>
 </article>
 <h2>Отзывы о товаре</h2>
 {% for rev in reviews %}

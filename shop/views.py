@@ -35,7 +35,7 @@ def _crumbs(request, items):
 def home(request):
     _crumbs(request, [])
     request.crumbs = [("Главная", "/")]
-    goods = Product.objects.filter(in_stock=True)[:8]
+    goods = Product.objects.filter(in_stock=True).prefetch_related("images")[:8]
     return render(request, "shop/home.html", {"goods": goods})
 
 
@@ -54,7 +54,7 @@ def catalog(request):
 def category(request, slug):
     cat = get_object_or_404(Category, slug=slug)
     _crumbs(request, [("Каталог", "/catalog/"), (cat.name, request.path)])
-    goods = cat.products.all()
+    goods = cat.products.prefetch_related("images")
     return render(request, "shop/category.html", {"cat": cat, "goods": goods})
 
 
