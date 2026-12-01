@@ -196,8 +196,11 @@ def cart_view(request):
 def cart_order(request):
     rows = list(CartItem.objects.filter(user=request.user).select_related("product"))
     form = OrderForm(request.POST)
-    if not rows or not form.is_valid():
-        messages.error(request, "Корзина пустая или форма не заполнена.")
+    if not rows:
+        messages.error(request, "Корзина пустая.")
+        return redirect("cart")
+    if not form.is_valid():
+        messages.error(request, "Заполните телефон и адрес, товар в корзине я не сбрасываю.")
         return redirect("cart")
     total = cart_total(rows)
     order = Order.objects.create(

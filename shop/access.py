@@ -3,7 +3,7 @@
 from functools import wraps
 
 from django.contrib.auth.views import redirect_to_login
-from django.http import HttpResponseForbidden
+from django.shortcuts import render
 
 from isms.models import AuditEvent
 
@@ -34,7 +34,10 @@ def need_roles(*roles):
                     ok=False,
                     detail=f"роль {current}, нужно {', '.join(roles)}",
                 )
-                return HttpResponseForbidden("Эта страница не для вашей роли.")
+                request.crumbs = [("Главная", "/"), ("Нет доступа", request.path)]
+                response = render(request, "shop/forbidden.html")
+                response.status_code = 403
+                return response
             return view(request, *args, **kwargs)
 
         return wrapped
