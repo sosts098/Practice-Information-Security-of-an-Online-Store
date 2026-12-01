@@ -1,0 +1,342 @@
+"""Страницы магазина: каталог, заказ, кабинет. Пишу сам, без CMS."""
+
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.crypto import get_random_string
+
+from isms.anomaly import check_big_order, check_failed_logins
+from isms.models import AuditEvent
+
+from .access import need_roles, role_name
+from .catalog_help import cart_total, goods_query, order_public_status
+from .exports import order_docx, order_xlsx
+from .forms import AddressForm, ContactForm, OrderForm, ProductForm, ReviewForm
+from .models import (
+    Article,
+    BuyerAddress,
+    CartItem,
+    Category,
+    ContactRequest,
+    Order,
+    OrderLine,
+    Product,
+    ProductImage,
+    Review,
+)
+
+
+def _crumbs(request, items):
+    request.crumbs = [("Главная", "/")] + items
+
+
+def home(request):
+    _crumbs(request, [])
+    request.crumbs = [("Главная", "/")]
+    goods = Product.objects.filter(in_stock=True)[:8]
+    return render(request, "shop/home.html", {"goods": goods})
+
+
+def catalog(request):
+    _crumbs(request, [("Каталог", "/catalog/")])
+    q = request.GET.get("q", "").strip()
+    brand = request.GET.get("brand", "").strip()
+    qs = goods_query(q, brand)
+    return render(
+        request,
+        "shop/catalog.html",
+        {"goods": qs, "q": q, "brand": brand, "categories": Category.objects.all()},
+    )
+
+
+def category(request, slug):
+    cat = get_object_or_404(Category, slug=slug)
+    _crumbs(request, [("Каталог", "/catalog/"), (cat.name, request.path)])
+    goods = cat.products.all()
+    return render(request, "shop/category.html", {"cat": cat, "goods": goods})
+
+
+def brand_page(request, brand, title):
+    _crumbs(request, [(title, request.path)])
+    goods = goods_query(brand=brand)
+    return render(request, "shop/catalog.html", {"goods": goods, "q": "", "brand": brand, "title": title, "categories": Category.objects.all()})
+
+
+def product(request, slug):
+    item = get_object_or_404(Product, slug=slug)
+    _crumbs(request, [("Каталог", "/catalog/"), (item.category.name, f"/catalog/{item.category.slug}/"), (item.name, request.path)])
+    reviews = item.reviews.filter(published=True)
+    return render(request, "shop/product.html", {"item": item, "reviews": reviews, "form": ReviewForm()})
+
+
+def page_about(request):
+    _crumbs(request, [("О компании", request.path)])
+    return render(request, "shop/about.html")
+
+
+def page_delivery(request):
+    _crumbs(request, [("Доставка", request.path)])
+    return render(request, "shop/delivery.html")
+
+
+def page_contacts(request):
+    _crumbs(request, [("Контакты", request.path)])
+    form = ContactForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Заявку записал, менеджер перезвонит.")
+        return redirect("contacts")
+    return render(request, "shop/contacts.html", {"form": form})
+
+
+def page_articles(request):
+    _crumbs(request, [("Статьи", request.path)])
+    return render(request, "shop/articles.html", {"articles": Article.objects.all()})
+
+
+def page_article(request, slug):
+    art = get_object_or_404(Article, slug=slug)
+    _crumbs(request, [("Статьи", "/articles/"), (art.title, request.path)])
+    return render(request, "shop/article.html", {"art": art})
+
+
+def page_reviews(request):
+    _crumbs(request, [("Отзывы", request.path)])
+    form = ReviewForm(request.POST or None)
+    if request.method == "POST" and form.is_valid() and request.user.is_authenticated:
+        rev = form.save(commit=False)
+        rev.user = request.user
+        rev.save()
+        messages.success(request, "Отзыв добавил.")
+        return redirect("reviews")
+    return render(request, "shop/reviews.html", {"reviews": Review.objects.filter(published=True), "form": form})
+
+
+def page_privacy(request):
+    _crumbs(request, [("Политика ПДн", request.path)])
+    return render(request, "shop/privacy.html")
+
+
+def page_partners(request):
+    _crumbs(request, [("Партнёрам", request.path)])
+    return render(request, "shop/partners.html")
+
+
+def user_login(request):
+    _crumbs(request, [("Вход", request.path)])
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+        user = authenticate(request, username=username, password=password)
+        ip = request.META.get("REMOTE_ADDR", "")
+        if user is None:
+            AuditEvent.objects.create(username=username, action="login", ip=ip, ok=False, detail="неверный пароль", path="/login/")
+            check_failed_logins(username, ip)
+            messages.error(request, "Логин или пароль не подошли.")
+        else:
+            login(request, user)
+            AuditEvent.objects.create(user=user, username=user.username, action="login", ip=ip, ok=True, path="/login/")
+            role = role_name(user)
+            if role == "admin":
+                return redirect("panel_home")
+            if role == "manager":
+                return redirect("manager_orders")
+            return redirect("cabinet")
+    return render(request, "shop/login.html")
+
+
+def user_logout(request):
+    if request.user.is_authenticated:
+        AuditEvent.objects.create(user=request.user, username=request.user.username, action="logout", ok=True, path="/logout/")
+    logout(request)
+    return redirect("home")
+
+
+def user_register(request):
+    _crumbs(request, [("Регистрация", request.path)])
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        password = request.POST.get("password", "")
+        name = request.POST.get("name", "").strip()
+        phone = request.POST.get("phone", "").strip()
+        if User.objects.filter(username=username).exists() or len(password) < 6:
+            messages.error(request, "Такой логин занят или пароль короче 6 знаков.")
+        else:
+            user = User.objects.create_user(username=username, password=password, first_name=name)
+            from .models import Profile
+            Profile.objects.create(user=user, role="buyer", phone=phone)
+            login(request, user)
+            messages.success(request, "Кабинет создал.")
+            return redirect("cabinet")
+    return render(request, "shop/register.html")
+
+
+@login_required
+def cart_add(request, slug):
+    item = get_object_or_404(Product, slug=slug)
+    row, created = CartItem.objects.get_or_create(user=request.user, product=item)
+    if not created:
+        row.qty += 1
+        row.save()
+    messages.success(request, "Добавил в корзину.")
+    return redirect("cart")
+
+
+@login_required
+def cart_view(request):
+    _crumbs(request, [("Корзина", request.path)])
+    rows = CartItem.objects.filter(user=request.user).select_related("product")
+    total = cart_total(rows)
+    return render(request, "shop/cart.html", {"rows": rows, "total": total, "form": OrderForm(initial={"phone": getattr(getattr(request.user, "profile", None), "phone", "")})})
+
+
+@login_required
+def cart_order(request):
+    rows = list(CartItem.objects.filter(user=request.user).select_related("product"))
+    form = OrderForm(request.POST)
+    if not rows or not form.is_valid():
+        messages.error(request, "Корзина пустая или форма не заполнена.")
+        return redirect("cart")
+    total = cart_total(rows)
+    order = Order.objects.create(
+        user=request.user,
+        number="AR-" + get_random_string(6).upper(),
+        phone=form.cleaned_data["phone"],
+        address=form.cleaned_data["address"],
+        comment=form.cleaned_data["comment"],
+        total=total,
+    )
+    for row in rows:
+        OrderLine.objects.create(
+            order=order,
+            product=row.product,
+            title=row.product.name,
+            price=row.product.price,
+            qty=row.qty,
+        )
+    CartItem.objects.filter(user=request.user).delete()
+    AuditEvent.objects.create(user=request.user, username=request.user.username, action="order", ok=True, detail=order.number, path="/cart/order/")
+    check_big_order(order)
+    messages.success(request, f"Заказ {order.number} оформил.")
+    return redirect("cabinet_order", pk=order.pk)
+
+
+@login_required
+def cabinet(request):
+    _crumbs(request, [("Кабинет", request.path)])
+    return render(request, "shop/cabinet/home.html", {"role": role_name(request.user)})
+
+
+@login_required
+def cabinet_orders(request):
+    _crumbs(request, [("Кабинет", "/kabinet/"), ("Мои заказы", request.path)])
+    orders = Order.objects.filter(user=request.user)
+    return render(request, "shop/cabinet/orders.html", {"orders": orders})
+
+
+@login_required
+def cabinet_order(request, pk):
+    order = get_object_or_404(Order, pk=pk, user=request.user)
+    _crumbs(request, [("Кабинет", "/kabinet/"), ("Мои заказы", "/kabinet/zakazy/"), (order.number, request.path)])
+    return render(request, "shop/cabinet/order.html", {"order": order, "public_status": order_public_status(order.status)})
+
+
+@login_required
+def cabinet_order_xlsx(request, pk):
+    order = get_object_or_404(Order, pk=pk, user=request.user)
+    return order_xlsx(order)
+
+
+@login_required
+def cabinet_order_docx(request, pk):
+    order = get_object_or_404(Order, pk=pk, user=request.user)
+    return order_docx(order)
+
+
+@login_required
+def cabinet_reviews(request):
+    _crumbs(request, [("Кабинет", "/kabinet/"), ("Мои отзывы", request.path)])
+    return render(request, "shop/cabinet/reviews.html", {"reviews": Review.objects.filter(user=request.user)})
+
+
+@login_required
+def cabinet_messages(request):
+    _crumbs(request, [("Кабинет", "/kabinet/"), ("Сообщения", request.path)])
+    notes = []
+    if role_name(request.user) == "buyer":
+        notes.append("Статус заказа менеджер меняет в панели. Здесь видно служебные пометки по вашим заказам.")
+    return render(request, "shop/cabinet/messages.html", {"orders": Order.objects.filter(user=request.user), "notes": notes})
+
+
+@login_required
+def cabinet_addresses(request):
+    _crumbs(request, [("Кабинет", "/kabinet/"), ("Адреса", request.path)])
+    form = AddressForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        row = form.save(commit=False)
+        row.user = request.user
+        row.save()
+        return redirect("cabinet_addresses")
+    return render(request, "shop/cabinet/addresses.html", {"form": form, "rows": request.user.addresses.all()})
+
+
+@need_roles("manager", "admin")
+def manager_orders(request):
+    _crumbs(request, [("Заказы менеджера", request.path)])
+    if request.method == "POST":
+        order = get_object_or_404(Order, pk=request.POST.get("order_id"))
+        order.status = request.POST.get("status", order.status)
+        order.save()
+        messages.success(request, "Статус заказа поменял.")
+    return render(request, "shop/manager/orders.html", {"orders": Order.objects.all()})
+
+
+@need_roles("manager", "admin")
+def manager_requests(request):
+    _crumbs(request, [("Обращения", request.path)])
+    if request.method == "POST":
+        row = get_object_or_404(ContactRequest, pk=request.POST.get("id"))
+        row.handled = True
+        row.save()
+    return render(request, "shop/manager/requests.html", {"rows": ContactRequest.objects.all()})
+
+
+@need_roles("admin")
+def panel_home(request):
+    _crumbs(request, [("Панель", request.path)])
+    return render(request, "shop/panel/home.html")
+
+
+@need_roles("admin")
+def panel_products(request):
+    _crumbs(request, [("Панель", "/panel/"), ("Товары", request.path)])
+    form = ProductForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        product = form.save()
+        upload = request.FILES.get("photo")
+        if upload:
+            ProductImage.objects.create(product=product, image=upload, caption=product.name)
+        messages.success(request, "Товар сохранил.")
+        return redirect("panel_products")
+    return render(request, "shop/panel/products.html", {"form": form, "goods": Product.objects.all()})
+
+
+@need_roles("admin")
+def panel_orders(request):
+    _crumbs(request, [("Панель", "/panel/"), ("Заказы", request.path)])
+    return render(request, "shop/panel/orders.html", {"orders": Order.objects.all()})
+
+
+@need_roles("admin")
+def panel_users(request):
+    _crumbs(request, [("Панель", "/panel/"), ("Пользователи", request.path)])
+    if request.method == "POST":
+        user = get_object_or_404(User, pk=request.POST.get("user_id"))
+        profile = user.profile
+        profile.role = request.POST.get("role", profile.role)
+        profile.save()
+        messages.success(request, "Роль поменял.")
+    users = User.objects.select_related("profile").all()
+    return render(request, "shop/panel/users.html", {"users": users})
