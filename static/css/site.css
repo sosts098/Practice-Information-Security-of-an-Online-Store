@@ -21,7 +21,9 @@ body {
   margin: 0;
   font-family: "Segoe UI", "PT Sans", sans-serif;
   color: var(--ink);
-  background: var(--paper);
+  background:
+    radial-gradient(1200px 420px at 10% -10%, #fff 0%, transparent 55%),
+    var(--paper);
   line-height: 1.55;
   min-width: 320px;
 }
@@ -39,24 +41,34 @@ img { max-width: 100%; height: auto; }
   padding: 14px 0;
   flex-wrap: wrap;
 }
-.logo { font-weight: 700; font-size: 1.3rem; letter-spacing: 0.02em; }
+.logo { font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em; }
 .top-note { margin: 0; font-size: 0.9rem; opacity: 0.85; }
-.account { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-.account a { padding: 4px 0; }
+.account { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.account a {
+  padding: 6px 12px;
+  border: 1px solid rgba(248, 241, 230, 0.28);
+  border-radius: 999px;
+}
+.account a:hover { background: rgba(255, 255, 255, 0.08); color: var(--header-text); }
 .menu {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 14px;
-  padding-bottom: 12px;
+  gap: 6px;
+  padding-bottom: 14px;
 }
 .menu a {
   color: #f3e6d4;
   text-decoration: none;
   font-size: 0.95rem;
-  padding: 4px 0;
+  padding: 6px 10px;
+  border-radius: 999px;
 }
 .menu a:hover,
-.menu a[aria-current="page"] { text-decoration: underline; }
+.menu a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  text-decoration: none;
+}
 .menu-toggle {
   display: none;
   background: transparent;
@@ -84,7 +96,8 @@ img { max-width: 100%; height: auto; }
   box-shadow: var(--shadow);
   margin-bottom: 24px;
 }
-.hero h1 { margin-top: 0; font-size: 2rem; max-width: 18ch; }
+main h1 { font-size: 1.9rem; letter-spacing: -0.03em; margin: 0 0 14px; line-height: 1.15; }
+.hero h1 { margin-top: 0; font-size: 2.35rem; max-width: 16ch; letter-spacing: -0.03em; line-height: 1.1; }
 .hero p { max-width: 62ch; }
 .grid {
   display: grid;
@@ -95,8 +108,8 @@ img { max-width: 100%; height: auto; }
 .card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px;
+  border-radius: 16px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -118,8 +131,9 @@ input[type="submit"] {
   background: var(--accent);
   color: white;
   border: 0;
-  border-radius: 8px;
-  padding: 8px 14px;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 600;
   text-decoration: none;
   display: inline-block;
   cursor: pointer;
