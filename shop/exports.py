@@ -1,4 +1,4 @@
-"""Выгрузки заказа в xlsx и справки в docx. Делаю из своего кода, не из CMS."""
+"""Выгрузки заказа в xlsx и справки в docx."""
 
 from io import BytesIO
 
@@ -33,7 +33,7 @@ def order_xlsx(order):
 
 
 def order_docx(order):
-    """Добавил функцию, которая собирает справку по заказу в Word."""
+    """Собирает справку по заказу в Word."""
     doc = Document()
     doc.add_heading(f"Справка по заказу {order.number}", level=1)
     doc.add_paragraph("Интернет-магазин «Авто-Развитие», ИП Лукьянов Д. А.")

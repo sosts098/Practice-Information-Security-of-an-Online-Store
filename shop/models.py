@@ -1,11 +1,11 @@
-"""Таблицы магазина. Делаю их сам, не из готового модуля магазина."""
+"""Таблицы магазина."""
 
 from django.conf import settings
 from django.db import models
 
 
 class Profile(models.Model):
-    """Роль человека на сайте. Использую её, чтобы разделить кабинет и панель."""
+    """Роль пользователя: администратор, менеджер или покупатель."""
 
     ROLE_ADMIN = "admin"
     ROLE_MANAGER = "manager"
@@ -59,7 +59,7 @@ class Product(models.Model):
 
 
 class ProductImage(models.Model):
-    """Фото товара. Файл кладу в media, так закрываю доступ к файловой системе."""
+    """Фото товара. Файл хранится в media."""
 
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
     image = models.FileField("файл", upload_to="tovary/", blank=True, null=True)
