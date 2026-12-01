@@ -32,6 +32,21 @@ class ShopTests(TestCase):
         response = client.get("/panel/")
         self.assertEqual(response.status_code, 403)
         self.assertContains(response, "не для вашей роли", status_code=403)
+        self.assertNotContains(response, "Версия 1.0.0", status_code=403)
+
+    def test_admin_sees_version(self):
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        response = client.get("/panel/")
+        self.assertContains(response, "Версия 1.0.0")
+        home = client.get("/")
+        self.assertNotContains(home, "Версия 1.0.0")
+        manager = User.objects.create_user("manager2", password="Parol-Manager-26")
+        Profile.objects.create(user=manager, role="manager")
+        other = Client()
+        other.login(username="manager2", password="Parol-Manager-26")
+        orders = other.get("/manager/zakazy/")
+        self.assertContains(orders, "Версия 1.0.0")
 
     def test_order_without_address_keeps_cart(self):
         client = Client()

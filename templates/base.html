@@ -40,6 +40,7 @@
     </nav>
   </header>
   <div class="wrap">
+    {% if show_version %}<p class="version">Версия {{ product_version }}</p>{% endif %}
     <nav class="crumbs" aria-label="Хлебные крошки">
       {% for title, url in crumbs %}
         {% if not forloop.last %}<a href="{{ url }}">{{ title }}</a> / {% else %}<span>{{ title }}</span>{% endif %}

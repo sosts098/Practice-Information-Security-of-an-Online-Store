@@ -87,6 +87,9 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
+# версия, которую показываю сотрудникам в кабинете, покупателю её не отдаю
+PRODUCT_VERSION = "1.0.0"
+
 # папка, куда складываю выгрузки docx и xlsx
 EXPORT_DIR = BASE_DIR / "exports"
 EXPORT_DIR.mkdir(exist_ok=True)
