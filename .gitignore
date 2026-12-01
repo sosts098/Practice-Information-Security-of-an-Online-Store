@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+media/uploads/
+exports/*.docx
+exports/*.xlsx
+.idea/
+.vscode/
+*.log
+db.sqlite3-journal
+docs/отчет/_абзацы.txt
