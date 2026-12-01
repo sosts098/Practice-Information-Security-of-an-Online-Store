@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Адреса{% endblock %}
+{% block content %}
+<h1>Адреса</h1>
+<ul>{% for row in rows %}<li>{{ row.title }}: {{ row.line }}</li>{% empty %}<li>Адресов нет.</li>{% endfor %}</ul>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Добавить адрес</button></form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Контакты{% endblock %}
+{% block content %}
+<h1>Контакты</h1>
+<p>Россия, Москва, ул. Малыгина, 20. Телефон 8 (916) 245-45-24. Почта info.autorazvitie@gmail.com.</p>
+<h2>Обратная связь</h2>
+<form method="post" enctype="multipart/form-data" data-check>
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Отправить</button>
+</form>
+{% endblock %}

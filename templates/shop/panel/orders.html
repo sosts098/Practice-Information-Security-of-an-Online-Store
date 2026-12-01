@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Все заказы{% endblock %}
+{% block content %}
+<h1>Все заказы</h1>
+<table>
+  <tr><th>Номер</th><th>Покупатель</th><th>Телефон</th><th>Адрес</th><th>Сумма</th><th>Статус</th></tr>
+  {% for order in orders %}
+    <tr>
+      <td>{{ order.number }}</td><td>{{ order.user.username }}</td><td>{{ order.phone }}</td>
+      <td>{{ order.address }}</td><td>{{ order.total }}</td><td>{{ order.get_status_display }}</td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

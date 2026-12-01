@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Заказы менеджера{% endblock %}
+{% block content %}
+<h1>Обработка заказов</h1>
+<table>
+  <tr><th>Номер</th><th>Кто</th><th>Телефон</th><th>Сумма</th><th>Статус</th></tr>
+  {% for order in orders %}
+    <tr>
+      <td>{{ order.number }}</td>
+      <td>{{ order.user.username }}</td>
+      <td>{{ order.phone }}</td>
+      <td>{{ order.total }}</td>
+      <td>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="order_id" value="{{ order.pk }}">
+          <select name="status">
+            {% for code, title in order.STATUS %}<option value="{{ code }}" {% if order.status == code %}selected{% endif %}>{{ title }}</option>{% endfor %}
+          </select>
+          <button type="submit">Сохранить</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+</table>
+<p><a href="{% url 'manager_requests' %}">Обращения с сайта</a></p>
+{% endblock %}

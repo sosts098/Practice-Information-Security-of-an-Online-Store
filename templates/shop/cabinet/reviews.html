@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Мои отзывы{% endblock %}
+{% block content %}
+<h1>Мои отзывы</h1>
+{% for rev in reviews %}
+  <p>{{ rev.author_name }} · {{ rev.rating }}/5<br>{{ rev.text }}</p>
+{% empty %}
+  <p>Вы ещё не оставляли отзывов. Это можно сделать на странице отзывов.</p>
+{% endfor %}
+{% endblock %}
