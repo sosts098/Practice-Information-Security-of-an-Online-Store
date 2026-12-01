@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Товары{% endblock %}
+{% block content %}
+<h1>Товары</h1>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+  {{ form.as_p }}
+  <p><label>Фото товара<br><input type="file" name="photo"></label></p>
+  <button type="submit">Сохранить товар</button>
+</form>
+<table>
+  <tr><th>Название</th><th>Цена</th><th>Наличие</th></tr>
+  {% for item in goods %}
+    <tr><td>{{ item.name }}</td><td>{{ item.price }}</td><td>{{ item.in_stock }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

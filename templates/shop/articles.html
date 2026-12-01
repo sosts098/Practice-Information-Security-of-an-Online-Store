@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Статьи{% endblock %}
+{% block content %}
+<h1>Статьи</h1>
+<ul>
+  {% for art in articles %}
+    <li><a href="{% url 'article' art.slug %}">{{ art.title }}</a> — {{ art.tag }}, {{ art.published }}</li>
+  {% empty %}
+    <li>Статей пока нет.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

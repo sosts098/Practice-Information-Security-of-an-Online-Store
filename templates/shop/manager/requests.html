@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Обращения{% endblock %}
+{% block content %}
+<h1>Обращения</h1>
+{% for row in rows %}
+  <article class="card">
+    <p>{{ row.name }}, {{ row.phone }} {{ row.email }}</p>
+    <p>{{ row.text }}</p>
+    {% if row.attachment %}<p><a href="{{ row.attachment.url }}">Вложение</a></p>{% endif %}
+    {% if not row.handled %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ row.pk }}"><button type="submit">Отметить обработанным</button></form>
+    {% else %}<p>Уже обработано.</p>{% endif %}
+  </article>
+{% endfor %}
+{% endblock %}

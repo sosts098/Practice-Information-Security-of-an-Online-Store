@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Риски{% endblock %}
+{% block content %}
+<h1>Активы и риски</h1>
+{% for asset in assets %}
+  <h2>{{ asset.name }}</h2>
+  <p>{{ asset.owner }}. Ценность: {{ asset.value }}. {{ asset.note }}</p>
+{% endfor %}
+<table>
+  <tr><th>Актив</th><th>Угроза</th><th>Балл</th><th>Обработка</th><th>Мера</th></tr>
+  {% for risk in risks %}
+    <tr>
+      <td>{{ risk.asset.name }}</td><td>{{ risk.threat }}</td><td>{{ risk.score }}</td>
+      <td>{{ risk.get_treatment_display }}</td><td>{{ risk.control }}</td>
+    </tr>
+  {% endfor %}
+</table>
+{% endblock %}

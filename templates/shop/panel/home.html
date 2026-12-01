@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Панель{% endblock %}
+{% block content %}
+<h1>Панель администратора</h1>
+<ul>
+  <li><a href="{% url 'panel_products' %}">Товары</a></li>
+  <li><a href="{% url 'panel_orders' %}">Заказы</a></li>
+  <li><a href="{% url 'panel_users' %}">Пользователи</a></li>
+  <li><a href="{% url 'journal' %}">Журнал ИБ</a></li>
+  <li><a href="{% url 'incidents' %}">Инциденты</a></li>
+  <li><a href="{% url 'risks' %}">Активы и риски</a></li>
+  <li><a href="{% url 'manager_requests' %}">Обращения</a></li>
+</ul>
+{% endblock %}

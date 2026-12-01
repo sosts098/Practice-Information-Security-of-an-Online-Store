@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name }}{% endblock %}
+{% block content %}
+<article>
+  <h1>{{ item.name }}</h1>
+  <p>{{ item.brand }}{% if item.volume %} · {{ item.volume }}{% endif %} · {{ item.category.name }}</p>
+  <p class="price">{% if item.old_price %}<span class="old">{{ item.old_price }} ₽</span>{% endif %}{{ item.price }} ₽</p>
+  <p>{{ item.description }}</p>
+  {% if user.is_authenticated %}
+    <form method="post" action="{% url 'cart_add' item.slug %}">{% csrf_token %}<button type="submit">В корзину</button></form>
+  {% else %}
+    <p><a href="{% url 'login' %}">Войдите</a>, чтобы положить товар в корзину.</p>
+  {% endif %}
+</article>
+<h2>Отзывы о товаре</h2>
+{% for rev in reviews %}
+  <p><strong>{{ rev.author_name }}</strong> — {{ rev.rating }}/5<br>{{ rev.text }}</p>
+{% empty %}
+  <p>Отзывов по этой позиции ещё нет.</p>
+{% endfor %}
+{% endblock %}

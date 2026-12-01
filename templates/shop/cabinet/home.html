@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Кабинет{% endblock %}
+{% block content %}
+<h1>Личный кабинет</h1>
+<p>Вы вошли как {{ user.username }}, роль: {{ role }}.</p>
+<ul>
+  <li><a href="{% url 'cabinet_orders' %}">Мои заказы</a></li>
+  <li><a href="{% url 'cabinet_reviews' %}">Мои отзывы</a></li>
+  <li><a href="{% url 'cabinet_messages' %}">Сообщения по заказам</a></li>
+  <li><a href="{% url 'cabinet_addresses' %}">Адреса доставки</a></li>
+  <li><a href="{% url 'catalog' %}">Вернуться в каталог</a></li>
+</ul>
+{% endblock %}

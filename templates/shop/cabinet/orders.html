@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Мои заказы{% endblock %}
+{% block content %}
+<h1>Мои заказы</h1>
+<table>
+  <tr><th>Номер</th><th>Статус</th><th>Сумма</th><th></th></tr>
+  {% for order in orders %}
+    <tr>
+      <td>{{ order.number }}</td>
+      <td>{{ order.get_status_display }}</td>
+      <td>{{ order.total }}</td>
+      <td><a href="{% url 'cabinet_order' order.pk %}">Открыть</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4">Заказов ещё нет.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ cat.name }}{% endblock %}
+{% block content %}
+<h1>{{ cat.name }}</h1>
+<p>{{ cat.description }}</p>
+{% include "shop/_cards.html" %}
+{% endblock %}

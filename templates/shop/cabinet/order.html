@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ order.number }}{% endblock %}
+{% block content %}
+<h1>Заказ {{ order.number }}</h1>
+<p>Статус: {{ public_status }}. Телефон: {{ order.phone }}. Адрес: {{ order.address }}.</p>
+<table>
+  <tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr>
+  {% for line in order.lines.all %}
+    <tr><td>{{ line.title }}</td><td>{{ line.price }}</td><td>{{ line.qty }}</td><td>{{ line.line_sum }}</td></tr>
+  {% endfor %}
+</table>
+<p>Итого {{ order.total }} ₽</p>
+<p>
+  <a class="btn" href="{% url 'cabinet_xlsx' order.pk %}">Скачать xlsx</a>
+  <a class="btn quiet" href="{% url 'cabinet_docx' order.pk %}">Скачать docx</a>
+</p>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ art.title }}{% endblock %}
+{% block content %}
+<p>{{ art.tag }} · {{ art.published }}</p>
+<h1>{{ art.title }}</h1>
+{{ art.body|linebreaks }}
+{% endblock %}

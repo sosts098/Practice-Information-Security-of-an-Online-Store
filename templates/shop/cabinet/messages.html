@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Сообщения{% endblock %}
+{% block content %}
+<h1>Сообщения</h1>
+{% for note in notes %}<p class="note">{{ note }}</p>{% endfor %}
+<ul>
+  {% for order in orders %}
+    <li>{{ order.number }} — {{ order.get_status_display }}. {% if order.comment %}Комментарий: {{ order.comment }}{% endif %}</li>
+  {% empty %}
+    <li>Сообщений нет, заказов тоже пока нет.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Отзывы{% endblock %}
+{% block content %}
+<h1>Отзывы</h1>
+{% for rev in reviews %}
+  <article class="card">
+    <strong>{{ rev.author_name }}</strong> · {{ rev.rating }}/5
+    <p>{{ rev.text }}</p>
+  </article>
+{% endfor %}
+{% if user.is_authenticated %}
+  <h2>Оставить отзыв</h2>
+  <form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Сохранить</button></form>
+{% else %}
+  <p>Чтобы оставить отзыв, <a href="{% url 'login' %}">войдите</a>.</p>
+{% endif %}
+{% endblock %}

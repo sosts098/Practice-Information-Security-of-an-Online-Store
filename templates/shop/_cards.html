@@ -1,0 +1,13 @@
+<div class="grid">
+  {% for item in goods %}
+    <article class="card">
+      <h3><a href="{% url 'product' item.slug %}">{{ item.name }}</a></h3>
+      <p>{{ item.brand }}{% if item.volume %} · {{ item.volume }}{% endif %}</p>
+      <p class="price">{% if item.old_price %}<span class="old">{{ item.old_price }} ₽</span>{% endif %}{{ item.price }} ₽</p>
+      <p>{% if item.in_stock %}В наличии{% else %}Под заказ{% endif %}</p>
+      <a class="btn" href="{% url 'product' item.slug %}">Подробнее</a>
+    </article>
+  {% empty %}
+    <p>В этом разделе пока нет товаров.</p>
+  {% endfor %}
+</div>
