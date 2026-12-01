@@ -116,6 +116,17 @@ main h1 { font-size: 1.9rem; letter-spacing: -0.03em; margin: 0 0 14px; line-hei
   box-shadow: var(--shadow);
 }
 .card h3 { margin: 0; font-size: 1.05rem; }
+.card form { margin-top: auto; }
+.card .btn { margin-top: auto; text-align: center; }
+.card-photo,
+.product-photo {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  display: block;
+}
+.product-photo { max-height: 420px; margin-bottom: 16px; }
 .card .meta { color: var(--muted); font-size: 0.9rem; margin: 0; }
 .price { font-weight: 700; color: var(--accent); font-size: 1.1rem; }
 .old {

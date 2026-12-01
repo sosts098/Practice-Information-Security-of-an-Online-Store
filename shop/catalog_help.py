@@ -9,7 +9,7 @@ from .models import Product
 
 def goods_query(text="", brand=""):
     """Беру каталог и оставляю строки, где название или описание содержит запрос."""
-    qs = Product.objects.select_related("category")
+    qs = Product.objects.select_related("category").prefetch_related("images")
     text = (text or "").strip()
     brand = (brand or "").strip()
     if text:
