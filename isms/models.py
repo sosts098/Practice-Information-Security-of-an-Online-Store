@@ -1,11 +1,11 @@
-"""Журнал и инциденты. Это мой модуль СМИБ, не чужой плагин."""
+"""Журнал, инциденты, активы и риски."""
 
 from django.conf import settings
 from django.db import models
 
 
 class AuditEvent(models.Model):
-    """Записываю вход, заказ и отказ в доступе, чтобы потом смотреть аномалии."""
+    """Событие: вход, заказ или отказ в доступе."""
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
@@ -46,7 +46,7 @@ class Incident(models.Model):
 
 
 class InfoAsset(models.Model):
-    """Актив, который защищаю: заказы, телефоны, учётки."""
+    """Актив: заказы, телефоны или учётки."""
 
     name = models.CharField("актив", max_length=160)
     owner = models.CharField("кто отвечает", max_length=120)

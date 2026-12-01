@@ -1,11 +1,11 @@
-"""Настройки сайта «Авто-Развитие». Пишу сам, без конструктора."""
+"""Настройки сайта «Авто-Развитие»."""
 
 import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# ключ для учебной копии, на хостинге потом поменяю
+# ключ из переменной DJANGO_SECRET_KEY, иначе запасное значение
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
     "uchebnaya-praktika-avtorazvitie-lukyanov-ad",
@@ -56,8 +56,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Для практики храню данные в SQLite: это SQL, файл базы кладу в репозиторий.
-# Та же структура описана в sql/schema.sql, её можно поднять и на PostgreSQL.
+# База SQLite в файле db.sqlite3. Те же таблицы описаны в sql/schema.sql.
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
@@ -87,9 +86,9 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
-# версия, которую показываю сотрудникам в кабинете, покупателю её не отдаю
+# номер версии в кабинете администратора и менеджера
 PRODUCT_VERSION = "1.0.0"
 
-# папка, куда складываю выгрузки docx и xlsx
+# каталог выгрузок docx и xlsx
 EXPORT_DIR = BASE_DIR / "exports"
 EXPORT_DIR.mkdir(exist_ok=True)

@@ -29,7 +29,7 @@ def magazin(request):
     if request.user.is_authenticated:
         profile = getattr(request.user, "profile", None)
         role = profile.role if profile else ""
-    # версию видят только те, кто работает в компании, и только в своём кабинете
+    # версия на страницах панели и кабинета менеджера
     staff_page = request.path.startswith("/panel/") or request.path.startswith("/manager/")
     show_version = role in ("admin", "manager") and staff_page
     return {

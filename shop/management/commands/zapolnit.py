@@ -62,7 +62,6 @@ class Command(BaseCommand):
         self.stdout.write("Базу заполнил.")
 
     def _users(self):
-        # пароли учебные, их же пишу в пункт 1.1 отчёта
         rows = [
             ("admin", "Parol-Admin-26", "Администратор", "admin"),
             ("manager", "Parol-Manager-26", "Менеджер", "manager"),

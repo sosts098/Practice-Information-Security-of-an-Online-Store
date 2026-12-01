@@ -1,4 +1,4 @@
-"""Смотрю журнал и поднимаю инцидент, если вход ломают или заказ слишком крупный."""
+"""Инцидент при серии неудачных входов или при крупном заказе."""
 
 from datetime import timedelta
 
@@ -8,7 +8,7 @@ from .models import AuditEvent, Incident
 
 
 def check_failed_logins(username, ip):
-    """Добавил функцию, которая считает неудачные входы за 15 минут."""
+    """Считает неудачные входы за 15 минут и при пяти ошибках открывает инцидент."""
     since = timezone.now() - timedelta(minutes=15)
     fails = AuditEvent.objects.filter(
         action="login",
@@ -33,7 +33,7 @@ def check_failed_logins(username, ip):
 
 
 def check_big_order(order):
-    """Использую порог 50000, чтобы заметить странно крупный заказ."""
+    """Открывает инцидент, если сумма заказа не меньше 50000."""
     if order.total < 50000:
         return None
     title = f"Крупный заказ {order.number}"

@@ -1,4 +1,4 @@
-"""Страницы магазина: каталог, заказ, кабинет. Пишу сам, без CMS."""
+"""Страницы магазина: каталог, заказ, кабинет."""
 
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
