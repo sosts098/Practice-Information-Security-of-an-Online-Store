@@ -13,13 +13,18 @@
     <tr>
       <td>{{ item.name }}</td>
       <td>
-        <form method="post">{% csrf_token %}
+        <form id="row-{{ item.pk }}" method="post">{% csrf_token %}
           <input type="hidden" name="product_id" value="{{ item.pk }}">
           <input class="cell-price" name="price" value="{{ item.price }}">
           <button type="submit">Сохранить</button>
         </form>
       </td>
-      <td>{{ item.in_stock }}</td>
+      <td>
+        <label>
+          <input form="row-{{ item.pk }}" type="checkbox" name="in_stock" {% if item.in_stock %}checked{% endif %}>
+          {% if item.in_stock %}в наличии{% else %}нет{% endif %}
+        </label>
+      </td>
     </tr>
   {% endfor %}
 </table>

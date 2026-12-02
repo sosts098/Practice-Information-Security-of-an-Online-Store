@@ -331,7 +331,8 @@ def panel_products(request):
         except InvalidOperation:
             messages.error(request, "Цена не число.")
         else:
-            product.save(update_fields=["price"])
+            product.in_stock = request.POST.get("in_stock") == "on"
+            product.save(update_fields=["price", "in_stock"])
             messages.success(request, "Цену сохранил.")
         return redirect("panel_products")
     form = ProductForm(request.POST or None)

@@ -178,6 +178,7 @@ select {
 }
 textarea { min-height: 96px; resize: vertical; }
 input.cell-price { width: 7rem; max-width: 7rem; margin-top: 0; }
+input[type="checkbox"] { width: auto; max-width: none; }
 input:focus,
 textarea:focus,
 select:focus {
