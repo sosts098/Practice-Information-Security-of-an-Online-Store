@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
 
-from shop.models import Category, Order, Product, Profile
+from shop.models import CartItem, Category, Order, Product, Profile
 
 
 class ShopTests(TestCase):
@@ -111,6 +111,29 @@ class ShopTests(TestCase):
         self.assertTrue(product.in_stock)
         page = client.get("/panel/tovary/")
         self.assertContains(page, "в наличии")
+
+    def test_out_of_stock_stays_out_of_cart(self):
+        product = Product.objects.get(slug="maslo-test")
+        product.in_stock = False
+        product.save(update_fields=["in_stock"])
+        client = Client()
+        client.login(username="buyer2", password="Parol-Buyer-26")
+        response = client.post("/cart/add/maslo-test/", follow=True)
+        self.assertContains(response, "нет в наличии")
+        self.assertEqual(CartItem.objects.filter(user=self.buyer).count(), 0)
+        product.in_stock = True
+        product.save(update_fields=["in_stock"])
+        client.post("/cart/add/maslo-test/")
+        product.in_stock = False
+        product.save(update_fields=["in_stock"])
+        response = client.post(
+            "/cart/order/",
+            {"phone": "89990001122", "address": "Малыгина 20", "comment": ""},
+            follow=True,
+        )
+        self.assertContains(response, "нет в наличии")
+        self.assertEqual(Order.objects.filter(user=self.buyer).count(), 0)
+        self.assertEqual(CartItem.objects.filter(user=self.buyer).count(), 1)
 
     def test_bad_login_written(self):
         Client().post("/login/", {"username": "buyer2", "password": "net"})

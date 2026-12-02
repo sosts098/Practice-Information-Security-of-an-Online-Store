@@ -184,6 +184,9 @@ def user_register(request):
 @login_required
 def cart_add(request, slug):
     item = get_object_or_404(Product, slug=slug)
+    if not item.in_stock:
+        messages.error(request, "Этого товара нет в наличии.")
+        return redirect("product", slug=slug)
     row, created = CartItem.objects.get_or_create(user=request.user, product=item)
     if not created:
         row.qty += 1
@@ -209,6 +212,9 @@ def cart_order(request):
         return redirect("cart")
     if not form.is_valid():
         messages.error(request, "Заполните телефон и адрес, товар в корзине я не сбрасываю.")
+        return redirect("cart")
+    if any(not row.product.in_stock for row in rows):
+        messages.error(request, "В корзине есть товар, которого нет в наличии.")
         return redirect("cart")
     total = cart_total(rows)
     order = Order.objects.create(
