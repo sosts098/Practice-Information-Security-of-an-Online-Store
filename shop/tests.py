@@ -44,6 +44,7 @@ class ShopTests(TestCase):
         self.assertContains(response, f"Версия {settings.PRODUCT_VERSION}")
         self.assertContains(response, "Пять ошибок закрывают логин на 15 минут")
         self.assertContains(response, "Нет в наличии: 0")
+        self.assertContains(response, "Новых заказов: 0")
         home = client.get("/")
         self.assertNotContains(home, f"Версия {settings.PRODUCT_VERSION}")
         manager = User.objects.create_user("manager2", password="Parol-Manager-26")
@@ -135,6 +136,8 @@ class ShopTests(TestCase):
         self.assertContains(response, "AR-LINE1")
         self.assertContains(response, "Масло тест")
         self.assertContains(response, "Малыгина 20")
+        home = client.get("/panel/")
+        self.assertContains(home, "Новых заказов: 1")
 
     def test_panel_changes_order_status(self):
         product = Product.objects.get(slug="maslo-test")
@@ -152,6 +155,8 @@ class ShopTests(TestCase):
         buyer.login(username="buyer2", password="Parol-Buyer-26")
         cabinet = buyer.get(f"/kabinet/zakaz/{order.pk}/")
         self.assertContains(cabinet, "Менеджер собирает заказ")
+        home = client.get("/panel/")
+        self.assertContains(home, "Новых заказов: 0")
 
     def test_out_of_stock_stays_out_of_cart(self):
         product = Product.objects.get(slug="maslo-test")

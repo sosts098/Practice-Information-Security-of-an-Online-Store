@@ -323,7 +323,14 @@ def manager_requests(request):
 @need_roles("admin")
 def panel_home(request):
     _crumbs(request, [("Панель", request.path)])
-    return render(request, "shop/panel/home.html", {"out_of_stock": Product.objects.filter(in_stock=False).count()})
+    return render(
+        request,
+        "shop/panel/home.html",
+        {
+            "out_of_stock": Product.objects.filter(in_stock=False).count(),
+            "new_orders": Order.objects.filter(status="new").count(),
+        },
+    )
 
 
 @need_roles("admin")
