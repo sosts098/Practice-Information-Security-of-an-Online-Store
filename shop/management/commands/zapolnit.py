@@ -123,9 +123,16 @@ class Command(BaseCommand):
         pairs = [
             ("Заказы покупателей", "Менеджер", "высокая", "Адрес и состав заказа", "Подмена статуса заказа", "Меняет статус только менеджер или администратор."),
             ("Телефоны и почта", "Администратор", "высокая", "Персональные данные из формы", "Утечка через общий доступ", "Покупатель не открывает чужие обращения."),
-            ("Учётные записи", "Администратор", "высокая", "Пароли и роли", "Подбор пароля", "Пять ошибок входа за 15 минут дают инцидент."),
+            ("Учётные записи", "Администратор", "высокая", "Пароли и роли", "Подбор пароля", "Пять ошибок закрывают вход на 15 минут."),
             ("Каталог и цены", "Менеджер", "средняя", "Цены Тотек и Гринол", "Правка цены без следа", "Товар правит администратор, действие пишется в журнал панели."),
         ]
         for name, owner, value, note, threat, control in pairs:
             asset, _ = InfoAsset.objects.get_or_create(name=name, defaults={"owner": owner, "value": value, "note": note})
-            RiskItem.objects.get_or_create(asset=asset, threat=threat, defaults={"likelihood": 3, "impact": 4, "treatment": "reduce", "control": control})
+            item, _ = RiskItem.objects.get_or_create(
+                asset=asset,
+                threat=threat,
+                defaults={"likelihood": 3, "impact": 4, "treatment": "reduce", "control": control},
+            )
+            if item.control != control:
+                item.control = control
+                item.save(update_fields=["control"])
