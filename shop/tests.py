@@ -115,6 +115,12 @@ class ShopTests(TestCase):
         page = client.get("/panel/tovary/")
         self.assertContains(page, "в наличии")
 
+    def test_new_product_form_below_list(self):
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        text = client.get("/panel/tovary/").content.decode()
+        self.assertLess(text.find("Название"), text.find("Новая позиция"))
+
     def test_out_of_stock_stays_out_of_cart(self):
         product = Product.objects.get(slug="maslo-test")
         product.in_stock = False
