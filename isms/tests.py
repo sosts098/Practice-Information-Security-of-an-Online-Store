@@ -1,4 +1,4 @@
-"""Проверяю, что пять ошибок входа поднимают инцидент, а обычный заказ — нет."""
+"""Проверяю, что десять ошибок входа поднимают инцидент, а обычный заказ — нет."""
 
 from django.contrib.auth.models import User
 from django.core.management import call_command
@@ -18,14 +18,14 @@ class AnomalyTests(TestCase):
             category=cat, name="Канистра", slug="kanistra", price="1000", description="масло"
         )
 
-    def test_four_fails_no_incident(self):
-        for _ in range(4):
+    def test_nine_fails_no_incident(self):
+        for _ in range(9):
             AuditEvent.objects.create(username="pokup", action="login", ok=False, ip="127.0.0.1")
         self.assertIsNone(check_failed_logins("pokup", "127.0.0.1"))
         self.assertEqual(Incident.objects.count(), 0)
 
-    def test_five_fails_open_incident(self):
-        for _ in range(5):
+    def test_ten_fails_open_incident(self):
+        for _ in range(10):
             AuditEvent.objects.create(username="pokup", action="login", ok=False, ip="10.0.0.8")
         incident = check_failed_logins("pokup", "10.0.0.8")
         self.assertIsNotNone(incident)
@@ -36,7 +36,7 @@ class AnomalyTests(TestCase):
     def test_password_risk_names_pause(self):
         call_command("zapolnit")
         item = RiskItem.objects.get(threat="Подбор пароля")
-        self.assertEqual(item.control, "Пять ошибок закрывают вход на 15 минут.")
+        self.assertEqual(item.control, "Десять ошибок закрывают вход на 5 минут.")
 
     def test_small_order_quiet(self):
         order = Order.objects.create(

@@ -42,7 +42,7 @@ class ShopTests(TestCase):
         client.login(username="admin2", password="Parol-Admin-26")
         response = client.get("/panel/")
         self.assertContains(response, f"Версия {settings.PRODUCT_VERSION}")
-        self.assertContains(response, "Пять ошибок закрывают логин на 15 минут")
+        self.assertContains(response, "Десять ошибок закрывают логин на 5 минут")
         self.assertContains(response, "Нет в наличии: 0")
         self.assertContains(response, "Новых заказов: 0")
         home = client.get("/")
@@ -56,7 +56,7 @@ class ShopTests(TestCase):
 
     def test_four_errors_do_not_close_login(self):
         client = Client()
-        left = ["4 попытки", "3 попытки", "2 попытки", "1 попытка"]
+        left = ["9 попыток", "8 попыток", "7 попыток", "6 попыток"]
         for phrase in left:
             response = client.post("/login/", {"username": "buyer2", "password": "net"})
             self.assertContains(response, "Неверный пароль")
@@ -66,10 +66,10 @@ class ShopTests(TestCase):
         response = client.post("/login/", {"username": "buyer2", "password": "Parol-Buyer-26"})
         self.assertEqual(response.status_code, 302)
 
-    def test_fifth_error_closes_login(self):
+    def test_tenth_error_closes_login(self):
         client = Client()
         response = None
-        for _ in range(5):
+        for _ in range(10):
             response = client.post("/login/", {"username": "buyer2", "password": "net"})
         self.assertContains(response, "Превышено количество попыток")
         self.assertContains(response, "Попробуйте снова через")
