@@ -1,10 +1,11 @@
 """Проверяю, что пять ошибок входа поднимают инцидент, а обычный заказ — нет."""
 
 from django.contrib.auth.models import User
+from django.core.management import call_command
 from django.test import TestCase
 
 from isms.anomaly import check_big_order, check_failed_logins
-from isms.models import AuditEvent, Incident
+from isms.models import AuditEvent, Incident, RiskItem
 from shop.models import Category, Order, Product, Profile
 
 
@@ -31,6 +32,11 @@ class AnomalyTests(TestCase):
         self.assertEqual(incident.level, "high")
         again = check_failed_logins("pokup", "10.0.0.8")
         self.assertIsNone(again)
+
+    def test_password_risk_names_pause(self):
+        call_command("zapolnit")
+        item = RiskItem.objects.get(threat="Подбор пароля")
+        self.assertEqual(item.control, "Пять ошибок закрывают вход на 15 минут.")
 
     def test_small_order_quiet(self):
         order = Order.objects.create(
