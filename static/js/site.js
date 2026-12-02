@@ -15,34 +15,42 @@ function bindToasts() {
       }
     });
   });
-  document.querySelectorAll(".toast.lock[data-until]").forEach(function (item) {
-    var timer = setInterval(function () {
-      if (!tickLock(item)) {
-        clearInterval(timer);
-      }
-    }, 1000);
-    tickLock(item);
-  });
+  bindLoginLock();
 }
 
-function tickLock(item) {
-  var until = new Date(item.getAttribute("data-until")).getTime();
-  if (!until) {
-    return false;
+function bindLoginLock() {
+  var line = document.querySelector(".login-error[data-until]");
+  if (!line) {
+    return;
   }
-  var left = Math.max(0, Math.floor((until - Date.now()) / 1000));
-  if (left <= 0) {
-    item.remove();
-    return false;
-  }
-  var minutes = Math.floor(left / 60);
-  var secs = left % 60;
-  var label = minutes + ":" + (secs < 10 ? "0" : "") + secs;
-  var text = item.querySelector(".toast-text");
-  if (text) {
-    text.textContent = "Превышен лимит попыток. Повторите попытку входа через " + label + ".";
-  }
-  return true;
+  var hint = document.querySelector(".login-hint");
+  var button = document.querySelector(".login-submit");
+  var password = document.querySelector(".login-card input[name='password']");
+  var timer = setInterval(function () {
+    var until = new Date(line.getAttribute("data-until")).getTime();
+    var left = Math.max(0, Math.floor((until - Date.now()) / 1000));
+    if (!until || left <= 0) {
+      clearInterval(timer);
+      line.remove();
+      if (hint) {
+        hint.remove();
+      }
+      if (button) {
+        button.disabled = false;
+      }
+      if (password) {
+        password.disabled = false;
+        password.classList.remove("bad");
+      }
+      return;
+    }
+    var minutes = Math.floor(left / 60);
+    var secs = left % 60;
+    var label = minutes + ":" + (secs < 10 ? "0" : "") + secs;
+    if (hint) {
+      hint.textContent = "Попробуйте снова через " + label + ".";
+    }
+  }, 1000);
 }
 
 function bindContactCheck() {

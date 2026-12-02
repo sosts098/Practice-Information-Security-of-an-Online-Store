@@ -59,9 +59,10 @@ class ShopTests(TestCase):
         left = ["4 попытки", "3 попытки", "2 попытки", "1 попытка"]
         for phrase in left:
             response = client.post("/login/", {"username": "buyer2", "password": "net"})
-            self.assertContains(response, "Логин или пароль не подошли")
+            self.assertContains(response, "Неверный пароль")
             self.assertContains(response, phrase)
-            self.assertContains(response, "Закрыть")
+            self.assertContains(response, "buyer2")
+            self.assertNotContains(response, "Закрыть")
         response = client.post("/login/", {"username": "buyer2", "password": "Parol-Buyer-26"})
         self.assertEqual(response.status_code, 302)
 
@@ -70,12 +71,12 @@ class ShopTests(TestCase):
         response = None
         for _ in range(5):
             response = client.post("/login/", {"username": "buyer2", "password": "net"})
-        self.assertContains(response, "Превышен лимит попыток")
-        self.assertContains(response, "Повторите попытку входа через")
-        self.assertContains(response, "data-until")
+        self.assertContains(response, "Превышено количество попыток")
+        self.assertContains(response, "Попробуйте снова через")
+        self.assertContains(response, "disabled")
         self.assertNotContains(response, "Закрыть")
         response = client.post("/login/", {"username": "buyer2", "password": "Parol-Buyer-26"})
-        self.assertContains(response, "Превышен лимит попыток")
+        self.assertContains(response, "Превышено количество попыток")
         self.assertNotIn("_auth_user_id", client.session)
 
     def test_order_without_address_keeps_cart(self):
