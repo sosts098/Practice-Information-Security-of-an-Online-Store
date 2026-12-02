@@ -7,15 +7,25 @@ from django.utils import timezone
 from .models import AuditEvent, Incident
 
 
-def check_failed_logins(username, ip):
-    """Считает неудачные входы за 15 минут и при пяти ошибках открывает инцидент."""
+def recent_failed_logins(username):
+    """Число неудачных входов этого логина за последние 15 минут."""
     since = timezone.now() - timedelta(minutes=15)
-    fails = AuditEvent.objects.filter(
+    return AuditEvent.objects.filter(
         action="login",
         ok=False,
         username=username,
         created__gte=since,
     ).count()
+
+
+def login_paused(username):
+    """Пять ошибок за 15 минут закрывают логин, пока эти ошибки в окне."""
+    return recent_failed_logins(username) >= 5
+
+
+def check_failed_logins(username, ip):
+    """Считает неудачные входы за 15 минут и при пяти ошибках открывает инцидент."""
+    fails = recent_failed_logins(username)
     if fails < 5:
         return None
     title = f"Много неудачных входов: {username}"

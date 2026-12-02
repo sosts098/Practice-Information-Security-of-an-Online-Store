@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.crypto import get_random_string
 
-from isms.anomaly import check_big_order, check_failed_logins
+from isms.anomaly import check_big_order, check_failed_logins, login_paused
 from isms.models import AuditEvent
 
 from .access import need_roles, role_name
@@ -129,12 +129,18 @@ def user_login(request):
     if request.method == "POST":
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
+        if login_paused(username):
+            messages.error(request, "Вход временно закрыт.")
+            return render(request, "shop/login.html")
         user = authenticate(request, username=username, password=password)
         ip = request.META.get("REMOTE_ADDR", "")
         if user is None:
             AuditEvent.objects.create(username=username, action="login", ip=ip, ok=False, detail="неверный пароль", path="/login/")
             check_failed_logins(username, ip)
-            messages.error(request, "Логин или пароль не подошли.")
+            if login_paused(username):
+                messages.error(request, "Вход временно закрыт.")
+            else:
+                messages.error(request, "Логин или пароль не подошли.")
         else:
             login(request, user)
             AuditEvent.objects.create(user=user, username=user.username, action="login", ip=ip, ok=True, path="/login/")
