@@ -355,7 +355,8 @@ def panel_products(request):
 @need_roles("admin")
 def panel_orders(request):
     _crumbs(request, [("Панель", "/panel/"), ("Заказы", request.path)])
-    return render(request, "shop/panel/orders.html", {"orders": Order.objects.all()})
+    orders = Order.objects.select_related("user").prefetch_related("lines")
+    return render(request, "shop/panel/orders.html", {"orders": orders})
 
 
 @need_roles("admin")

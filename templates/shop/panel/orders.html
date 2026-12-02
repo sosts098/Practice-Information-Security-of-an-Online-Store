@@ -2,13 +2,26 @@
 {% block title %}Все заказы{% endblock %}
 {% block content %}
 <h1>Все заказы</h1>
-<table>
-  <tr><th>Номер</th><th>Покупатель</th><th>Телефон</th><th>Адрес</th><th>Сумма</th><th>Статус</th></tr>
+{% if orders %}
+<div class="grid">
   {% for order in orders %}
-    <tr>
-      <td>{{ order.number }}</td><td>{{ order.user.username }}</td><td>{{ order.phone }}</td>
-      <td>{{ order.address }}</td><td>{{ order.total }}</td><td>{{ order.get_status_display }}</td>
-    </tr>
+    <article class="card order-card">
+      <h3>{{ order.number }}</h3>
+      <p>{{ order.user.username }} · {{ order.phone }}</p>
+      <p>{{ order.address }}</p>
+      <p>Сумма {{ order.total }} ₽ · {{ order.get_status_display }}</p>
+      <div class="table-wrap">
+        <table>
+          <tr><th>Товар</th><th>Цена</th><th>Кол-во</th></tr>
+          {% for line in order.lines.all %}
+            <tr><td>{{ line.title }}</td><td>{{ line.price }}</td><td>{{ line.qty }}</td></tr>
+          {% endfor %}
+        </table>
+      </div>
+    </article>
   {% endfor %}
-</table>
+</div>
+{% else %}
+<p class="note">Заказов пока нет.</p>
+{% endif %}
 {% endblock %}
