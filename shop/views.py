@@ -9,7 +9,15 @@ from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.crypto import get_random_string
 
-from isms.anomaly import check_big_order, check_failed_logins, login_paused, pause_clock, pause_ends_at, recent_failed_logins
+from isms.anomaly import (
+    LOGIN_FAIL_LIMIT,
+    check_big_order,
+    check_failed_logins,
+    login_paused,
+    pause_clock,
+    pause_ends_at,
+    recent_failed_logins,
+)
 from isms.models import AuditEvent
 
 from .access import need_roles, role_name
@@ -166,7 +174,7 @@ def user_login(request):
             check_failed_logins(username, ip)
             if login_paused(username):
                 return render_login(request, username, "Превышено количество попыток", ends=pause_ends_at(username))
-            left = 5 - recent_failed_logins(username)
+            left = LOGIN_FAIL_LIMIT - recent_failed_logins(username)
             return render_login(request, username, "Неверный пароль", attempts_left_phrase(left))
         else:
             login(request, user)
