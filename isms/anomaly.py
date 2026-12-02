@@ -23,6 +23,31 @@ def login_paused(username):
     return recent_failed_logins(username) >= 5
 
 
+def pause_ends_at(username):
+    """Момент, когда самая ранняя из пяти ошибок выходит из окна 15 минут."""
+    since = timezone.now() - timedelta(minutes=15)
+    times = list(
+        AuditEvent.objects.filter(
+            action="login",
+            ok=False,
+            username=username,
+            created__gte=since,
+        ).order_by("-created").values_list("created", flat=True)[:5]
+    )
+    if len(times) < 5:
+        return None
+    return times[-1] + timedelta(minutes=15)
+
+
+def pause_clock(ends):
+    """Оставшееся время паузы как минуты:секунды."""
+    if ends is None:
+        return "15:00"
+    seconds = max(0, int((ends - timezone.now()).total_seconds()))
+    minutes, secs = divmod(seconds, 60)
+    return f"{minutes}:{secs:02d}"
+
+
 def check_failed_logins(username, ip):
     """Считает неудачные входы за 15 минут и при пяти ошибках открывает инцидент."""
     fails = recent_failed_logins(username)

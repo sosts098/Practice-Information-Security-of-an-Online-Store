@@ -3,7 +3,47 @@ document.addEventListener("DOMContentLoaded", function () {
   bindContactCheck();
   bindMenu();
   markCurrentLink();
+  bindToasts();
 });
+
+function bindToasts() {
+  document.querySelectorAll(".toast-close").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var item = button.closest("li");
+      if (item) {
+        item.remove();
+      }
+    });
+  });
+  document.querySelectorAll(".toast.lock[data-until]").forEach(function (item) {
+    var timer = setInterval(function () {
+      if (!tickLock(item)) {
+        clearInterval(timer);
+      }
+    }, 1000);
+    tickLock(item);
+  });
+}
+
+function tickLock(item) {
+  var until = new Date(item.getAttribute("data-until")).getTime();
+  if (!until) {
+    return false;
+  }
+  var left = Math.max(0, Math.floor((until - Date.now()) / 1000));
+  if (left <= 0) {
+    item.remove();
+    return false;
+  }
+  var minutes = Math.floor(left / 60);
+  var secs = left % 60;
+  var label = minutes + ":" + (secs < 10 ? "0" : "") + secs;
+  var text = item.querySelector(".toast-text");
+  if (text) {
+    text.textContent = "Превышен лимит попыток. Повторите попытку входа через " + label + ".";
+  }
+  return true;
+}
 
 function bindContactCheck() {
   var forms = document.querySelectorAll("form[data-check]");

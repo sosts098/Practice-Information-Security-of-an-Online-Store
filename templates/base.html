@@ -48,7 +48,12 @@
     </nav>
     {% if messages %}
       <ul class="msgs">
-        {% for m in messages %}<li>{{ m }}</li>{% endfor %}
+        {% for m in messages %}
+          <li class="toast {{ m.level_tag }}{% if m.extra_tags and 'lock' in m.extra_tags %} lock{% endif %}"{% if m.extra_tags and 'lock' in m.extra_tags %} data-until="{{ m.extra_tags|slice:'5:' }}"{% endif %}>
+            <span class="toast-text">{{ m }}</span>
+            {% if not m.extra_tags or 'lock' not in m.extra_tags %}<button type="button" class="toast-close" aria-label="Закрыть">×</button>{% endif %}
+          </li>
+        {% endfor %}
       </ul>
     {% endif %}
     <main>
