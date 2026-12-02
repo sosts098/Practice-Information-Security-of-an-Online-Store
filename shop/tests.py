@@ -136,6 +136,23 @@ class ShopTests(TestCase):
         self.assertContains(response, "Масло тест")
         self.assertContains(response, "Малыгина 20")
 
+    def test_panel_changes_order_status(self):
+        product = Product.objects.get(slug="maslo-test")
+        order = Order.objects.create(
+            user=self.buyer, number="AR-STAT1", phone="89990001122", address="Малыгина 20", total=1000
+        )
+        OrderLine.objects.create(order=order, product=product, title="Масло тест", price=1000, qty=1)
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        response = client.post("/panel/zakazy/", {"order_id": order.pk, "status": "work"}, follow=True)
+        self.assertContains(response, "Статус заказа поменял")
+        order.refresh_from_db()
+        self.assertEqual(order.status, "work")
+        buyer = Client()
+        buyer.login(username="buyer2", password="Parol-Buyer-26")
+        cabinet = buyer.get(f"/kabinet/zakaz/{order.pk}/")
+        self.assertContains(cabinet, "Менеджер собирает заказ")
+
     def test_out_of_stock_stays_out_of_cart(self):
         product = Product.objects.get(slug="maslo-test")
         product.in_stock = False
