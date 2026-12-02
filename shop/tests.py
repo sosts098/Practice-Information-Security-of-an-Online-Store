@@ -1,5 +1,6 @@
 """Проверяю, что гость не видит панель, а заказ покупателя создаётся."""
 
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
 
@@ -32,21 +33,39 @@ class ShopTests(TestCase):
         response = client.get("/panel/")
         self.assertEqual(response.status_code, 403)
         self.assertContains(response, "не для вашей роли", status_code=403)
-        self.assertNotContains(response, "Версия 1.0.0", status_code=403)
+        self.assertNotContains(response, f"Версия {settings.PRODUCT_VERSION}", status_code=403)
 
     def test_admin_sees_version(self):
         client = Client()
         client.login(username="admin2", password="Parol-Admin-26")
         response = client.get("/panel/")
-        self.assertContains(response, "Версия 1.0.0")
+        self.assertContains(response, f"Версия {settings.PRODUCT_VERSION}")
         home = client.get("/")
-        self.assertNotContains(home, "Версия 1.0.0")
+        self.assertNotContains(home, f"Версия {settings.PRODUCT_VERSION}")
         manager = User.objects.create_user("manager2", password="Parol-Manager-26")
         Profile.objects.create(user=manager, role="manager")
         other = Client()
         other.login(username="manager2", password="Parol-Manager-26")
         orders = other.get("/manager/zakazy/")
-        self.assertContains(orders, "Версия 1.0.0")
+        self.assertContains(orders, f"Версия {settings.PRODUCT_VERSION}")
+
+    def test_four_errors_do_not_close_login(self):
+        client = Client()
+        for _ in range(4):
+            response = client.post("/login/", {"username": "buyer2", "password": "net"})
+            self.assertContains(response, "Логин или пароль не подошли")
+        response = client.post("/login/", {"username": "buyer2", "password": "Parol-Buyer-26"})
+        self.assertEqual(response.status_code, 302)
+
+    def test_fifth_error_closes_login(self):
+        client = Client()
+        response = None
+        for _ in range(5):
+            response = client.post("/login/", {"username": "buyer2", "password": "net"})
+        self.assertContains(response, "Вход временно закрыт")
+        response = client.post("/login/", {"username": "buyer2", "password": "Parol-Buyer-26"})
+        self.assertContains(response, "Вход временно закрыт")
+        self.assertNotIn("_auth_user_id", client.session)
 
     def test_order_without_address_keeps_cart(self):
         client = Client()
