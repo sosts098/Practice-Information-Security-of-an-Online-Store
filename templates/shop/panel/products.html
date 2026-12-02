@@ -10,7 +10,17 @@
 <table>
   <tr><th>Название</th><th>Цена</th><th>Наличие</th></tr>
   {% for item in goods %}
-    <tr><td>{{ item.name }}</td><td>{{ item.price }}</td><td>{{ item.in_stock }}</td></tr>
+    <tr>
+      <td>{{ item.name }}</td>
+      <td>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="product_id" value="{{ item.pk }}">
+          <input class="cell-price" name="price" value="{{ item.price }}">
+          <button type="submit">Сохранить</button>
+        </form>
+      </td>
+      <td>{{ item.in_stock }}</td>
+    </tr>
   {% endfor %}
 </table>
 {% endblock %}

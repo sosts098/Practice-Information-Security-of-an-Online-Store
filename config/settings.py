@@ -87,7 +87,7 @@ LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
 # номер версии в кабинете администратора и менеджера
-PRODUCT_VERSION = "1.0.7"
+PRODUCT_VERSION = "1.0.8"
 
 # каталог выгрузок docx и xlsx
 EXPORT_DIR = BASE_DIR / "exports"

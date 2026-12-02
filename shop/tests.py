@@ -1,5 +1,7 @@
 """Проверяю, что гость не видит панель, а заказ покупателя создаётся."""
 
+from decimal import Decimal
+
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
@@ -83,6 +85,17 @@ class ShopTests(TestCase):
         response = client.post("/cart/order/", {"phone": "89990001122", "address": "Малыгина 20", "comment": ""})
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Order.objects.filter(user=self.buyer).count(), 1)
+
+    def test_panel_saves_price(self):
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        product = Product.objects.get(slug="maslo-test")
+        response = client.post("/panel/tovary/", {"product_id": product.pk, "price": "777"}, follow=True)
+        self.assertContains(response, "Цену сохранил")
+        product.refresh_from_db()
+        self.assertEqual(product.price, Decimal("777.00"))
+        catalog = client.get("/catalog/motornye-masla/")
+        self.assertContains(catalog, "777")
 
     def test_bad_login_written(self):
         Client().post("/login/", {"username": "buyer2", "password": "net"})
