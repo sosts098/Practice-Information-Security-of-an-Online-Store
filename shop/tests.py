@@ -6,7 +6,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
 
-from shop.models import CartItem, Category, Order, Product, Profile
+from shop.models import CartItem, Category, Order, OrderLine, Product, Profile
 
 
 class ShopTests(TestCase):
@@ -120,6 +120,21 @@ class ShopTests(TestCase):
         client.login(username="admin2", password="Parol-Admin-26")
         text = client.get("/panel/tovary/").content.decode()
         self.assertLess(text.find("Название"), text.find("Новая позиция"))
+
+    def test_panel_order_shows_lines(self):
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        empty = client.get("/panel/zakazy/")
+        self.assertContains(empty, "Заказов пока нет")
+        product = Product.objects.get(slug="maslo-test")
+        order = Order.objects.create(
+            user=self.buyer, number="AR-LINE1", phone="89990001122", address="Малыгина 20", total=2000
+        )
+        OrderLine.objects.create(order=order, product=product, title="Масло тест", price=1000, qty=2)
+        response = client.get("/panel/zakazy/")
+        self.assertContains(response, "AR-LINE1")
+        self.assertContains(response, "Масло тест")
+        self.assertContains(response, "Малыгина 20")
 
     def test_out_of_stock_stays_out_of_cart(self):
         product = Product.objects.get(slug="maslo-test")
