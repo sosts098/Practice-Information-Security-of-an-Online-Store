@@ -40,6 +40,7 @@ class ShopTests(TestCase):
         client.login(username="admin2", password="Parol-Admin-26")
         response = client.get("/panel/")
         self.assertContains(response, f"Версия {settings.PRODUCT_VERSION}")
+        self.assertContains(response, "Пять ошибок закрывают логин на 15 минут")
         home = client.get("/")
         self.assertNotContains(home, f"Версия {settings.PRODUCT_VERSION}")
         manager = User.objects.create_user("manager2", password="Parol-Manager-26")
