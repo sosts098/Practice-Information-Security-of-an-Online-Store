@@ -5,7 +5,7 @@
 <div class="grid">
   <a class="card hub" href="{% url 'panel_products' %}">
     <h3>Товары</h3>
-    <p class="meta">Цены, наличие и карточки каталога.</p>
+    <p class="meta">Нет в наличии: {{ out_of_stock }}.</p>
   </a>
   <a class="card hub" href="{% url 'panel_orders' %}">
     <h3>Заказы</h3>
