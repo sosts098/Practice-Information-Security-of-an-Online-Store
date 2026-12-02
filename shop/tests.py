@@ -97,6 +97,21 @@ class ShopTests(TestCase):
         catalog = client.get("/catalog/motornye-masla/")
         self.assertContains(catalog, "777")
 
+    def test_panel_saves_stock(self):
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        product = Product.objects.get(slug="maslo-test")
+        client.post("/panel/tovary/", {"product_id": product.pk, "price": "1000"})
+        product.refresh_from_db()
+        self.assertFalse(product.in_stock)
+        page = client.get("/panel/tovary/")
+        self.assertContains(page, "нет")
+        client.post("/panel/tovary/", {"product_id": product.pk, "price": "1000", "in_stock": "on"})
+        product.refresh_from_db()
+        self.assertTrue(product.in_stock)
+        page = client.get("/panel/tovary/")
+        self.assertContains(page, "в наличии")
+
     def test_bad_login_written(self):
         Client().post("/login/", {"username": "buyer2", "password": "net"})
         from isms.models import AuditEvent
