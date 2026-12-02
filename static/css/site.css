@@ -177,6 +177,7 @@ select {
   margin-top: 4px;
 }
 textarea { min-height: 96px; resize: vertical; }
+input.cell-price { width: 7rem; max-width: 7rem; margin-top: 0; }
 input:focus,
 textarea:focus,
 select:focus {

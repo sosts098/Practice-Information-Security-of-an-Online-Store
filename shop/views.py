@@ -1,5 +1,7 @@
 """Страницы магазина: каталог, заказ, кабинет."""
 
+from decimal import Decimal, InvalidOperation
+
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -321,6 +323,17 @@ def panel_home(request):
 @need_roles("admin")
 def panel_products(request):
     _crumbs(request, [("Панель", "/panel/"), ("Товары", request.path)])
+    if request.method == "POST" and request.POST.get("product_id"):
+        product = get_object_or_404(Product, pk=request.POST.get("product_id"))
+        raw = request.POST.get("price", "").replace(",", ".").strip()
+        try:
+            product.price = Decimal(raw)
+        except InvalidOperation:
+            messages.error(request, "Цена не число.")
+        else:
+            product.save(update_fields=["price"])
+            messages.success(request, "Цену сохранил.")
+        return redirect("panel_products")
     form = ProductForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         product = form.save()
