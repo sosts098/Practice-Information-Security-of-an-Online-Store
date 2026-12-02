@@ -355,6 +355,15 @@ def panel_products(request):
 @need_roles("admin")
 def panel_orders(request):
     _crumbs(request, [("Панель", "/panel/"), ("Заказы", request.path)])
+    if request.method == "POST":
+        order = get_object_or_404(Order, pk=request.POST.get("order_id"))
+        status = request.POST.get("status", order.status)
+        allowed = {code for code, _title in Order.STATUS}
+        if status in allowed:
+            order.status = status
+            order.save(update_fields=["status"])
+            messages.success(request, "Статус заказа поменял.")
+        return redirect("panel_orders")
     orders = Order.objects.select_related("user").prefetch_related("lines")
     return render(request, "shop/panel/orders.html", {"orders": orders})
 
