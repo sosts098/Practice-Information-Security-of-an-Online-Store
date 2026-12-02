@@ -2,9 +2,9 @@
 {% block title %}Вход{% endblock %}
 {% block content %}
 <h1>Вход</h1>
-<form method="post">{% csrf_token %}
+<form class="card login-card" method="post">{% csrf_token %}
   <p><label>Логин<br><input name="username" required></label></p>
   <p><label>Пароль<br><input name="password" type="password" required></label></p>
-  <button type="submit">Войти</button>
+  <button class="login-submit" type="submit">Войти</button>
 </form>
 {% endblock %}

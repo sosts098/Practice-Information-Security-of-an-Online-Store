@@ -9,7 +9,7 @@ from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.crypto import get_random_string
 
-from isms.anomaly import check_big_order, check_failed_logins, login_paused
+from isms.anomaly import check_big_order, check_failed_logins, login_paused, pause_clock, pause_ends_at, recent_failed_logins
 from isms.models import AuditEvent
 
 from .access import need_roles, role_name
@@ -126,13 +126,32 @@ def page_partners(request):
     return render(request, "shop/partners.html")
 
 
+def attempts_left_phrase(left):
+    """Склоняет «осталось N попыток» для сообщения на форме входа."""
+    n = abs(left) % 100
+    n1 = n % 10
+    if n1 == 1 and n != 11:
+        return f"Осталась {left} попытка."
+    if 2 <= n1 <= 4 and not 12 <= n <= 14:
+        return f"Осталось {left} попытки."
+    return f"Осталось {left} попыток."
+
+
+def tell_lock(request, username):
+    """Закреплённое сообщение: лимит попыток и время до разблокировки."""
+    ends = pause_ends_at(username)
+    text = f"Превышен лимит попыток. Повторите попытку входа через {pause_clock(ends)}."
+    extra = "lock " + ends.isoformat() if ends is not None else "lock"
+    messages.error(request, text, extra_tags=extra)
+
+
 def user_login(request):
     _crumbs(request, [("Вход", request.path)])
     if request.method == "POST":
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
         if login_paused(username):
-            messages.error(request, "Вход временно закрыт.")
+            tell_lock(request, username)
             return render(request, "shop/login.html")
         user = authenticate(request, username=username, password=password)
         ip = request.META.get("REMOTE_ADDR", "")
@@ -140,9 +159,10 @@ def user_login(request):
             AuditEvent.objects.create(username=username, action="login", ip=ip, ok=False, detail="неверный пароль", path="/login/")
             check_failed_logins(username, ip)
             if login_paused(username):
-                messages.error(request, "Вход временно закрыт.")
+                tell_lock(request, username)
             else:
-                messages.error(request, "Логин или пароль не подошли.")
+                left = 5 - recent_failed_logins(username)
+                messages.error(request, f"Логин или пароль не подошли. {attempts_left_phrase(left)}")
         else:
             login(request, user)
             AuditEvent.objects.create(user=user, username=user.username, action="login", ip=ip, ok=True, path="/login/")
