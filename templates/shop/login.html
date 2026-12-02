@@ -3,8 +3,12 @@
 {% block content %}
 <h1>Вход</h1>
 <form class="card login-card" method="post">{% csrf_token %}
-  <p><label>Логин<br><input name="username" required></label></p>
-  <p><label>Пароль<br><input name="password" type="password" required></label></p>
-  <button class="login-submit" type="submit">Войти</button>
+  <p><label>Логин<br><input name="username" value="{{ login_name }}" required></label></p>
+  <p><label>Пароль<br><input name="password" type="password" required{% if login_notice %} class="bad"{% endif %}{% if lock_until %} disabled{% endif %}></label></p>
+  {% if login_notice %}
+    <p class="login-error"{% if lock_until %} data-until="{{ lock_until }}"{% endif %}>{{ login_notice }}</p>
+    <p class="login-hint">{% if lock_until %}Попробуйте снова через {{ lock_clock }}.{% else %}{{ login_left }}{% endif %}</p>
+  {% endif %}
+  <button class="login-submit" type="submit"{% if lock_until %} disabled{% endif %}>Войти</button>
 </form>
 {% endblock %}

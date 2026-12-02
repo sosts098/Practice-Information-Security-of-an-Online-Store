@@ -137,12 +137,19 @@ def attempts_left_phrase(left):
     return f"Осталось {left} попыток."
 
 
-def tell_lock(request, username):
-    """Закреплённое сообщение: лимит попыток и время до разблокировки."""
-    ends = pause_ends_at(username)
-    text = f"Превышен лимит попыток. Повторите попытку входа через {pause_clock(ends)}."
-    extra = "lock " + ends.isoformat() if ends is not None else "lock"
-    messages.error(request, text, extra_tags=extra)
+def render_login(request, username="", notice="", left="", ends=None):
+    """Карточка входа: ошибка пароля или пауза живут в форме, не во всплывающем списке."""
+    return render(
+        request,
+        "shop/login.html",
+        {
+            "login_name": username,
+            "login_notice": notice,
+            "login_left": left,
+            "lock_until": ends.isoformat() if ends else "",
+            "lock_clock": pause_clock(ends) if ends else "",
+        },
+    )
 
 
 def user_login(request):
@@ -151,18 +158,16 @@ def user_login(request):
         username = request.POST.get("username", "").strip()
         password = request.POST.get("password", "")
         if login_paused(username):
-            tell_lock(request, username)
-            return render(request, "shop/login.html")
+            return render_login(request, username, "Превышено количество попыток", ends=pause_ends_at(username))
         user = authenticate(request, username=username, password=password)
         ip = request.META.get("REMOTE_ADDR", "")
         if user is None:
             AuditEvent.objects.create(username=username, action="login", ip=ip, ok=False, detail="неверный пароль", path="/login/")
             check_failed_logins(username, ip)
             if login_paused(username):
-                tell_lock(request, username)
-            else:
-                left = 5 - recent_failed_logins(username)
-                messages.error(request, f"Логин или пароль не подошли. {attempts_left_phrase(left)}")
+                return render_login(request, username, "Превышено количество попыток", ends=pause_ends_at(username))
+            left = 5 - recent_failed_logins(username)
+            return render_login(request, username, "Неверный пароль", attempts_left_phrase(left))
         else:
             login(request, user)
             AuditEvent.objects.create(user=user, username=user.username, action="login", ip=ip, ok=True, path="/login/")
@@ -172,7 +177,7 @@ def user_login(request):
             if role == "manager":
                 return redirect("manager_orders")
             return redirect("cabinet")
-    return render(request, "shop/login.html")
+    return render_login(request)
 
 
 def user_logout(request):

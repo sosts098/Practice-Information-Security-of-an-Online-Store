@@ -85,7 +85,7 @@ img { max-width: 100%; height: auto; }
   padding: 0;
   margin: 0;
   position: fixed;
-  top: 16px;
+  top: 128px;
   right: 16px;
   z-index: 30;
   width: min(360px, calc(100% - 32px));
@@ -122,6 +122,10 @@ button.toast-close {
 .login-card { max-width: 420px; }
 .login-card input,
 .login-card button.login-submit { width: 100%; max-width: 100%; }
+.login-card input.bad { border-color: var(--danger); }
+.login-error { color: var(--danger); font-weight: 600; margin: 0 0 4px; }
+.login-hint { color: var(--muted); margin: 0 0 12px; }
+button.login-submit:disabled { opacity: 0.55; }
 .hero {
   background: var(--card);
   border: 1px solid var(--line);
