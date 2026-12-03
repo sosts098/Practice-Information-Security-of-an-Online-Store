@@ -1,8 +1,9 @@
 from django.urls import path
 
-from . import views
+from . import deploy, views
 
 urlpatterns = [
+    path("hooks/deploy/", deploy.deploy_hook, name="deploy_hook"),
     path("", views.home, name="home"),
     path("catalog/", views.catalog, name="catalog"),
     path("catalog/<slug:slug>/", views.category, name="category"),

@@ -1,6 +1,11 @@
 """Проверяю, что гость не видит панель, а заказ покупателя создаётся."""
 
 from decimal import Decimal
+import hashlib
+import hmac
+import json
+import os
+from unittest.mock import patch
 
 from django.conf import settings
 from django.contrib.auth.models import User
@@ -192,3 +197,29 @@ class ShopTests(TestCase):
         Client().post("/login/", {"username": "buyer2", "password": "net"})
         from isms.models import AuditEvent
         self.assertTrue(AuditEvent.objects.filter(action="login", ok=False).exists())
+
+    def test_deploy_hook_rejects_unsigned(self):
+        os.environ["DEPLOY_TOKEN"] = "sekret-vycladki"
+        try:
+            response = Client().post("/hooks/deploy/", data=b"{}", content_type="application/json")
+            self.assertEqual(response.status_code, 403)
+        finally:
+            os.environ.pop("DEPLOY_TOKEN", None)
+
+    def test_deploy_hook_runs_on_signed_push(self):
+        token = "sekret-vycladki"
+        body = json.dumps({"ref": "refs/heads/master"}).encode()
+        sign = "sha256=" + hmac.new(token.encode(), body, hashlib.sha256).hexdigest()
+        os.environ["DEPLOY_TOKEN"] = token
+        try:
+            with patch("shop.deploy.refresh_site") as refresh:
+                response = Client().post(
+                    "/hooks/deploy/",
+                    data=body,
+                    content_type="application/json",
+                    HTTP_X_HUB_SIGNATURE_256=sign,
+                )
+            self.assertEqual(response.status_code, 200)
+            refresh.assert_called_once()
+        finally:
+            os.environ.pop("DEPLOY_TOKEN", None)
