@@ -389,10 +389,16 @@ def manager_orders(request):
     _crumbs(request, [("Заказы менеджера", request.path)])
     if request.method == "POST":
         order = get_object_or_404(Order, pk=request.POST.get("order_id"))
-        order.status = request.POST.get("status", order.status)
-        order.save()
-        messages.success(request, "Статус заказа поменял.")
-    return render(request, "shop/manager/orders.html", {"orders": Order.objects.all()})
+        status = request.POST.get("status", order.status)
+        allowed = {code for code, _title in Order.STATUS}
+        if status in allowed:
+            order.status = status
+            order.save(update_fields=["status"])
+            messages.success(request, "Статус заказа поменял.")
+        return redirect("manager_orders")
+    orders = Order.objects.select_related("user")
+    counts = [(code, title, orders.filter(status=code).count()) for code, title in Order.STATUS]
+    return render(request, "shop/manager/orders.html", {"orders": orders, "counts": counts})
 
 
 @need_roles("manager", "admin")
