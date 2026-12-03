@@ -436,6 +436,12 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; background: #f7f8f
 .pill-muted { color: var(--muted); background: #f3f4f6; }
 .pill-ok { color: #178a3d; background: #e7f6ec; }
 .pill-bad { color: #8f1d1d; background: #fde8e4; }
+.level-low { color: var(--muted); background: #f3f4f6; }
+.level-mid,
+.state-work { color: #8a5a12; background: #fff6e0; }
+.level-high,
+.state-open { color: #8f1d1d; background: #fde8e4; }
+.state-closed { color: #178a3d; background: #e7f6ec; }
 @media (max-width: 800px) {
   .split { grid-template-columns: 1fr; }
   .hero { padding: 20px; }

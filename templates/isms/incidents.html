@@ -8,13 +8,13 @@
   <p><textarea name="description" rows="3" placeholder="Описание"></textarea></p>
   <button type="submit">Записать</button>
 </form>
-<table>
+<table class="staff-table">
   <tr><th>Название</th><th>Уровень</th><th>Состояние</th><th></th></tr>
   {% for row in rows %}
     <tr>
       <td>{{ row.title }}<br>{{ row.description }}</td>
-      <td>{{ row.get_level_display }}</td>
-      <td>{{ row.get_state_display }}</td>
+      <td><span class="pill level-{{ row.level }}">{{ row.get_level_display }}</span></td>
+      <td><span class="pill state-{{ row.state }}">{{ row.get_state_display }}</span></td>
       <td><a href="{% url 'incident_docx' row.pk %}">docx</a></td>
     </tr>
   {% endfor %}

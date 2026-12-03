@@ -21,7 +21,7 @@ from isms.anomaly import (
     pause_ends_at,
     recent_failed_logins,
 )
-from isms.models import AuditEvent
+from isms.models import AuditEvent, Incident
 
 from .access import need_roles, role_name
 from . import basket
@@ -449,6 +449,10 @@ def panel_home(request):
         {
             "out_of_stock": Product.objects.filter(in_stock=False).count(),
             "new_orders": Order.objects.filter(status="new").count(),
+            "users_total": User.objects.count(),
+            "failed_logins": AuditEvent.objects.filter(action="login", ok=False).count(),
+            "open_incidents": Incident.objects.filter(state="open").count(),
+            "fresh_requests": ContactRequest.objects.filter(handled=False).count(),
             "window": window,
         },
     )

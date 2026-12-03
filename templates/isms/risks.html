@@ -6,7 +6,7 @@
   <h2>{{ asset.name }}</h2>
   <p>{{ asset.owner }}. Ценность: {{ asset.value }}. {{ asset.note }}</p>
 {% endfor %}
-<table>
+<table class="staff-table">
   <tr><th>Актив</th><th>Угроза</th><th>Балл</th><th>Обработка</th><th>Мера</th></tr>
   {% for risk in risks %}
     <tr>

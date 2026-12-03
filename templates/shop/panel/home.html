@@ -13,15 +13,15 @@
   </a>
   <a class="card hub" href="{% url 'panel_users' %}">
     <h3>Пользователи</h3>
-    <p class="meta">Роли: покупатель, менеджер, администратор.</p>
+    <p class="meta">Учёток: {{ users_total }}. Роли: покупатель, менеджер, администратор.</p>
   </a>
   <a class="card hub" href="{% url 'journal' %}">
     <h3>Журнал ИБ</h3>
-    <p class="meta">Входы, выходы и отказы в доступе.</p>
+    <p class="meta">Неуспешных входов: {{ failed_logins }}.</p>
   </a>
   <a class="card hub" href="{% url 'incidents' %}">
     <h3>Инциденты</h3>
-    <p class="meta">Десять ошибок закрывают логин на 5 минут.</p>
+    <p class="meta">Открытых: {{ open_incidents }}. Десять ошибок закрывают логин на 5 минут.</p>
   </a>
   <a class="card hub" href="{% url 'risks' %}">
     <h3>Активы и риски</h3>
@@ -29,7 +29,7 @@
   </a>
   <a class="card hub" href="{% url 'manager_requests' %}">
     <h3>Обращения</h3>
-    <p class="meta">Заявки с формы на сайте.</p>
+    <p class="meta">Новых заявок: {{ fresh_requests }}.</p>
   </a>
   </div>
   <form class="card" method="post">
