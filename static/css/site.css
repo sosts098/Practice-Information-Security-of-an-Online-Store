@@ -38,14 +38,17 @@ img { max-width: 100%; height: auto; }
   gap: 16px;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 0;
-  flex-wrap: wrap;
+  padding: 12px 0;
 }
-.logo { font-weight: 700; font-size: 1.35rem; letter-spacing: -0.02em; }
+.brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.logo { font-weight: 700; font-size: 1.35rem; letter-spacing: -0.03em; line-height: 1.1; }
 .top-note { margin: 0; font-size: 0.9rem; opacity: 0.85; }
-.account { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.account { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-left: auto; }
 .account a {
-  padding: 6px 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
   border: 1px solid rgba(248, 241, 230, 0.28);
   border-radius: 999px;
 }
@@ -74,8 +77,9 @@ img { max-width: 100%; height: auto; }
   background: transparent;
   color: var(--header-text);
   border: 1px solid #6d5c4a;
-  border-radius: 8px;
-  padding: 6px 10px;
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 0 14px;
 }
 .version { margin: 12px 0 0; font-size: 0.85rem; color: var(--muted); letter-spacing: 0.02em; }
 .crumbs { font-size: 0.9rem; margin: 16px 0; color: var(--muted); }
@@ -131,6 +135,7 @@ button.toast-close {
   background: transparent;
   color: inherit;
   width: auto;
+  min-height: 0;
   padding: 0 2px;
   font-size: 1.2rem;
   line-height: 1;
@@ -146,9 +151,9 @@ button.login-submit:disabled { opacity: 0.55; }
   background: var(--card);
   border: 1px solid var(--line);
   padding: 28px;
-  border-radius: 12px;
+  border-radius: 16px;
   box-shadow: var(--shadow);
-  margin-bottom: 24px;
+  margin-bottom: 28px;
 }
 main h1 { font-size: 1.9rem; letter-spacing: -0.03em; margin: 0 0 14px; line-height: 1.15; }
 .hero h1 { margin-top: 0; font-size: 2.35rem; max-width: 16ch; letter-spacing: -0.03em; line-height: 1.1; }
@@ -199,11 +204,14 @@ input[type="submit"] {
   background: var(--accent);
   color: white;
   border: 0;
-  border-radius: 10px;
-  padding: 10px 16px;
+  border-radius: 12px;
+  min-height: 44px;
+  padding: 0 18px;
   font-weight: 600;
   text-decoration: none;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
   font: inherit;
 }
@@ -280,8 +288,9 @@ tr:hover td { background: #fffaf3; }
 .side {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 16px;
+  box-shadow: var(--shadow);
 }
 footer { border-top: 1px solid var(--line); margin-top: 32px; background: #efe6d8; }
 .foot {
