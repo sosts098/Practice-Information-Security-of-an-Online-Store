@@ -199,7 +199,11 @@ a.card.hub:hover { border-color: var(--accent); color: inherit; }
 }
 .photo-slot strong { display: block; font-size: 1.15rem; }
 .photo-slot span { color: var(--ink); }
-.product-photo { max-height: 420px; margin-bottom: 16px; }
+.product-photo { max-height: 420px; }
+.product-buy { margin-bottom: 20px; }
+.product-buy h1 { font-size: 1.7rem; }
+.product-about h2 { margin-top: 0; }
+.product-about p { margin-bottom: 0; }
 .card .meta { color: var(--muted); font-size: 0.9rem; margin: 0; }
 .price { font-weight: 700; color: var(--accent); font-size: 1.1rem; }
 .old {

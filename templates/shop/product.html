@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ item.name }}{% endblock %}
 {% block content %}
-<article class="split">
+<article class="split product-buy">
   <div>
     {% with shot=item.images.all|first %}
       {% if shot and shot.image %}
@@ -12,11 +12,10 @@
         </div>
       {% endif %}
     {% endwith %}
-    <h1>{{ item.name }}</h1>
-    <p class="meta">{{ item.brand }}{% if item.volume %} · {{ item.volume }}{% endif %} · {{ item.category.name }}</p>
-    <p>{{ item.description }}</p>
   </div>
   <aside class="side">
+    <h1>{{ item.name }}</h1>
+    <p class="meta">{{ item.brand }}{% if item.volume %} · {{ item.volume }}{% endif %} · {{ item.category.name }}</p>
     <p class="price">{% if item.old_price %}<span class="old">{{ item.old_price }} ₽</span>{% endif %}{{ item.price }} ₽</p>
     <p class="{% if item.in_stock %}stock-yes{% else %}stock-no{% endif %}">{% if item.in_stock %}В наличии{% else %}Под заказ{% endif %}</p>
     {% if user.is_authenticated %}
@@ -27,6 +26,10 @@
     {% endif %}
   </aside>
 </article>
+<section class="card product-about">
+  <h2>О товаре</h2>
+  <p>{{ item.description }}</p>
+</section>
 <h2>Отзывы о товаре</h2>
 <div class="grid">
 {% for rev in reviews %}
