@@ -13,10 +13,8 @@
     {% endfor %}
   </div>
   <p class="price">Сумма: {{ total }} ₽</p>
-  {% if user.is_authenticated and form %}
-    <h2>Оформить заказ</h2>
-    <form class="card order-form" method="post" action="{% url 'cart_order' %}">{% csrf_token %}{{ form.as_p }}<button type="submit">Оформить</button></form>
-  {% endif %}
+  <h2>Оформить заказ</h2>
+  <form class="card order-form" method="post" action="{% url 'cart_order' %}">{% csrf_token %}{{ form.as_p }}<button type="submit">Оформить</button></form>
 {% else %}
   <p class="note">Корзина пустая.</p>
 {% endif %}

@@ -7,12 +7,19 @@ from docx import Document
 from openpyxl import Workbook
 
 
+def buyer_title(order):
+    """Имя в выгрузке: полное имя учётки или имя гостя с формы."""
+    if order.user_id:
+        return order.user.get_full_name() or order.user.username
+    return order.buyer_name
+
+
 def order_xlsx(order):
     book = Workbook()
     sheet = book.active
     sheet.title = "Заказ"
     sheet.append(["Номер", order.number])
-    sheet.append(["Покупатель", order.user.username])
+    sheet.append(["Покупатель", buyer_title(order)])
     sheet.append(["Телефон", order.phone])
     sheet.append(["Адрес", order.address])
     sheet.append(["Статус", order.get_status_display()])
@@ -37,7 +44,7 @@ def order_docx(order):
     doc = Document()
     doc.add_heading(f"Справка по заказу {order.number}", level=1)
     doc.add_paragraph("Интернет-магазин «Авто-Развитие», ИП Лукьянов Д. А.")
-    doc.add_paragraph(f"Покупатель: {order.user.get_full_name() or order.user.username}")
+    doc.add_paragraph(f"Покупатель: {buyer_title(order)}")
     doc.add_paragraph(f"Телефон: {order.phone}")
     doc.add_paragraph(f"Адрес: {order.address}")
     doc.add_paragraph(f"Статус: {order.get_status_display()}")

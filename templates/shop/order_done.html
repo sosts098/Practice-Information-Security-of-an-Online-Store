@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Заказ {{ order.number }}{% endblock %}
+{% block content %}
+<article class="card">
+  <h1>Заказ {{ order.number }} оформлен</h1>
+  <p>{{ order.buyer_name }}</p>
+  <p>Телефон: {{ order.phone }}</p>
+  <p>Адрес: {{ order.address }}</p>
+  <p class="price">Сумма: {{ order.total }} ₽</p>
+  <p class="note">Менеджер увидит заказ и свяжется по этому телефону.</p>
+</article>
+{% endblock %}

@@ -6,9 +6,17 @@ from .models import BuyerAddress, ContactRequest, Product, Review
 
 
 class OrderForm(forms.Form):
+    name = forms.CharField(label="Имя", max_length=80, required=False)
     phone = forms.CharField(label="Телефон", max_length=30)
     address = forms.CharField(label="Адрес доставки или самовывоз", max_length=250)
     comment = forms.CharField(label="Комментарий", required=False, widget=forms.Textarea(attrs={"rows": 3}))
+
+    def __init__(self, *args, guest=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if guest:
+            self.fields["name"].required = True
+        else:
+            self.fields.pop("name")
 
 
 class ContactForm(forms.ModelForm):
