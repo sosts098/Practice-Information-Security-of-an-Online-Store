@@ -196,6 +196,7 @@ def user_login(request):
             return render_login(request, username, "Неверный пароль", attempts_left_phrase(left))
         else:
             login(request, user)
+            basket.take_over(request)
             AuditEvent.objects.create(user=user, username=user.username, action="login", ip=ip, ok=True, path="/login/")
             role = role_name(user)
             if role == "admin":
@@ -227,6 +228,7 @@ def user_register(request):
             from .models import Profile
             Profile.objects.create(user=user, role="buyer", phone=phone)
             login(request, user)
+            basket.take_over(request)
             messages.success(request, "Кабинет создал.")
             return redirect("cabinet")
     return render(request, "shop/register.html")
