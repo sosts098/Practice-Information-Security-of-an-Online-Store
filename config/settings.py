@@ -5,6 +5,24 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
+def apply_env_file(path, env):
+    """Кладёт пары из локального .env в окружение. Уже заданные ключи не затирает."""
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key:
+            env.setdefault(key, value)
+
+
+apply_env_file(BASE_DIR / ".env", os.environ)
+
 # ключ из переменной DJANGO_SECRET_KEY, иначе запасное значение
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
@@ -84,7 +102,9 @@ def database_settings(env, base_dir):
     }
 
 
-# Хост, порт, имя базы и пароль берутся из окружения. Пароль в файлы не пишется.
+# Локально хост, порт, имя базы и пароль читаются из .env.
+# На хостинге файла нет, сайт остаётся на SQLite.
+# Имя базы prod, когда появится сервер: avtorazvitie_db.
 DATABASES = database_settings(os.environ, BASE_DIR)
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -110,7 +130,7 @@ LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
 # номер версии в кабинете администратора и менеджера
-PRODUCT_VERSION = "1.0.37"
+PRODUCT_VERSION = "1.0.38"
 
 # каталог выгрузок docx и xlsx
 EXPORT_DIR = BASE_DIR / "exports"
