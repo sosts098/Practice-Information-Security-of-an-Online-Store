@@ -210,6 +210,24 @@ class ShopTests(TestCase):
         self.assertEqual(CartItem.objects.filter(user=self.buyer, product__slug="maslo-test").count(), 1)
         self.assertNotIn("guest_cart", client.session)
 
+    def test_env_file_sets_database_name(self):
+        import tempfile
+        from pathlib import Path
+
+        from config.settings import apply_env_file
+
+        folder = Path(tempfile.mkdtemp())
+        path = folder / ".env"
+        path.write_text(
+            "POSTGRES_HOST=127.0.0.1\nPOSTGRES_DB=avtorazvitie_dev_db\nPOSTGRES_USER=avtorazvitie_dev_db\n",
+            encoding="utf-8",
+        )
+        env = {"POSTGRES_HOST": "already"}
+        apply_env_file(path, env)
+        self.assertEqual(env["POSTGRES_HOST"], "already")
+        self.assertEqual(env["POSTGRES_DB"], "avtorazvitie_dev_db")
+        self.assertEqual(env["POSTGRES_USER"], "avtorazvitie_dev_db")
+
     def test_database_reads_host_or_stays_on_file(self):
         from config.settings import database_settings
 
@@ -231,7 +249,10 @@ class ShopTests(TestCase):
         self.assertEqual(remote["default"]["NAME"], "avtorazvitie")
         self.assertEqual(remote["default"]["USER"], "shop")
         self.assertEqual(remote["default"]["PASSWORD"], "from-env")
-        self.assertEqual(settings.DATABASES["default"]["ENGINE"], "django.db.backends.sqlite3")
+        self.assertIn("avtorazvitie_dev_db", settings.DATABASES["default"]["NAME"])
+        self.assertEqual(settings.DATABASES["default"]["HOST"], "127.0.0.1")
+        self.assertEqual(settings.DATABASES["default"]["PORT"], "5432")
+        self.assertEqual(settings.DATABASES["default"]["USER"], "avtorazvitie_dev_db")
 
     def test_guest_order_keeps_name(self):
         from io import BytesIO
