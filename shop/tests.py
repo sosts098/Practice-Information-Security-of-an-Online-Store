@@ -25,6 +25,13 @@ class ShopTests(TestCase):
         self.admin = User.objects.create_user("admin2", password="Parol-Admin-26")
         Profile.objects.create(user=self.admin, role="admin")
 
+    def test_privacy_names_this_shop(self):
+        response = Client().get("/pdn/")
+        self.assertContains(response, "321774600220732")
+        self.assertContains(response, "info.autorazvitie@gmail.com")
+        self.assertContains(response, "Журнал входов")
+        self.assertContains(response, "Малыгина")
+
     def test_buyer_texts_skip_catalog_notes(self):
         from shop.goods_text import TEXTS
 
