@@ -91,6 +91,8 @@ img { max-width: 100%; height: auto; }
 .maintenance-note p { margin: 0 0 4px; }
 .maintenance-note .quiet { color: var(--muted); margin: 0; }
 .maintenance-note .toast-close { position: absolute; top: 8px; right: 10px; }
+.maintenance-screen { max-width: 520px; }
+.maintenance-screen .quiet { color: var(--muted); }
 .msgs {
   list-style: none;
   padding: 0;
