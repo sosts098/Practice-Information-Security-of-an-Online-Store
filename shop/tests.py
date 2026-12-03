@@ -68,6 +68,16 @@ class ShopTests(TestCase):
         found = Client().get("/catalog/", {"q": "Масло"})
         self.assertContains(found, "Масло тест")
 
+    def test_home_banner_keeps_shop_texts(self):
+        home = Client().get("/")
+        self.assertContains(home, "Автохимия Тотек с доставкой по России")
+        self.assertContains(home, "Моторные масла Тотек и Гринол")
+        self.assertContains(home, "8 (916) 245-45-24")
+        self.assertContains(home, "от 5 000")
+        self.assertContains(home, "ул. Малыгина, 20")
+        self.assertContains(home, 'class="hero"')
+        self.assertContains(home, 'class="facts"')
+
     def test_guest_panel_closed(self):
         response = Client().get("/panel/")
         self.assertEqual(response.status_code, 302)
