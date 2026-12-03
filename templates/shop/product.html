@@ -18,12 +18,7 @@
     <p class="meta">{{ item.brand }}{% if item.volume %} · {{ item.volume }}{% endif %} · {{ item.category.name }}</p>
     <p class="price">{% if item.old_price %}<span class="old">{{ item.old_price }} ₽</span>{% endif %}{{ item.price }} ₽</p>
     <p class="{% if item.in_stock %}stock-yes{% else %}stock-no{% endif %}">{% if item.in_stock %}В наличии{% else %}Под заказ{% endif %}</p>
-    {% if user.is_authenticated %}
-      <form method="post" action="{% url 'cart_add' item.slug %}">{% csrf_token %}<button type="submit">В корзину</button></form>
-    {% else %}
-      <p><a class="btn" href="{% url 'login' %}">В корзину</a></p>
-      <p class="meta">Войдите, чтобы положить товар в корзину.</p>
-    {% endif %}
+    <form method="post" action="{% url 'cart_add' item.slug %}">{% csrf_token %}<button type="submit">В корзину</button></form>
   </aside>
 </article>
 <section class="card product-about">

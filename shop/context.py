@@ -2,7 +2,7 @@
 
 from django.conf import settings
 
-from .models import CartItem
+from . import basket
 from .maintenance import current_window, window_is_open, window_label
 
 
@@ -22,9 +22,7 @@ MENU = [
 
 
 def magazin(request):
-    count = 0
-    if request.user.is_authenticated:
-        count = CartItem.objects.filter(user=request.user).count()
+    count = basket.count(request)
     crumbs = getattr(request, "crumbs", [("Главная", "/")])
     role = ""
     if request.user.is_authenticated:
