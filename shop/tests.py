@@ -270,3 +270,12 @@ class ShopTests(TestCase):
         admin = Client()
         admin.login(username="admin2", password="Parol-Admin-26")
         self.assertContains(admin.get("/"), "Хиты")
+
+    def test_users_page_shows_cards(self):
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        response = client.get("/panel/polzovateli/")
+        self.assertContains(response, "Учёток: 2")
+        self.assertContains(response, "admin2")
+        self.assertContains(response, "Покупатель")
+        self.assertContains(response, "Администратор")
