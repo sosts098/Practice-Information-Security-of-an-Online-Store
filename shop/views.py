@@ -1,5 +1,6 @@
 """Страницы магазина: каталог, заказ, кабинет."""
 
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
@@ -7,6 +8,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.crypto import get_random_string
 
 from isms.anomaly import (
@@ -30,10 +32,12 @@ from .models import (
     CartItem,
     Category,
     ContactRequest,
+    MaintenanceWindow,
     Order,
     OrderLine,
     Product,
     ProductImage,
+    Profile,
     Review,
 )
 
@@ -356,12 +360,32 @@ def manager_requests(request):
 @need_roles("admin")
 def panel_home(request):
     _crumbs(request, [("Панель", request.path)])
+    if request.method == "POST" and request.POST.get("maintenance"):
+        try:
+            starts = timezone.make_aware(datetime.strptime(request.POST.get("starts", ""), "%Y-%m-%dT%H:%M"))
+            ends = timezone.make_aware(datetime.strptime(request.POST.get("ends", ""), "%Y-%m-%dT%H:%M"))
+        except ValueError:
+            messages.error(request, "Укажите начало и конец работ.")
+        else:
+            if ends <= starts:
+                messages.error(request, "Конец работ должен быть позже начала.")
+            else:
+                MaintenanceWindow.objects.all().delete()
+                MaintenanceWindow.objects.create(
+                    starts=starts,
+                    ends=ends,
+                    note=request.POST.get("note", "").strip()[:200],
+                )
+                messages.success(request, "Срок технических работ сохранил.")
+        return redirect("panel_home")
+    window = MaintenanceWindow.objects.order_by("-id").first()
     return render(
         request,
         "shop/panel/home.html",
         {
             "out_of_stock": Product.objects.filter(in_stock=False).count(),
             "new_orders": Order.objects.filter(status="new").count(),
+            "window": window,
         },
     )
 

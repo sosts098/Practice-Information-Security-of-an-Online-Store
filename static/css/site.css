@@ -80,6 +80,17 @@ img { max-width: 100%; height: auto; }
 .version { margin: 12px 0 0; font-size: 0.85rem; color: var(--muted); letter-spacing: 0.02em; }
 .crumbs { font-size: 0.9rem; margin: 16px 0; color: var(--muted); }
 .crumbs a { color: var(--muted); }
+.maintenance-note {
+  position: relative;
+  background: #fffdf8;
+  border: 1px solid #e7b2a8;
+  border-radius: 14px;
+  padding: 12px 36px 12px 14px;
+  margin: 0 0 16px;
+}
+.maintenance-note p { margin: 0 0 4px; }
+.maintenance-note .quiet { color: var(--muted); margin: 0; }
+.maintenance-note .toast-close { position: absolute; top: 8px; right: 10px; }
 .msgs {
   list-style: none;
   padding: 0;
