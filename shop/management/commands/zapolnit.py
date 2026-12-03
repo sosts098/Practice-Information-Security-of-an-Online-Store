@@ -7,22 +7,23 @@ from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
 
 from isms.models import InfoAsset, RiskItem
+from shop.goods_text import TEXTS
 from shop.models import Article, Category, Product, Profile, Review
 
 
 GOODS = [
-    ("motornye-masla", "ТОТЕК", "totek-lm-5w30", "ТОТЕК LM-ROAD RACING SAE-5W30", "5 л", "4900", "5100", "Ресурс 200–300 моточасов. Для гражданских моторов, которым нужно масло с запасом по нагрузке."),
-    ("motornye-masla", "ТОТЕК", "totek-lm-5w40", "ТОТЕК LM-ROAD RACING SAE-5W40", "1 л", "1250", "", "Масло 5W40 для ежедневной езды. Беру его в каталог как отдельную фасовку."),
-    ("motornye-masla", "ТОТЕК", "totek-dg1-10w40", "ТОТЕК ДГ1 10W40", "5 л", "5000", "5330", "Для дизельных и газовых двигателей. Синтетика, отгрузка со склада в Москве."),
-    ("motornye-masla", "ТОТЕК", "totek-hr-0w20", "ТОТЕК HR-Sub Zero SAE 0W20", "4 л", "1900", "", "Зимняя вязкость, когда мотор долго крутит на холодную."),
-    ("motornye-masla", "ТОТЕК", "totek-ml-10w40", "ТОТЕК ML 10W40 BMW Service", "5 л", "4800", "5350", "Подбор под регламент BMW. Перед заливкой сверяю допуск по книжке авто."),
-    ("promyvka", "ТОТЕК", "totek-astra-promyvka", "ТОТЕК АСТРА-РОБОТ промывочное масло", "5 л", "1900", "2300", "Промывка без растворителей. Ставлю отдельной категорией, чтобы не путать с моторным маслом."),
-    ("promyvka", "ТОТЕК", "totek-astra-20w30", "ТОТЕК Астра Робот SAE-20W30", "5 л", "2500", "2990", "Технологическое масло. Не для постоянной заливки в картер."),
-    ("prisadki", "ТОТЕК", "totek-guma", "ТОТЕК ГУММА мягчитель резины", "500 мл", "1700", "", "Для уплотнений и патрубков. Объём выбирает покупатель на карточке."),
-    ("prisadki", "ТОТЕК", "totek-puls-b", "Присадка ТОТЕК ПУЛЬС-Б", "500 мл", "890", "", "В бензин. На сайте есть отзыв, что после канистры мотор стал ровнее на холостых."),
-    ("avtohimiya", "GREENOL", "grin-5w30", "GREENOL моторное масло 5W30", "4 л", "3200", "", "Линейка Гринол рядом с Тотек. Держу отдельный фильтр по бренду."),
-    ("avtohimiya", "GREENOL", "grin-antifriz", "GREENOL антифриз", "5 л", "1100", "", "Охлаждайка, не масло. В описании прямо пишу, куда её не заливать."),
-    ("prisadki", "ТОТЕК", "totek-raskoks", "Раскоксовка двигателя ТОТЕК", "1 л", "1450", "", "Для залегающих колец. Инструкцию кладу в карточку, чтобы не залили «на глаз»."),
+    ("motornye-masla", "ТОТЕК", "totek-lm-5w30", "ТОТЕК LM-ROAD RACING SAE-5W30", "5 л", "4900", "5100"),
+    ("motornye-masla", "ТОТЕК", "totek-lm-5w40", "ТОТЕК LM-ROAD RACING SAE-5W40", "1 л", "1250", ""),
+    ("motornye-masla", "ТОТЕК", "totek-dg1-10w40", "ТОТЕК ДГ1 10W40", "5 л", "5000", "5330"),
+    ("motornye-masla", "ТОТЕК", "totek-hr-0w20", "ТОТЕК HR-Sub Zero SAE 0W20", "4 л", "1900", ""),
+    ("motornye-masla", "ТОТЕК", "totek-ml-10w40", "ТОТЕК ML 10W40 BMW Service", "5 л", "4800", "5350"),
+    ("promyvka", "ТОТЕК", "totek-astra-promyvka", "ТОТЕК АСТРА-РОБОТ промывочное масло", "5 л", "1900", "2300"),
+    ("promyvka", "ТОТЕК", "totek-astra-20w30", "ТОТЕК Астра Робот SAE-20W30", "5 л", "2500", "2990"),
+    ("prisadki", "ТОТЕК", "totek-guma", "ТОТЕК ГУММА мягчитель резины", "500 мл", "1700", ""),
+    ("prisadki", "ТОТЕК", "totek-puls-b", "Присадка ТОТЕК ПУЛЬС-Б", "500 мл", "890", ""),
+    ("avtohimiya", "GREENOL", "grin-5w30", "GREENOL моторное масло 5W30", "4 л", "3200", ""),
+    ("avtohimiya", "GREENOL", "grin-antifriz", "GREENOL антифриз", "5 л", "1100", ""),
+    ("prisadki", "ТОТЕК", "totek-raskoks", "Раскоксовка двигателя ТОТЕК", "1 л", "1450", ""),
 ]
 
 
@@ -41,7 +42,7 @@ class Command(BaseCommand):
             ready[slug], _ = Category.objects.update_or_create(
                 slug=slug, defaults={"name": name, "description": text, "sort": sort}
             )
-        for cat, brand, slug, name, volume, price, old, text in GOODS:
+        for cat, brand, slug, name, volume, price, old in GOODS:
             old_price = Decimal(old) if old else None
             Product.objects.update_or_create(
                 slug=slug,
@@ -52,7 +53,7 @@ class Command(BaseCommand):
                     "volume": volume,
                     "price": Decimal(price),
                     "old_price": old_price,
-                    "description": text,
+                    "description": TEXTS[slug],
                     "in_stock": True,
                 },
             )

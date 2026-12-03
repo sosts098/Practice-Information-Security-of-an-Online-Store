@@ -25,6 +25,15 @@ class ShopTests(TestCase):
         self.admin = User.objects.create_user("admin2", password="Parol-Admin-26")
         Profile.objects.create(user=self.admin, role="admin")
 
+    def test_buyer_texts_skip_catalog_notes(self):
+        from shop.goods_text import TEXTS
+
+        self.assertEqual(len(TEXTS), 12)
+        blob = " ".join(TEXTS.values())
+        self.assertNotIn("Беру его", blob)
+        self.assertNotIn("Держу отдельный", blob)
+        self.assertIn("в картер", blob)
+
     def test_home_open(self):
         response = Client().get("/")
         self.assertEqual(response.status_code, 200)
