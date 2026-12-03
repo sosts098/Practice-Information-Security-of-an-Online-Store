@@ -16,6 +16,27 @@ function bindToasts() {
     });
   });
   bindLoginLock();
+  bindMaintenanceNote();
+}
+
+function bindMaintenanceNote() {
+  var box = document.querySelector("[data-maintenance-note]");
+  if (!box) {
+    return;
+  }
+  var mark = box.getAttribute("data-when");
+  if (sessionStorage.getItem("maintenance-note") === mark) {
+    box.remove();
+    return;
+  }
+  var button = box.querySelector(".toast-close");
+  if (!button) {
+    return;
+  }
+  button.addEventListener("click", function () {
+    sessionStorage.setItem("maintenance-note", mark);
+    box.remove();
+  });
 }
 
 function bindLoginLock() {

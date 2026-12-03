@@ -46,6 +46,13 @@
         {% if not forloop.last %}<a href="{{ url }}">{{ title }}</a> / {% else %}<span>{{ title }}</span>{% endif %}
       {% endfor %}
     </nav>
+    {% if maintenance_soon %}
+      <aside class="maintenance-note" data-maintenance-note data-when="{{ maintenance_soon }}">
+        <p>Технические работы будут проводиться {{ maintenance_soon }}.</p>
+        <p class="quiet">Извините за неудобства.</p>
+        <button type="button" class="toast-close" aria-label="Закрыть">×</button>
+      </aside>
+    {% endif %}
     {% if messages %}
       <ul class="msgs">
         {% for m in messages %}

@@ -161,3 +161,17 @@ class BuyerAddress(models.Model):
 
     def __str__(self):
         return self.line
+
+
+class MaintenanceWindow(models.Model):
+    """Срок технических работ, который задаёт администратор."""
+
+    starts = models.DateTimeField("начало")
+    ends = models.DateTimeField("конец")
+    note = models.CharField("строка", max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["-starts"]
+
+    def __str__(self):
+        return f"{self.starts} — {self.ends}"

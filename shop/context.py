@@ -3,6 +3,7 @@
 from django.conf import settings
 
 from .models import CartItem
+from .maintenance import current_window, window_is_open, window_label
 
 
 MENU = [
@@ -32,6 +33,10 @@ def magazin(request):
     # версия на страницах панели и кабинета менеджера
     staff_page = request.path.startswith("/panel/") or request.path.startswith("/manager/")
     show_version = role in ("admin", "manager") and staff_page
+    row = current_window()
+    soon = ""
+    if row and not window_is_open(row):
+        soon = window_label(row)
     return {
         "menu": MENU,
         "cart_count": count,
@@ -39,4 +44,5 @@ def magazin(request):
         "author_fio": "Лукьянов Александр Дмитриевич",
         "show_version": show_version,
         "product_version": settings.PRODUCT_VERSION,
+        "maintenance_soon": soon,
     }

@@ -219,7 +219,34 @@ class ShopTests(TestCase):
                     content_type="application/json",
                     HTTP_X_HUB_SIGNATURE_256=sign,
                 )
-            self.assertEqual(response.status_code, 200)
-            refresh.assert_called_once()
+                self.assertEqual(response.status_code, 200)
+                refresh.assert_called_once()
         finally:
             os.environ.pop("DEPLOY_TOKEN", None)
+
+    def test_upcoming_work_shows_notice(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from shop.models import MaintenanceWindow
+
+        start = timezone.now() + timedelta(days=1)
+        MaintenanceWindow.objects.create(starts=start, ends=start + timedelta(hours=1), note="")
+        response = Client().get("/")
+        label = timezone.localtime(start)
+        self.assertContains(response, "Технические работы будут проводиться")
+        self.assertContains(response, "Извините за неудобства.")
+        self.assertContains(response, f"{label.day}")
+
+    def test_admin_saves_maintenance_window(self):
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        response = client.post(
+            "/panel/",
+            {"maintenance": "1", "starts": "2026-12-04T22:00", "ends": "2026-12-04T23:00", "note": "касса"},
+            follow=True,
+        )
+        self.assertContains(response, "Срок технических работ сохранил.")
+        from shop.models import MaintenanceWindow
+        self.assertEqual(MaintenanceWindow.objects.count(), 1)

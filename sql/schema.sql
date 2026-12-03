@@ -101,3 +101,5 @@ CREATE TABLE "shop_review" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "au
 CREATE INDEX "shop_review_product_id_f74dddfd" ON "shop_review" ("product_id");
 
 CREATE INDEX "shop_review_user_id_02dce754" ON "shop_review" ("user_id");
+
+CREATE TABLE "shop_maintenancewindow" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "starts" datetime NOT NULL, "ends" datetime NOT NULL, "note" varchar(200) NOT NULL);
