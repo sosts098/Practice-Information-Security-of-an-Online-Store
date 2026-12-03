@@ -344,17 +344,24 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; background: #efe6d
   .split { grid-template-columns: 1fr; }
   .hero h1 { font-size: 1.55rem; max-width: none; }
   .top-note { display: none; }
-  .menu-toggle { display: inline-block; }
+  .menu-toggle { display: inline-flex; margin: 0 16px 12px; }
   .menu { display: none; padding-bottom: 12px; }
-  .menu.open { display: flex; flex-direction: column; }
+  .menu.open { display: flex; flex-direction: column; gap: 4px; }
+  .menu.open a { min-height: 44px; display: flex; align-items: center; }
+  .grid { grid-template-columns: 1fr; }
+  .filters { flex-direction: column; align-items: stretch; }
+  .filters input,
+  input,
+  textarea,
+  select { max-width: 100%; }
   table { font-size: 0.9rem; min-width: 460px; }
   .foot { flex-direction: column; }
 }
 @media (max-width: 420px) {
   .wrap { width: calc(100% - 20px); }
-  .account { width: 100%; }
+  .top-row { align-items: flex-start; gap: 8px; }
+  .account { width: auto; }
   .hero { padding: 16px; }
-  .grid { grid-template-columns: 1fr; }
 }
 @media print {
   .top, .menu, footer, .btn, form { display: none; }
