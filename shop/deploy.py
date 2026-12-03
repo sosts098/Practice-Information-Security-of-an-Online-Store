@@ -23,12 +23,31 @@ def signature_ok(request):
     return hmac.compare_digest(got, "sha256=" + digest)
 
 
+def site_python():
+    """Возвращает интерпретатор окружения. В процессе сайта sys.executable указывает на uwsgi."""
+    chosen = os.environ.get("DEPLOY_PYTHON", "")
+    if chosen:
+        return chosen
+    if Path(sys.executable).name.startswith("python"):
+        return sys.executable
+    return "/home/0AlexLumin0/.virtualenvs/avtorazvitie/bin/python"
+
+
+def run_step(cmd, root):
+    """Запускает шаг выкладки и поднимает текст ошибки, если шаг не прошёл."""
+    completed = subprocess.run(cmd, cwd=root, timeout=180, capture_output=True, text=True)
+    if completed.returncode != 0:
+        detail = (completed.stderr or completed.stdout or "").strip()
+        raise RuntimeError(detail or f"Команда завершилась с кодом {completed.returncode}")
+
+
 def refresh_site():
     """Забирает master, применяет миграции и просит хостинг перечитать процесс."""
     root = settings.BASE_DIR
-    subprocess.run(["git", "pull", "--ff-only"], cwd=root, check=True, timeout=180)
-    subprocess.run([sys.executable, "manage.py", "migrate", "--noinput"], cwd=root, check=True, timeout=180)
-    subprocess.run([sys.executable, "manage.py", "collectstatic", "--noinput"], cwd=root, check=True, timeout=180)
+    py = site_python()
+    run_step(["git", "pull", "--ff-only"], root)
+    run_step([py, "manage.py", "migrate", "--noinput"], root)
+    run_step([py, "manage.py", "collectstatic", "--noinput"], root)
     wsgi = Path(os.environ.get("PA_WSGI_FILE", "/var/www/0alexlumin0_pythonanywhere_com_wsgi.py"))
     if wsgi.is_file():
         wsgi.touch()
