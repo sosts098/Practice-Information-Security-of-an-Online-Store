@@ -250,3 +250,23 @@ class ShopTests(TestCase):
         self.assertContains(response, "Срок технических работ сохранил.")
         from shop.models import MaintenanceWindow
         self.assertEqual(MaintenanceWindow.objects.count(), 1)
+
+    def test_open_window_hides_shop_from_buyer(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from shop.models import MaintenanceWindow
+
+        start = timezone.now() - timedelta(minutes=5)
+        MaintenanceWindow.objects.create(starts=start, ends=start + timedelta(hours=1), note="")
+        guest = Client().get("/")
+        self.assertContains(guest, "Извините за неудобства.")
+        self.assertNotContains(guest, "Хиты")
+        self.assertContains(Client().get("/login/"), "Пароль")
+        buyer = Client()
+        buyer.login(username="buyer2", password="Parol-Buyer-26")
+        self.assertNotContains(buyer.get("/kabinet/"), "Мои заказы")
+        admin = Client()
+        admin.login(username="admin2", password="Parol-Admin-26")
+        self.assertContains(admin.get("/"), "Хиты")

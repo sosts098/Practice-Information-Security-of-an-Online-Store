@@ -35,6 +35,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "isms.middleware.AuditMiddleware",
+    "shop.gate.MaintenanceMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -88,7 +89,7 @@ LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
 # номер версии в кабинете администратора и менеджера
-PRODUCT_VERSION = "1.0.21"
+PRODUCT_VERSION = "1.0.22"
 
 # каталог выгрузок docx и xlsx
 EXPORT_DIR = BASE_DIR / "exports"

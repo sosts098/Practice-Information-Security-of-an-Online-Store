@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Технические работы{% endblock %}
+{% block content %}
+<section class="card maintenance-screen">
+  <h1>Технические работы</h1>
+  <p>Технические работы будут проводиться {{ maintenance_when }}.</p>
+  <p class="quiet">Извините за неудобства.</p>
+  <p>Телефон магазина: 8 (916) 245-45-24.</p>
+  <p><a href="{% url 'login' %}">Вход для сотрудников</a></p>
+</section>
+{% endblock %}
