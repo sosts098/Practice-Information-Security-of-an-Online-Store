@@ -58,3 +58,26 @@ def add(request, product):
     request.session[SESSION_KEY] = raw
     request.session.modified = True
     return True
+
+
+def take_over(request):
+    """Переносит гостевой список в корзину вошедшего и очищает сессию."""
+    if not request.user.is_authenticated:
+        return
+    raw = _raw(request)
+    if not raw:
+        return
+    found = {item.pk: item for item in Product.objects.filter(pk__in=[int(key) for key in raw])}
+    for key, qty in raw.items():
+        product = found.get(int(key))
+        if product is None:
+            continue
+        row, created = CartItem.objects.get_or_create(user=request.user, product=product)
+        if created:
+            row.qty = qty
+        else:
+            row.qty += qty
+        row.save(update_fields=["qty"])
+    if SESSION_KEY in request.session:
+        del request.session[SESSION_KEY]
+        request.session.modified = True

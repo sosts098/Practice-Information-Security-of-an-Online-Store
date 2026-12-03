@@ -186,6 +186,30 @@ class ShopTests(TestCase):
         home = client.get("/panel/")
         self.assertContains(home, "Новых заказов: 0")
 
+    def test_register_saves_buyer_and_takes_cart(self):
+        client = Client()
+        client.post("/cart/add/maslo-test/")
+        response = client.post(
+            "/registraciya/",
+            {"username": "novyy", "password": "parol26", "name": "Иван", "phone": "89162454524"},
+        )
+        self.assertEqual(response.status_code, 302)
+        user = User.objects.get(username="novyy")
+        self.assertEqual(user.first_name, "Иван")
+        self.assertEqual(user.profile.phone, "89162454524")
+        self.assertEqual(user.profile.role, "buyer")
+        self.assertTrue(user.check_password("parol26"))
+        self.assertEqual(CartItem.objects.filter(user=user, product__slug="maslo-test").count(), 1)
+        self.assertNotIn("guest_cart", client.session)
+
+    def test_login_takes_guest_cart(self):
+        client = Client()
+        client.post("/cart/add/maslo-test/")
+        response = client.post("/login/", {"username": "buyer2", "password": "Parol-Buyer-26"})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(CartItem.objects.filter(user=self.buyer, product__slug="maslo-test").count(), 1)
+        self.assertNotIn("guest_cart", client.session)
+
     def test_guest_cart_without_account(self):
         client = Client()
         home = client.get("/")
