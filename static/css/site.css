@@ -93,6 +93,9 @@ img { max-width: 100%; height: auto; }
 .maintenance-note .toast-close { position: absolute; top: 8px; right: 10px; }
 .maintenance-screen { max-width: 520px; }
 .maintenance-screen .quiet { color: var(--muted); }
+.user-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.user-card form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.user-card select { width: auto; max-width: 100%; margin: 0; }
 .msgs {
   list-style: none;
   padding: 0;
