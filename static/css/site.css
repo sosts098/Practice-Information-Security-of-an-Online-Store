@@ -142,7 +142,11 @@ button.toast-close {
 }
 .login-card { max-width: 420px; }
 .login-card input,
-.login-card button.login-submit { width: 100%; max-width: 100%; }
+.login-card button.login-submit,
+.order-form input,
+.order-form textarea,
+.order-form button { width: 100%; max-width: 100%; min-height: 44px; }
+.order-form { max-width: 520px; }
 .login-card input.bad { border-color: var(--danger); }
 .login-error { color: var(--danger); font-weight: 600; margin: 0 0 4px; }
 .login-hint { color: var(--muted); margin: 0 0 12px; }

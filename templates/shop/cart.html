@@ -2,17 +2,20 @@
 {% block title %}Корзина{% endblock %}
 {% block content %}
 <h1>Корзина</h1>
-<table>
-  <tr><th>Товар</th><th>Цена</th><th>Кол-во</th></tr>
-  {% for row in rows %}
-    <tr><td>{{ row.product.name }}</td><td>{{ row.product.price }}</td><td>{{ row.qty }}</td></tr>
-  {% empty %}
-    <tr><td colspan="3">Корзина пустая.</td></tr>
-  {% endfor %}
-</table>
-<p>Сумма: {{ total }} ₽</p>
 {% if rows %}
+  <div class="grid">
+    {% for row in rows %}
+      <article class="card">
+        <h3>{{ row.product.name }}</h3>
+        <p class="meta">{{ row.qty }} шт.</p>
+        <p class="price">{{ row.product.price }} ₽</p>
+      </article>
+    {% endfor %}
+  </div>
+  <p class="price">Сумма: {{ total }} ₽</p>
   <h2>Оформить заказ</h2>
-  <form method="post" action="{% url 'cart_order' %}">{% csrf_token %}{{ form.as_p }}<button type="submit">Оформить</button></form>
+  <form class="card order-form" method="post" action="{% url 'cart_order' %}">{% csrf_token %}{{ form.as_p }}<button type="submit">Оформить</button></form>
+{% else %}
+  <p class="note">Корзина пустая.</p>
 {% endif %}
 {% endblock %}
