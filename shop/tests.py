@@ -479,6 +479,20 @@ class ShopTests(TestCase):
         admin.login(username="admin2", password="Parol-Admin-26")
         self.assertContains(admin.get("/"), "Хиты")
 
+    def test_manager_sees_order_counts(self):
+        Order.objects.create(
+            user=self.buyer, number="AR-MGR01", phone="89990001122", address="Малыгина 20", total=1000
+        )
+        manager = User.objects.create_user("manager3", password="Parol-Manager-26")
+        Profile.objects.create(user=manager, role="manager")
+        client = Client()
+        client.login(username="manager3", password="Parol-Manager-26")
+        page = client.get("/manager/zakazy/")
+        self.assertContains(page, "AR-MGR01")
+        self.assertContains(page, 'class="pill status-new"')
+        self.assertContains(page, ">Новый<")
+        self.assertContains(page, ">1<")
+
     def test_users_page_shows_cards(self):
         client = Client()
         client.login(username="admin2", password="Parol-Admin-26")
