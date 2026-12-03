@@ -3,13 +3,19 @@
 {% block content %}
 <h1>Журнал событий</h1>
 <p>Сюда пишу входы, отказы в доступе и заходы в кабинет. Если за 5 минут десять ошибок пароля, создаётся инцидент.</p>
-<table>
+<div class="table-wrap">
+<table class="staff-table">
   <tr><th>Когда</th><th>Кто</th><th>Действие</th><th>IP</th><th>Успех</th><th>Детали</th></tr>
   {% for row in events %}
     <tr>
-      <td>{{ row.created }}</td><td>{{ row.username }}</td><td>{{ row.action }}</td>
-      <td>{{ row.ip }}</td><td>{{ row.ok }}</td><td>{{ row.detail }}</td>
+      <td>{{ row.created|date:"d.m.Y H:i" }}</td>
+      <td>{{ row.username }}</td>
+      <td>{{ row.action }}</td>
+      <td>{{ row.ip }}</td>
+      <td>{% if row.ok %}<span class="pill pill-ok">Да</span>{% else %}<span class="pill pill-bad">Нет</span>{% endif %}</td>
+      <td>{{ row.detail }}</td>
     </tr>
   {% endfor %}
 </table>
+</div>
 {% endblock %}

@@ -3,32 +3,41 @@
 {% block content %}
 <h1>Все заказы</h1>
 {% if orders %}
-<div class="grid">
+<div class="table-wrap">
+<table class="staff-table">
+  <tr><th>Номер</th><th>Кто</th><th>Телефон</th><th>Адрес</th><th>Сумма</th><th>Статус</th></tr>
   {% for order in orders %}
-    <article class="card order-card">
-      <h3>{{ order.number }}</h3>
-      <p>{{ order.buyer_label }} · {{ order.phone }}</p>
-      <p>{{ order.address }}</p>
-      <p>Сумма {{ order.total }} ₽</p>
-      <form method="post">{% csrf_token %}
-        <input type="hidden" name="order_id" value="{{ order.pk }}">
-        <select class="cell-status" name="status">
-          {% for code, title in order.STATUS %}
-            <option value="{{ code }}" {% if order.status == code %}selected{% endif %}>{{ title }}</option>
-          {% endfor %}
-        </select>
-        <button type="submit">Сохранить</button>
-      </form>
-      <div class="table-wrap">
+    <tr>
+      <td>{{ order.number }}</td>
+      <td>{{ order.buyer_label }}</td>
+      <td>{{ order.phone }}</td>
+      <td>{{ order.address }}</td>
+      <td>{{ order.total }} ₽</td>
+      <td>
+        <span class="pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="order_id" value="{{ order.pk }}">
+          <select class="cell-status" name="status">
+            {% for code, title in order.STATUS %}
+              <option value="{{ code }}" {% if order.status == code %}selected{% endif %}>{{ title }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit">Сохранить</button>
+        </form>
+      </td>
+    </tr>
+    <tr>
+      <td colspan="6">
         <table>
           <tr><th>Товар</th><th>Цена</th><th>Кол-во</th></tr>
           {% for line in order.lines.all %}
             <tr><td>{{ line.title }}</td><td>{{ line.price }}</td><td>{{ line.qty }}</td></tr>
           {% endfor %}
         </table>
-      </div>
-    </article>
+      </td>
+    </tr>
   {% endfor %}
+</table>
 </div>
 {% else %}
 <p class="note">Заказов пока нет.</p>

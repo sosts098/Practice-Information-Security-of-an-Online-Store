@@ -507,6 +507,21 @@ class ShopTests(TestCase):
         self.assertContains(page, "Новая")
         self.assertContains(page, "Отметить обработанным")
 
+    def test_panel_counts_security(self):
+        from isms.models import AuditEvent, Incident
+
+        Incident.objects.create(title="Подбор пароля", level="high", description="десять ошибок", state="open")
+        AuditEvent.objects.create(username="buyer2", action="login", ok=False, detail="неверный пароль")
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        home = client.get("/panel/")
+        self.assertContains(home, "Открытых: 1")
+        self.assertContains(home, "Неуспешных входов: 1")
+        self.assertContains(home, "Десять ошибок закрывают логин на 5 минут")
+        journal = client.get("/panel/zhurnal/")
+        self.assertContains(journal, "pill-bad")
+        self.assertContains(journal, "неверный пароль")
+
     def test_users_page_shows_cards(self):
         client = Client()
         client.login(username="admin2", password="Parol-Admin-26")
