@@ -14,6 +14,7 @@ SECRET_KEY = os.environ.get(
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", ".pythonanywhere.com"]
+CSRF_TRUSTED_ORIGINS = ["https://*.pythonanywhere.com"]
 
 INSTALLED_APPS = [
     "django.contrib.auth",
@@ -87,7 +88,7 @@ LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
 # номер версии в кабинете администратора и менеджера
-PRODUCT_VERSION = "1.0.18"
+PRODUCT_VERSION = "1.0.19"
 
 # каталог выгрузок docx и xlsx
 EXPORT_DIR = BASE_DIR / "exports"
