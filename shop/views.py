@@ -407,8 +407,18 @@ def manager_requests(request):
     if request.method == "POST":
         row = get_object_or_404(ContactRequest, pk=request.POST.get("id"))
         row.handled = True
-        row.save()
-    return render(request, "shop/manager/requests.html", {"rows": ContactRequest.objects.all()})
+        row.save(update_fields=["handled"])
+        return redirect("manager_requests")
+    rows = ContactRequest.objects.all()
+    return render(
+        request,
+        "shop/manager/requests.html",
+        {
+            "rows": rows,
+            "fresh": rows.filter(handled=False).count(),
+            "done": rows.filter(handled=True).count(),
+        },
+    )
 
 
 @need_roles("admin")
