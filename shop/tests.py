@@ -493,6 +493,20 @@ class ShopTests(TestCase):
         self.assertContains(page, ">Новый<")
         self.assertContains(page, ">1<")
 
+    def test_manager_requests_table(self):
+        from shop.models import ContactRequest
+
+        ContactRequest.objects.create(name="Анна", phone="89162454524", email="anna@example.com", text="Нужно масло")
+        manager = User.objects.create_user("manager4", password="Parol-Manager-26")
+        Profile.objects.create(user=manager, role="manager")
+        client = Client()
+        client.login(username="manager4", password="Parol-Manager-26")
+        page = client.get("/manager/obrashcheniya/")
+        self.assertContains(page, "Анна")
+        self.assertContains(page, "Нужно масло")
+        self.assertContains(page, "Новая")
+        self.assertContains(page, "Отметить обработанным")
+
     def test_users_page_shows_cards(self):
         client = Client()
         client.login(username="admin2", password="Parol-Admin-26")
