@@ -9,13 +9,18 @@
 </head>
 <body>
   <header class="top">
+    <div class="wrap top-line">
+      <p class="top-note">Официальный дилер Тотек · Москва, ул. Малыгина, 20 · 8 (916) 245-45-24</p>
+    </div>
     <div class="wrap top-row">
-      <div class="brand">
-        <a class="logo" href="{% url 'home' %}">Авто-Развитие</a>
-        <p class="top-note">Официальный дилер Тотек · Москва, ул. Малыгина, 20 · 8 (916) 245-45-24</p>
-      </div>
+      <a class="logo" href="{% url 'home' %}">Авто-Развитие</a>
+      <form class="finder" method="get" action="{% url 'catalog' %}">
+        <label class="finder-label" for="finder-q">Поиск по каталогу</label>
+        <input id="finder-q" type="search" name="q" placeholder="Масло, присадка, Тотек" autocomplete="off">
+        <button type="submit">Найти</button>
+      </form>
       <nav class="account">
-        <a href="{% url 'cart' %}">Корзина{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+        <a class="cart-link" href="{% url 'cart' %}">Корзина<span class="cart-count">{{ cart_count }}</span></a>
         {% if user.is_authenticated %}
           <a href="{% url 'cabinet' %}">Кабинет</a>
           {% if user.profile.role == 'admin' %}<a href="{% url 'panel_home' %}">Панель</a>{% endif %}

@@ -46,6 +46,28 @@ class ShopTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Лукьянов Александр Дмитриевич")
 
+    def test_header_search_opens_catalog(self):
+        home = Client().get("/")
+        self.assertContains(home, 'action="/catalog/"')
+        self.assertContains(home, 'name="q"')
+        self.assertContains(home, "Корзина")
+        for label in (
+            "Главная",
+            "Каталог",
+            "Тотек",
+            "Гринол",
+            "Масла",
+            "Присадки",
+            "О компании",
+            "Доставка",
+            "Статьи",
+            "Отзывы",
+            "Контакты",
+        ):
+            self.assertContains(home, f">{label}<")
+        found = Client().get("/catalog/", {"q": "Масло"})
+        self.assertContains(found, "Масло тест")
+
     def test_guest_panel_closed(self):
         response = Client().get("/panel/")
         self.assertEqual(response.status_code, 302)
