@@ -30,7 +30,7 @@
 {% for rev in reviews %}
   <article class="card">
     <h3>{{ rev.author_name }}</h3>
-    <p class="price">{{ rev.rating }} из 5</p>
+    <p class="meta">{{ rev.rating }} из 5</p>
     <p>{{ rev.text }}</p>
   </article>
 {% empty %}

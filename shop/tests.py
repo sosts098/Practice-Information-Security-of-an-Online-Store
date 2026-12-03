@@ -78,6 +78,16 @@ class ShopTests(TestCase):
         self.assertContains(home, 'class="hero"')
         self.assertContains(home, 'class="facts"')
 
+    def test_product_card_shows_price_and_cart(self):
+        page = Client().get("/tovar/maslo-test/")
+        self.assertContains(page, "В корзину")
+        self.assertContains(page, "В наличии")
+        self.assertContains(page, "О товаре")
+        self.assertContains(page, 'class="price"')
+        catalog = Client().get("/catalog/")
+        self.assertContains(catalog, "В корзину")
+        self.assertContains(catalog, "Масло тест")
+
     def test_guest_panel_closed(self):
         response = Client().get("/panel/")
         self.assertEqual(response.status_code, 302)
