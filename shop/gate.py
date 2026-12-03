@@ -5,7 +5,7 @@ from django.shortcuts import render
 from .maintenance import current_window, window_is_open, window_label
 
 
-OPEN_PREFIXES = ("/login/", "/logout/", "/static/", "/media/", "/hooks/")
+OPEN_PREFIXES = ("/login/", "/logout/", "/static/", "/media/", "/hooks/", "/robots.txt")
 
 
 def staff_on_duty(user):

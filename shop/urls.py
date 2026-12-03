@@ -4,6 +4,7 @@ from . import deploy, views
 
 urlpatterns = [
     path("hooks/deploy/", deploy.deploy_hook, name="deploy_hook"),
+    path("robots.txt", views.robots, name="robots"),
     path("", views.home, name="home"),
     path("catalog/", views.catalog, name="catalog"),
     path("catalog/<slug:slug>/", views.category, name="category"),
