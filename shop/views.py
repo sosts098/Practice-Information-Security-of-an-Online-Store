@@ -24,6 +24,7 @@ from isms.anomaly import (
 from isms.models import AuditEvent
 
 from .access import need_roles, role_name
+from . import basket
 from .catalog_help import cart_total, goods_query, order_public_status
 from .exports import order_docx, order_xlsx
 from .forms import AddressForm, ContactForm, OrderForm, ProductForm, ReviewForm
@@ -231,26 +232,26 @@ def user_register(request):
     return render(request, "shop/register.html")
 
 
-@login_required
 def cart_add(request, slug):
     item = get_object_or_404(Product, slug=slug)
-    if not item.in_stock:
+    if request.method != "POST":
+        return redirect("product", slug=slug)
+    if not basket.add(request, item):
         messages.error(request, "Этого товара нет в наличии.")
         return redirect("product", slug=slug)
-    row, created = CartItem.objects.get_or_create(user=request.user, product=item)
-    if not created:
-        row.qty += 1
-        row.save()
     messages.success(request, "Добавил в корзину.")
     return redirect("cart")
 
 
-@login_required
 def cart_view(request):
     _crumbs(request, [("Корзина", request.path)])
-    rows = CartItem.objects.filter(user=request.user).select_related("product")
+    rows = basket.lines(request)
     total = cart_total(rows)
-    return render(request, "shop/cart.html", {"rows": rows, "total": total, "form": OrderForm(initial={"phone": getattr(getattr(request.user, "profile", None), "phone", "")})})
+    form = None
+    if request.user.is_authenticated:
+        phone = getattr(getattr(request.user, "profile", None), "phone", "")
+        form = OrderForm(initial={"phone": phone})
+    return render(request, "shop/cart.html", {"rows": rows, "total": total, "form": form})
 
 
 @login_required

@@ -15,9 +15,9 @@
         <p class="top-note">Официальный дилер Тотек · Москва, ул. Малыгина, 20 · 8 (916) 245-45-24</p>
       </div>
       <nav class="account">
+        <a href="{% url 'cart' %}">Корзина{% if cart_count %} ({{ cart_count }}){% endif %}</a>
         {% if user.is_authenticated %}
           <a href="{% url 'cabinet' %}">Кабинет</a>
-          <a href="{% url 'cart' %}">Корзина{% if cart_count %} ({{ cart_count }}){% endif %}</a>
           {% if user.profile.role == 'admin' %}<a href="{% url 'panel_home' %}">Панель</a>{% endif %}
           {% if user.profile.role == 'manager' or user.profile.role == 'admin' %}<a href="{% url 'manager_orders' %}">Заказы</a>{% endif %}
           <a href="{% url 'logout' %}">Выход</a>

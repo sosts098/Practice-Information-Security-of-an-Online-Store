@@ -186,6 +186,29 @@ class ShopTests(TestCase):
         home = client.get("/panel/")
         self.assertContains(home, "Новых заказов: 0")
 
+    def test_guest_cart_without_account(self):
+        client = Client()
+        home = client.get("/")
+        self.assertContains(home, "Корзина")
+        page = client.get("/tovar/maslo-test/")
+        self.assertContains(page, "/cart/add/maslo-test/")
+        self.assertNotContains(page, "Войдите, чтобы положить")
+        client.post("/cart/add/maslo-test/")
+        cart = client.get("/cart/")
+        self.assertContains(cart, "Масло тест")
+        self.assertEqual(CartItem.objects.count(), 0)
+        self.assertIn("guest_cart", client.session)
+
+    def test_guest_out_of_stock_stays_out(self):
+        product = Product.objects.get(slug="maslo-test")
+        product.in_stock = False
+        product.save(update_fields=["in_stock"])
+        client = Client()
+        response = client.post("/cart/add/maslo-test/", follow=True)
+        self.assertContains(response, "нет в наличии")
+        self.assertNotIn("guest_cart", client.session)
+        self.assertEqual(CartItem.objects.count(), 0)
+
     def test_out_of_stock_stays_out_of_cart(self):
         product = Product.objects.get(slug="maslo-test")
         product.in_stock = False
