@@ -210,6 +210,29 @@ class ShopTests(TestCase):
         self.assertEqual(CartItem.objects.filter(user=self.buyer, product__slug="maslo-test").count(), 1)
         self.assertNotIn("guest_cart", client.session)
 
+    def test_database_reads_host_or_stays_on_file(self):
+        from config.settings import database_settings
+
+        plain = database_settings({}, settings.BASE_DIR)
+        self.assertEqual(plain["default"]["ENGINE"], "django.db.backends.sqlite3")
+        remote = database_settings(
+            {
+                "POSTGRES_HOST": "127.0.0.1",
+                "POSTGRES_PORT": "5432",
+                "POSTGRES_DB": "avtorazvitie",
+                "POSTGRES_USER": "shop",
+                "POSTGRES_PASSWORD": "from-env",
+            },
+            settings.BASE_DIR,
+        )
+        self.assertEqual(remote["default"]["ENGINE"], "django.db.backends.postgresql")
+        self.assertEqual(remote["default"]["HOST"], "127.0.0.1")
+        self.assertEqual(remote["default"]["PORT"], "5432")
+        self.assertEqual(remote["default"]["NAME"], "avtorazvitie")
+        self.assertEqual(remote["default"]["USER"], "shop")
+        self.assertEqual(remote["default"]["PASSWORD"], "from-env")
+        self.assertEqual(settings.DATABASES["default"]["ENGINE"], "django.db.backends.sqlite3")
+
     def test_guest_order_keeps_name(self):
         from io import BytesIO
 

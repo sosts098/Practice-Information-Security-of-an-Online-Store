@@ -58,13 +58,34 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# База SQLite в файле db.sqlite3. Те же таблицы описаны в sql/schema.sql.
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+def database_settings(env, base_dir):
+    """PostgreSQL, если заданы хост, имя базы и пользователь. Иначе файл SQLite."""
+    host = (env.get("POSTGRES_HOST") or "").strip()
+    name = (env.get("POSTGRES_DB") or "").strip()
+    user = (env.get("POSTGRES_USER") or "").strip()
+    password = env.get("POSTGRES_PASSWORD") or ""
+    port = (env.get("POSTGRES_PORT") or "5432").strip() or "5432"
+    if host and name and user:
+        return {
+            "default": {
+                "ENGINE": "django.db.backends.postgresql",
+                "NAME": name,
+                "USER": user,
+                "PASSWORD": password,
+                "HOST": host,
+                "PORT": port,
+            }
+        }
+    return {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": base_dir / "db.sqlite3",
+        }
     }
-}
+
+
+# Хост, порт, имя базы и пароль берутся из окружения. Пароль в файлы не пишется.
+DATABASES = database_settings(os.environ, BASE_DIR)
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -89,7 +110,7 @@ LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
 # номер версии в кабинете администратора и менеджера
-PRODUCT_VERSION = "1.0.36"
+PRODUCT_VERSION = "1.0.37"
 
 # каталог выгрузок docx и xlsx
 EXPORT_DIR = BASE_DIR / "exports"
