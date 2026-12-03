@@ -6,6 +6,10 @@
           <a href="{% url 'product' item.slug %}">
             <img class="card-photo" src="{{ shot.image.url }}" alt="{{ item.name }}">
           </a>
+        {% else %}
+          <a class="photo-slot" href="{% url 'product' item.slug %}">
+            <span><strong>{{ item.brand }}</strong>{% if item.volume %}{{ item.volume }}{% endif %}</span>
+          </a>
         {% endif %}
       {% endwith %}
       <h3><a href="{% url 'product' item.slug %}">{{ item.name }}</a></h3>

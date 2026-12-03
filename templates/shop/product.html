@@ -6,6 +6,10 @@
     {% with shot=item.images.all|first %}
       {% if shot and shot.image %}
         <img class="product-photo" src="{{ shot.image.url }}" alt="{{ item.name }}">
+      {% else %}
+        <div class="photo-slot">
+          <span><strong>{{ item.brand }}</strong>{% if item.volume %}{{ item.volume }}{% endif %}</span>
+        </div>
       {% endif %}
     {% endwith %}
     <h1>{{ item.name }}</h1>
