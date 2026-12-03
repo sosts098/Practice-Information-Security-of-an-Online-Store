@@ -7,7 +7,7 @@
   {% for order in orders %}
     <article class="card order-card">
       <h3>{{ order.number }}</h3>
-      <p>{{ order.user.username }} · {{ order.phone }}</p>
+      <p>{{ order.buyer_label }} · {{ order.phone }}</p>
       <p>{{ order.address }}</p>
       <p>Сумма {{ order.total }} ₽</p>
       <form method="post">{% csrf_token %}

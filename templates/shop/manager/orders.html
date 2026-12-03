@@ -7,7 +7,7 @@
   {% for order in orders %}
     <tr>
       <td>{{ order.number }}</td>
-      <td>{{ order.user.username }}</td>
+      <td>{{ order.buyer_label }}</td>
       <td>{{ order.phone }}</td>
       <td>{{ order.total }}</td>
       <td>

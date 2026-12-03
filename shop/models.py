@@ -85,7 +85,10 @@ class Order(models.Model):
         ("done", "Отгружен"),
         ("cancel", "Отменён"),
     ]
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="orders")
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="orders", null=True, blank=True
+    )
+    buyer_name = models.CharField("имя", max_length=80, blank=True)
     number = models.CharField("номер", max_length=20, unique=True)
     status = models.CharField("статус", max_length=20, choices=STATUS, default="new")
     phone = models.CharField("телефон", max_length=30)
@@ -99,6 +102,12 @@ class Order(models.Model):
 
     def __str__(self):
         return self.number
+
+    def buyer_label(self):
+        """Имя для панели: логин учётки или имя с формы гостя."""
+        if self.user_id:
+            return self.user.username
+        return self.buyer_name
 
 
 class OrderLine(models.Model):

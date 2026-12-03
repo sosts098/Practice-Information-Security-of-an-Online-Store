@@ -76,7 +76,7 @@ CREATE TABLE "shop_category" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "
 
 CREATE TABLE "shop_contactrequest" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "name" varchar(80) NOT NULL, "email" varchar(254) NOT NULL, "phone" varchar(30) NOT NULL, "text" text NOT NULL, "attachment" varchar(100) NULL, "created" datetime NOT NULL, "handled" bool NOT NULL);
 
-CREATE TABLE "shop_order" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "number" varchar(20) NOT NULL UNIQUE, "status" varchar(20) NOT NULL, "phone" varchar(30) NOT NULL, "address" varchar(250) NOT NULL, "comment" text NOT NULL, "total" decimal NOT NULL, "created" datetime NOT NULL, "user_id" integer NOT NULL REFERENCES "auth_user" ("id") DEFERRABLE INITIALLY DEFERRED);
+CREATE TABLE "shop_order" ("id" integer NOT NULL PRIMARY KEY AUTOINCREMENT, "number" varchar(20) NOT NULL UNIQUE, "status" varchar(20) NOT NULL, "phone" varchar(30) NOT NULL, "address" varchar(250) NOT NULL, "comment" text NOT NULL, "total" decimal NOT NULL, "created" datetime NOT NULL, "user_id" integer NULL REFERENCES "auth_user" ("id") DEFERRABLE INITIALLY DEFERRED, "buyer_name" varchar(80) NOT NULL);
 
 CREATE INDEX "shop_order_user_id_00aba627" ON "shop_order" ("user_id");
 

@@ -60,6 +60,13 @@ def add(request, product):
     return True
 
 
+def clear(request):
+    """Убирает гостевой список из сессии."""
+    if SESSION_KEY in request.session:
+        del request.session[SESSION_KEY]
+        request.session.modified = True
+
+
 def take_over(request):
     """Переносит гостевой список в корзину вошедшего и очищает сессию."""
     if not request.user.is_authenticated:
@@ -78,6 +85,4 @@ def take_over(request):
         else:
             row.qty += qty
         row.save(update_fields=["qty"])
-    if SESSION_KEY in request.session:
-        del request.session[SESSION_KEY]
-        request.session.modified = True
+    clear(request)

@@ -249,29 +249,43 @@ def cart_view(request):
     _crumbs(request, [("Корзина", request.path)])
     rows = basket.lines(request)
     total = cart_total(rows)
-    form = None
-    if request.user.is_authenticated:
+    guest = not request.user.is_authenticated
+    phone = ""
+    if not guest:
         phone = getattr(getattr(request.user, "profile", None), "phone", "")
-        form = OrderForm(initial={"phone": phone})
+    form = OrderForm(guest=guest, initial={"phone": phone})
     return render(request, "shop/cart.html", {"rows": rows, "total": total, "form": form})
 
 
-@login_required
 def cart_order(request):
-    rows = list(CartItem.objects.filter(user=request.user).select_related("product"))
-    form = OrderForm(request.POST)
+    if request.method != "POST":
+        return redirect("cart")
+    rows = basket.lines(request)
+    guest = not request.user.is_authenticated
+    form = OrderForm(request.POST, guest=guest)
     if not rows:
         messages.error(request, "Корзина пустая.")
         return redirect("cart")
     if not form.is_valid():
-        messages.error(request, "Заполните телефон и адрес, товар в корзине я не сбрасываю.")
+        if guest and not (request.POST.get("name") or "").strip():
+            messages.error(request, "Укажите имя, телефон и адрес, товар в корзине я не сбрасываю.")
+        else:
+            messages.error(request, "Заполните телефон и адрес, товар в корзине я не сбрасываю.")
         return redirect("cart")
     if any(not row.product.in_stock for row in rows):
         messages.error(request, "В корзине есть товар, которого нет в наличии.")
         return redirect("cart")
     total = cart_total(rows)
+    user = request.user if request.user.is_authenticated else None
+    if user:
+        buyer_name = user.get_full_name() or user.username
+        journal_name = user.username
+    else:
+        buyer_name = form.cleaned_data["name"].strip()
+        journal_name = buyer_name
     order = Order.objects.create(
-        user=request.user,
+        user=user,
+        buyer_name=buyer_name,
         number="AR-" + get_random_string(6).upper(),
         phone=form.cleaned_data["phone"],
         address=form.cleaned_data["address"],
@@ -286,11 +300,29 @@ def cart_order(request):
             price=row.product.price,
             qty=row.qty,
         )
-    CartItem.objects.filter(user=request.user).delete()
-    AuditEvent.objects.create(user=request.user, username=request.user.username, action="order", ok=True, detail=order.number, path="/cart/order/")
+    if user:
+        CartItem.objects.filter(user=user).delete()
+    else:
+        basket.clear(request)
+    AuditEvent.objects.create(
+        user=user, username=journal_name, action="order", ok=True, detail=order.number, path="/cart/order/"
+    )
     check_big_order(order)
     messages.success(request, f"Заказ {order.number} оформил.")
-    return redirect("cabinet_order", pk=order.pk)
+    if user:
+        return redirect("cabinet_order", pk=order.pk)
+    request.session["last_order"] = order.pk
+    return redirect("cart_done")
+
+
+def cart_done(request):
+    """Номер заказа для гостя, который оформил покупку без кабинета."""
+    pk = request.session.get("last_order")
+    order = Order.objects.filter(pk=pk).first() if pk else None
+    if order is None:
+        return redirect("cart")
+    _crumbs(request, [("Корзина", "/cart/"), ("Заказ оформлен", request.path)])
+    return render(request, "shop/order_done.html", {"order": order})
 
 
 @login_required

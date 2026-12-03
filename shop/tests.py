@@ -210,6 +210,55 @@ class ShopTests(TestCase):
         self.assertEqual(CartItem.objects.filter(user=self.buyer, product__slug="maslo-test").count(), 1)
         self.assertNotIn("guest_cart", client.session)
 
+    def test_guest_order_keeps_name(self):
+        from io import BytesIO
+
+        from docx import Document
+        from openpyxl import load_workbook
+
+        from isms.models import AuditEvent
+        from shop.exports import order_docx, order_xlsx
+
+        client = Client()
+        client.post("/cart/add/maslo-test/")
+        kept = client.post(
+            "/cart/order/",
+            {"name": "", "phone": "", "address": "", "comment": ""},
+            follow=True,
+        )
+        self.assertContains(kept, "Укажите имя, телефон и адрес")
+        self.assertIn("guest_cart", client.session)
+        self.assertEqual(Order.objects.count(), 0)
+        response = client.post(
+            "/cart/order/",
+            {"name": "Пётр", "phone": "89162454524", "address": "Малыгина 20", "comment": ""},
+        )
+        self.assertEqual(response.status_code, 302)
+        order = Order.objects.get()
+        self.assertIsNone(order.user)
+        self.assertEqual(order.buyer_name, "Пётр")
+        self.assertEqual(order.lines.count(), 1)
+        self.assertNotIn("guest_cart", client.session)
+        done = client.get("/cart/gotovo/")
+        self.assertContains(done, order.number)
+        self.assertContains(done, "Пётр")
+        event = AuditEvent.objects.get(action="order")
+        self.assertIsNone(event.user)
+        self.assertEqual(event.username, "Пётр")
+        self.assertFalse(AuditEvent.objects.filter(action="login").exists())
+        buyer = Client()
+        buyer.login(username="buyer2", password="Parol-Buyer-26")
+        cabinet = buyer.get("/kabinet/zakazy/")
+        self.assertNotContains(cabinet, order.number)
+        staff = Client()
+        staff.login(username="admin2", password="Parol-Admin-26")
+        self.assertContains(staff.get("/panel/zakazy/"), "Пётр")
+        self.assertContains(staff.get("/manager/zakazy/"), "Пётр")
+        sheet = load_workbook(BytesIO(order_xlsx(order).content)).active
+        self.assertEqual(sheet["B2"].value, "Пётр")
+        doc = Document(BytesIO(order_docx(order).content))
+        self.assertIn("Пётр", "\n".join(p.text for p in doc.paragraphs))
+
     def test_guest_cart_without_account(self):
         client = Client()
         home = client.get("/")
