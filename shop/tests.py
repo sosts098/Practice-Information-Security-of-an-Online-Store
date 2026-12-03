@@ -198,6 +198,15 @@ class ShopTests(TestCase):
         from isms.models import AuditEvent
         self.assertTrue(AuditEvent.objects.filter(action="login", ok=False).exists())
 
+    def test_site_python_skips_uwsgi(self):
+        from shop import deploy
+
+        os.environ.pop("DEPLOY_PYTHON", None)
+        with patch("shop.deploy.sys.executable", "/usr/local/bin/uwsgi"):
+            self.assertEqual(deploy.site_python(), "/home/0AlexLumin0/.virtualenvs/avtorazvitie/bin/python")
+        with patch("shop.deploy.sys.executable", "/usr/bin/python3"):
+            self.assertEqual(deploy.site_python(), "/usr/bin/python3")
+
     def test_deploy_hook_rejects_unsigned(self):
         os.environ["DEPLOY_TOKEN"] = "sekret-vycladki"
         try:
