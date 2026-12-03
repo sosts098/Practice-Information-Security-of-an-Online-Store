@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.crypto import get_random_string
@@ -44,6 +45,18 @@ from .models import (
 
 def _crumbs(request, items):
     request.crumbs = [("Главная", "/")] + items
+
+
+def robots(request):
+    """Закрывает от поисковых роботов кабинеты и адрес выкладки."""
+    lines = (
+        "User-agent: *",
+        "Disallow: /panel/",
+        "Disallow: /manager/",
+        "Disallow: /kabinet/",
+        "Disallow: /hooks/",
+    )
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain; charset=utf-8")
 
 
 def home(request):

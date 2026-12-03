@@ -271,6 +271,7 @@ class ShopTests(TestCase):
         MaintenanceWindow.objects.create(starts=start, ends=start + timedelta(hours=1), note="")
         guest = Client().get("/")
         self.assertContains(guest, "Извините за неудобства.")
+        self.assertContains(Client().get("/robots.txt"), "Disallow: /panel/")
         self.assertNotContains(guest, "Хиты")
         self.assertContains(Client().get("/login/"), "Пароль")
         buyer = Client()
