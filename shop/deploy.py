@@ -43,9 +43,18 @@ def run_step(cmd, root):
 
 def refresh_site():
     """Забирает master, применяет миграции и просит хостинг перечитать процесс."""
-    root = settings.BASE_DIR
+    root = Path(settings.BASE_DIR)
     py = site_python()
+    live = root / "db.sqlite3"
+    kept = root / "db.sqlite3.kept"
+    # файл базы на хостинге уже с заказами, pull его не переписывает
+    if live.is_file():
+        kept.write_bytes(live.read_bytes())
+        run_step(["git", "checkout", "--", "db.sqlite3"], root)
     run_step(["git", "pull", "--ff-only"], root)
+    if kept.is_file():
+        live.write_bytes(kept.read_bytes())
+        kept.unlink()
     run_step([py, "manage.py", "migrate", "--noinput"], root)
     run_step([py, "manage.py", "collectstatic", "--noinput"], root)
     wsgi = Path(os.environ.get("PA_WSGI_FILE", "/var/www/0alexlumin0_pythonanywhere_com_wsgi.py"))
