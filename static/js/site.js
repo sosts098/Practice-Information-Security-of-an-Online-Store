@@ -161,6 +161,22 @@ function formatPhone(value) {
   return parts.join("");
 }
 
+function bindPolicy() {
+  var box = document.getElementById("policy-box");
+  if (!box) {
+    return;
+  }
+  document.querySelectorAll(".policy-open").forEach(function (link) {
+    link.addEventListener("click", function (event) {
+      event.preventDefault();
+      box.showModal();
+    });
+  });
+  document.getElementById("policy-close").addEventListener("click", function () {
+    box.close();
+  });
+}
+
 function bindUsers() {
   var box = document.getElementById("user-box");
   var add = document.getElementById("user-add");
@@ -228,4 +244,5 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
   bindUsers();
+  bindPolicy();
 });

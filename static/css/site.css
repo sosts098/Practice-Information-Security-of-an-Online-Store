@@ -666,6 +666,18 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; background: #f7f8f
   padding: 0 8px;
 }
 .pager a[aria-current="page"] { background: var(--shop); color: #fff; border-color: var(--shop); }
+dialog.policy-box {
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  width: min(640px, calc(100% - 32px));
+  max-height: min(80vh, 720px);
+  box-shadow: var(--shadow);
+}
+dialog.policy-box::backdrop { background: rgba(28, 25, 21, 0.45); }
+.policy-sheet { overflow: auto; max-height: min(80vh, 720px); padding: 20px 20px 8px; }
+.policy-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.policy-head h2 { margin: 0; }
 dialog.user-box {
   border: 0;
   border-radius: 12px;

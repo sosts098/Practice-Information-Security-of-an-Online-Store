@@ -7,7 +7,7 @@
   <p><label>Логин<br><input name="username" required></label></p>
   <p><label>Телефон<br><input name="phone"></label></p>
   <p><label>Пароль<br><input name="password" type="password" required></label></p>
-  <p class="consent"><label><input type="checkbox" name="consent" value="1"> Согласен на <a href="{% url 'privacy' %}">обработку персональных данных</a></label></p>
+  <p class="consent"><label><input type="checkbox" name="consent" value="1"> Согласен на <a class="policy-open" href="{% url 'privacy' %}">обработку персональных данных</a></label></p>
   <button type="submit">Создать кабинет</button>
 </form>
 {% endblock %}
