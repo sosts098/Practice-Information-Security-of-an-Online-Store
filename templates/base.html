@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Авто-Развитие{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v={{ product_version }}">
 </head>
 <body>
   <header class="top">
@@ -14,7 +14,7 @@
     </div>
     <div class="wrap top-row">
       <a class="logo" href="{% url 'home' %}">
-        <img src="{% static 'img/logo.svg' %}" alt="" width="40" height="40">
+        <img src="{% static 'img/logo.svg' %}?v={{ product_version }}" alt="" width="40" height="40">
         <span>Авто-Развитие</span>
       </a>
       <a class="catalog-btn" href="{% url 'catalog' %}">Каталог</a>
