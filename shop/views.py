@@ -152,6 +152,12 @@ def page_privacy(request):
     return render(request, "shop/privacy.html")
 
 
+def page_security(request):
+    """Открытая страница про меры, которые уже работают на сайте."""
+    _crumbs(request, [("Безопасность", request.path)])
+    return render(request, "shop/security.html")
+
+
 def page_partners(request):
     _crumbs(request, [("Партнёрам", request.path)])
     return render(request, "shop/partners.html")
