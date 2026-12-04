@@ -605,3 +605,94 @@ class ShopTests(TestCase):
         self.assertContains(response, "admin2")
         self.assertContains(response, "Покупатель")
         self.assertContains(response, "Администратор")
+
+    def test_admin_creates_and_locks_users(self):
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        created = client.post(
+            "/panel/polzovateli/",
+            {
+                "action": "create",
+                "username": "clerk1",
+                "password": "Parol-Buyer-26",
+                "first_name": "Кладовщик",
+                "email": "clerk1@example.com",
+                "role": "manager",
+            },
+            follow=True,
+        )
+        self.assertContains(created, "clerk1")
+        self.assertContains(created, "Кладовщик")
+        self.assertContains(created, "Менеджер")
+        guest = Client()
+        self.assertTrue(guest.login(username="clerk1", password="Parol-Buyer-26"))
+        clerk = User.objects.get(username="clerk1")
+        saved = client.post(
+            "/panel/polzovateli/",
+            {
+                "action": "save",
+                "user_id": clerk.pk,
+                "first_name": "Кладовщик",
+                "email": "clerk1@example.com",
+                "role": "buyer",
+                "password": "",
+            },
+            follow=True,
+        )
+        self.assertContains(saved, "Покупатель")
+        clerk.profile.refresh_from_db()
+        self.assertEqual(clerk.profile.role, "buyer")
+        still = Client()
+        self.assertTrue(still.login(username="clerk1", password="Parol-Buyer-26"))
+        client.post(
+            "/panel/polzovateli/",
+            {"action": "active", "user_id": clerk.pk},
+            follow=True,
+        )
+        clerk.refresh_from_db()
+        self.assertFalse(clerk.is_active)
+        locked = Client()
+        self.assertFalse(locked.login(username="clerk1", password="Parol-Buyer-26"))
+        client.post(
+            "/panel/polzovateli/",
+            {"action": "active", "user_id": self.admin.pk},
+            follow=True,
+        )
+        self.admin.refresh_from_db()
+        self.assertTrue(self.admin.is_active)
+        practice = User.objects.create_user("admin", password="Parol-Admin-26")
+        Profile.objects.create(user=practice, role="admin")
+        refused = client.post(
+            "/panel/polzovateli/",
+            {"action": "delete", "user_id": practice.pk},
+            follow=True,
+        )
+        self.assertContains(refused, "Эту учётку не удаляю.")
+        self.assertTrue(User.objects.filter(username="admin").exists())
+        client.post(
+            "/panel/polzovateli/",
+            {"action": "delete", "user_id": self.admin.pk},
+            follow=True,
+        )
+        self.assertTrue(User.objects.filter(username="admin2").exists())
+        client.post("/panel/polzovateli/", {"action": "delete", "user_id": clerk.pk})
+        self.assertFalse(User.objects.filter(username="clerk1").exists())
+        found = client.get("/panel/polzovateli/?name=Кладов")
+        self.assertContains(found, "Никого не нашёл")
+
+    def test_users_page_splits_by_ten(self):
+        for number in range(11):
+            person = User.objects.create_user(f"list{number:02d}", password="Parol-Buyer-26", first_name=f"Лист {number}")
+            Profile.objects.create(user=person, role="buyer")
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        page1 = client.get("/panel/polzovateli/")
+        page2 = client.get("/panel/polzovateli/?page=2")
+        self.assertContains(page1, "Показывать строк: 10")
+        self.assertContains(page1, "page=2")
+        self.assertEqual(page1.content.decode().count("user-open"), 10)
+        self.assertEqual(page2.content.decode().count("user-open"), 3)
+        found = client.get("/panel/polzovateli/?login=admin2")
+        self.assertContains(found, "admin2")
+        self.assertNotContains(found, "list10")
+        self.assertEqual(found.content.decode().count("user-open"), 1)

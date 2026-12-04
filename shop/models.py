@@ -20,6 +20,7 @@ class Profile(models.Model):
     role = models.CharField("роль", max_length=20, choices=ROLES, default=ROLE_BUYER)
     phone = models.CharField("телефон", max_length=30, blank=True)
     city = models.CharField("город", max_length=80, blank=True)
+    changed = models.DateTimeField("изменён", auto_now=True)
 
     def __str__(self):
         return f"{self.user.username} / {self.get_role_display()}"

@@ -390,6 +390,8 @@ a.card.hub:hover { border-color: var(--accent); color: inherit; }
   font-weight: 500;
   font-size: 0.95rem;
 }
+button[hidden],
+.btn[hidden] { display: none; }
 .btn,
 button,
 input[type="submit"] {
@@ -614,6 +616,49 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; background: #f7f8f
   .account { width: auto; }
   .hero { padding: 16px; }
 }
+.users-table { min-width: 0; width: 100%; table-layout: fixed; font-size: 0.92rem; }
+.users-table th,
+.users-table td { padding: 8px 6px; }
+.users-table .pill { white-space: nowrap; }
+.users-table th:nth-child(1) { width: 17%; }
+.users-table th:nth-child(2) { width: 13%; }
+.users-table th:nth-child(3) { width: 20%; }
+.users-table th:nth-child(4) { width: 22%; }
+.users-table th:nth-child(5) { width: 12%; }
+.users-table th:nth-child(6) { width: 16%; }
+.user-tools { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin: 0 0 12px; }
+.user-tools input { width: 220px; }
+.row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row-actions .btn,
+.row-actions button { min-height: 36px; padding: 0 8px; border-radius: 8px; font-size: 0.9rem; }
+.active-form { margin: 0; }
+.active-form input,
+.staff-table input[type="checkbox"] { width: auto; min-height: 0; }
+.pager { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.pager a {
+  min-width: 36px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  padding: 0 8px;
+}
+.pager a[aria-current="page"] { background: var(--shop); color: #fff; border-color: var(--shop); }
+dialog.user-box {
+  border: 0;
+  border-radius: 12px;
+  padding: 20px;
+  width: min(480px, calc(100% - 32px));
+  box-shadow: var(--shadow);
+}
+dialog.user-box::backdrop { background: rgba(28, 25, 21, 0.45); }
+.user-box input,
+.user-box select { max-width: none; }
+.box-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 @media print {
   .top, .menu, footer, .btn, form { display: none; }
   body { background: white; color: black; }

@@ -2,13 +2,16 @@
 
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.paginator import Paginator
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.crypto import get_random_string
 
@@ -515,17 +518,104 @@ def panel_orders(request):
     return render(request, "shop/panel/orders.html", {"orders": orders})
 
 
+def _users_back(request):
+    """Возврат на ту же страницу списка после правки."""
+    params = {}
+    for key in ("login", "name", "page"):
+        value = (request.POST.get(key) or "").strip()
+        if value:
+            params[key] = value
+    url = reverse("panel_users")
+    if params:
+        return redirect(f"{url}?{urlencode(params)}")
+    return redirect(url)
+
+
+def _role_value(raw):
+    allowed = {code for code, _label in Profile.ROLES}
+    if raw in allowed:
+        return raw
+    return Profile.ROLE_BUYER
+
+
+KEPT_LOGINS = {"admin", "manager", "buyer"}
+
+
+def _can_drop(actor, person):
+    return person.pk != actor.pk and person.username not in KEPT_LOGINS
+
+
 @need_roles("admin")
 def panel_users(request):
+    """Список учёток: поиск, активность, правка и удаление."""
     _crumbs(request, [("Панель", "/panel/"), ("Пользователи", request.path)])
     if request.method == "POST":
-        user = get_object_or_404(User, pk=request.POST.get("user_id"))
-        profile = user.profile
-        profile.role = request.POST.get("role", profile.role)
-        profile.save()
-        messages.success(request, "Роль поменял.")
-    users = User.objects.select_related("profile").all()
-    return render(request, "shop/panel/users.html", {"users": users})
+        action = request.POST.get("action", "")
+        if action == "create":
+            username = (request.POST.get("username") or "").strip()
+            password = request.POST.get("password") or ""
+            if not username or not password:
+                messages.error(request, "Укажите логин и пароль.")
+            elif User.objects.filter(username=username).exists():
+                messages.error(request, "Логин уже занят.")
+            else:
+                person = User.objects.create_user(
+                    username=username,
+                    password=password,
+                    first_name=(request.POST.get("first_name") or "").strip()[:150],
+                    email=(request.POST.get("email") or "").strip()[:254],
+                )
+                Profile.objects.create(user=person, role=_role_value(request.POST.get("role")))
+                messages.success(request, "Учётку добавил.")
+        elif action == "save":
+            person = get_object_or_404(User, pk=request.POST.get("user_id"))
+            person.first_name = (request.POST.get("first_name") or "").strip()[:150]
+            person.email = (request.POST.get("email") or "").strip()[:254]
+            password = request.POST.get("password") or ""
+            if password:
+                person.set_password(password)
+            person.save()
+            profile = person.profile
+            profile.role = _role_value(request.POST.get("role"))
+            profile.save()
+            messages.success(request, "Учётку сохранил.")
+        elif action == "active":
+            person = get_object_or_404(User, pk=request.POST.get("user_id"))
+            if person.pk == request.user.pk:
+                messages.error(request, "Свою учётку не выключаю.")
+            else:
+                person.is_active = request.POST.get("active") == "1"
+                person.save(update_fields=["is_active"])
+                person.profile.save()
+                messages.success(request, "Активность сохранил.")
+        elif action == "delete":
+            person = get_object_or_404(User, pk=request.POST.get("user_id"))
+            if not _can_drop(request.user, person):
+                messages.error(request, "Эту учётку не удаляю.")
+            else:
+                person.delete()
+                messages.success(request, "Учётку удалил.")
+        return _users_back(request)
+    login_q = (request.GET.get("login") or "").strip()
+    name_q = (request.GET.get("name") or "").strip()
+    people = User.objects.select_related("profile").order_by("-profile__changed", "username")
+    if login_q:
+        people = people.filter(username__icontains=login_q)
+    if name_q:
+        people = people.filter(first_name__icontains=name_q)
+    page = Paginator(people, 10).get_page(request.GET.get("page") or 1)
+    return render(
+        request,
+        "shop/panel/users.html",
+        {
+            "page": page,
+            "total": User.objects.count(),
+            "login_q": login_q,
+            "name_q": name_q,
+            "roles": Profile.ROLES,
+            "kept_logins": KEPT_LOGINS,
+        },
+    )
 
 
 @need_roles("admin")
