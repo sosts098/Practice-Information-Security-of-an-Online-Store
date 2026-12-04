@@ -13,7 +13,11 @@
       <p class="top-note">Официальный дилер Тотек · Москва, ул. Малыгина, 20 · 8 (916) 245-45-24</p>
     </div>
     <div class="wrap top-row">
-      <a class="logo" href="{% url 'home' %}">Авто-Развитие</a>
+      <a class="logo" href="{% url 'home' %}">
+        <img src="{% static 'img/logo.svg' %}" alt="" width="40" height="40">
+        <span>Авто-Развитие</span>
+      </a>
+      <a class="catalog-btn" href="{% url 'catalog' %}">Каталог</a>
       <form class="finder" method="get" action="{% url 'catalog' %}">
         <label class="finder-label" for="finder-q">Поиск по каталогу</label>
         <input id="finder-q" type="search" name="q" placeholder="Масло, присадка, Тотек" autocomplete="off">
