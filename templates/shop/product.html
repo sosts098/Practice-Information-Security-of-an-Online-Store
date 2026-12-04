@@ -1,30 +1,44 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}{{ item.name }}{% endblock %}
 {% block content %}
-<article class="split product-buy">
-  <div>
+<article class="product-layout">
+  <div class="product-gallery">
     {% with shot=item.images.all|first %}
       {% if shot and shot.image %}
         <img class="product-photo" src="{{ shot.image.url }}" alt="{{ item.name }}">
       {% else %}
-        <div class="photo-slot">
-          <span><strong>{{ item.brand }}</strong>{% if item.volume %}{{ item.volume }}{% endif %}</span>
-        </div>
+        <img class="product-photo" src="{% get_static_prefix %}img/goods/{{ item.slug }}.svg" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
       {% endif %}
     {% endwith %}
+    {% if item.images.count > 1 %}
+      <div class="thumbs">
+        {% for shot in item.images.all %}
+          {% if shot.image %}<img src="{{ shot.image.url }}" alt="{{ shot.caption|default:item.name }}">{% endif %}
+        {% endfor %}
+      </div>
+    {% endif %}
   </div>
-  <aside class="side">
+  <section class="product-facts">
     <h1>{{ item.name }}</h1>
-    <p class="meta">{{ item.brand }}{% if item.volume %} · {{ item.volume }}{% endif %} · {{ item.category.name }}</p>
+    <dl>
+      <dt>Бренд</dt><dd>{{ item.brand }}</dd>
+      {% if item.volume %}<dt>Объём</dt><dd>{{ item.volume }}</dd>{% endif %}
+      <dt>Раздел</dt><dd>{{ item.category.name }}</dd>
+      <dt>Наличие</dt><dd class="{% if item.in_stock %}stock-yes{% else %}stock-no{% endif %}">{% if item.in_stock %}В наличии{% else %}Под заказ{% endif %}</dd>
+    </dl>
+    <h2>О товаре</h2>
+    <p>{{ item.description }}</p>
+  </section>
+  <aside class="buy-box">
     <p class="price">{% if item.old_price %}<span class="old">{{ item.old_price }} ₽</span>{% endif %}{{ item.price }} ₽</p>
-    <p class="{% if item.in_stock %}stock-yes{% else %}stock-no{% endif %}">{% if item.in_stock %}В наличии{% else %}Под заказ{% endif %}</p>
     <form method="post" action="{% url 'cart_add' item.slug %}">{% csrf_token %}<button type="submit">В корзину</button></form>
+    <ul class="buy-notes">
+      <li>Самовывоз: ул. Малыгина, 20</li>
+      <li>Бесплатная доставка от 5 000 ₽</li>
+    </ul>
   </aside>
 </article>
-<section class="card product-about">
-  <h2>О товаре</h2>
-  <p>{{ item.description }}</p>
-</section>
 <h2>Отзывы о товаре</h2>
 <div class="grid">
 {% for rev in reviews %}

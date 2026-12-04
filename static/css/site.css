@@ -322,7 +322,49 @@ a.card.hub:hover { border-color: var(--accent); color: inherit; }
 .photo-slot span { color: var(--ink); }
 .card-photo,
 .card .photo-slot { aspect-ratio: 1 / 1; object-fit: contain; background: #f7f8fa; }
-.product-photo { max-height: 420px; }
+.product-photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #f7f8fa;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.product-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 0.9fr) minmax(220px, 1.15fr) minmax(220px, 0.85fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 28px;
+}
+.product-facts h1 { font-size: 1.7rem; }
+.product-facts dl {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 6px 12px;
+  margin: 0 0 16px;
+}
+.product-facts dt { color: var(--muted); font-weight: 600; }
+.product-facts dd { margin: 0; }
+.thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.thumbs img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  background: #f7f8fa;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.buy-box {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.buy-box .price { font-size: 2rem; }
+.buy-box button { width: 100%; background: var(--shop); border-radius: 8px; }
+.buy-notes { margin: 14px 0 0; padding-left: 18px; color: var(--muted); }
 .product-buy { margin-bottom: 20px; }
 .product-buy h1 { font-size: 1.7rem; }
 .product-about h2 { margin-top: 0; }
@@ -486,7 +528,8 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; background: #f7f8f
 .state-open { color: #8f1d1d; background: #fde8e4; }
 .state-closed { color: #178a3d; background: #e7f6ec; }
 @media (max-width: 800px) {
-  .split { grid-template-columns: 1fr; }
+  .split,
+  .product-layout { grid-template-columns: 1fr; }
   .hero { grid-template-columns: 1fr; padding: 20px; }
   .hero h1 { font-size: 1.55rem; max-width: none; }
   .facts { grid-template-columns: 1fr; }
