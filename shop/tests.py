@@ -74,6 +74,15 @@ class ShopTests(TestCase):
         found = Client().get("/catalog/", {"q": "Масло"})
         self.assertContains(found, "Масло тест")
 
+    def test_register_without_consent_creates_nobody(self):
+        response = Client().post(
+            "/registraciya/",
+            {"username": "bez", "password": "parol26", "name": "Иван", "phone": "89162454524"},
+            follow=True,
+        )
+        self.assertContains(response, "Нужно согласие на обработку персональных данных.")
+        self.assertFalse(User.objects.filter(username="bez").exists())
+
     def test_idle_session_sends_to_login(self):
         import time
 
@@ -252,7 +261,10 @@ class ShopTests(TestCase):
         client = Client()
         client.login(username="buyer2", password="Parol-Buyer-26")
         client.post("/cart/add/maslo-test/")
-        response = client.post("/cart/order/", {"phone": "89990001122", "address": "Малыгина 20", "comment": ""})
+        response = client.post(
+            "/cart/order/",
+            {"phone": "89990001122", "address": "Малыгина 20", "comment": "", "consent": "1"},
+        )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Order.objects.filter(user=self.buyer).count(), 1)
 
@@ -387,7 +399,7 @@ class ShopTests(TestCase):
         client.post("/cart/add/maslo-test/")
         response = client.post(
             "/registraciya/",
-            {"username": "novyy", "password": "parol26", "name": "Иван", "phone": "89162454524"},
+            {"username": "novyy", "password": "parol26", "name": "Иван", "phone": "89162454524", "consent": "1"},
         )
         self.assertEqual(response.status_code, 302)
         user = User.objects.get(username="novyy")
@@ -471,7 +483,7 @@ class ShopTests(TestCase):
         self.assertEqual(Order.objects.count(), 0)
         response = client.post(
             "/cart/order/",
-            {"name": "Пётр", "phone": "89162454524", "address": "Малыгина 20", "comment": ""},
+            {"name": "Пётр", "phone": "89162454524", "address": "Малыгина 20", "comment": "", "consent": "1"},
         )
         self.assertEqual(response.status_code, 302)
         order = Order.objects.get()
