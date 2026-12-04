@@ -79,6 +79,22 @@
       {% block content %}{% endblock %}
     </main>
   </div>
+  <section class="subscribe">
+    <div class="wrap subscribe-row">
+      <div>
+        <strong>Подпишитесь и будьте в курсе новинок</strong>
+        <p>Новые масла, присадки и поставки.</p>
+      </div>
+      <form method="post" action="{% url 'subscribe' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <label class="finder-label" for="subscribe-email">Электронная почта</label>
+        <input id="subscribe-email" type="email" name="email" placeholder="Электронная почта" autocomplete="email">
+        <button type="submit">Подписаться</button>
+        <p class="quiet">Подписываясь, вы соглашаетесь на <a class="policy-open" href="{% url 'privacy' %}">обработку персональных данных</a>.</p>
+      </form>
+    </div>
+  </section>
   <footer>
     <div class="wrap foot">
       <div>

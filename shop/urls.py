@@ -16,6 +16,7 @@ urlpatterns = [
     path("o-kompanii/", views.page_about, name="about"),
     path("dostavka/", views.page_delivery, name="delivery"),
     path("kontakty/", views.page_contacts, name="contacts"),
+    path("podpiska/", views.subscribe, name="subscribe"),
     path("articles/", views.page_articles, name="articles"),
     path("articles/<slug:slug>/", views.page_article, name="article"),
     path("otzyvy/", views.page_reviews, name="reviews"),

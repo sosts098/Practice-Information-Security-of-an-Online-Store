@@ -4,6 +4,8 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urlencode
 
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -38,6 +40,7 @@ from .models import (
     CartItem,
     Category,
     ContactRequest,
+    Subscribe,
     MaintenanceWindow,
     Order,
     OrderLine,
@@ -113,6 +116,35 @@ def page_about(request):
 def page_delivery(request):
     _crumbs(request, [("Доставка", request.path)])
     return render(request, "shop/delivery.html")
+
+
+def _return_path(request):
+    """Куда вернуть человека после подписки: только адрес этого сайта."""
+    target = request.POST.get("next", "")
+    if target.startswith("/") and not target.startswith("//"):
+        return target
+    return "/"
+
+
+def subscribe(request):
+    if request.method != "POST":
+        return redirect("home")
+    email = request.POST.get("email", "").strip()
+    back = _return_path(request)
+    if not email:
+        messages.error(request, "Укажите электронную почту.")
+        return redirect(back)
+    try:
+        validate_email(email)
+    except ValidationError:
+        messages.error(request, "Укажите электронную почту.")
+        return redirect(back)
+    if Subscribe.objects.filter(email__iexact=email).exists():
+        messages.error(request, "Этот адрес уже подписан.")
+        return redirect(back)
+    Subscribe.objects.create(email=email)
+    messages.success(request, "Вы подписались на рассылку.")
+    return redirect(back)
 
 
 def page_contacts(request):
@@ -536,6 +568,7 @@ def manager_requests(request):
             "rows": rows,
             "fresh": rows.filter(handled=False).count(),
             "done": rows.filter(handled=True).count(),
+            "subs": Subscribe.objects.all(),
         },
     )
 
