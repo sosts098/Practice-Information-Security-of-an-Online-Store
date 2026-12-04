@@ -38,10 +38,10 @@ img { max-width: 100%; height: auto; }
 .top a { color: var(--header-text); text-decoration: none; }
 .top-line { padding: 8px 0 0; }
 .top-row {
-  display: grid;
-  grid-template-columns: auto auto minmax(180px, 1fr) auto;
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 10px 12px;
   padding: 10px 0 12px;
 }
 .logo {
@@ -71,8 +71,9 @@ img { max-width: 100%; height: auto; }
 .top-note { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .finder {
   display: flex;
+  flex: 1 1 240px;
   align-items: stretch;
-  min-height: 44px;
+  min-height: 40px;
   border: 2px solid var(--shop);
   border-radius: 8px;
   overflow: hidden;
@@ -101,7 +102,7 @@ img { max-width: 100%; height: auto; }
   min-height: 40px;
   padding: 0 18px;
 }
-.account { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.account { display: flex; gap: 8px; flex: 1 1 240px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
 .account a {
   min-height: 40px;
   padding: 0 14px;
@@ -535,17 +536,10 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; background: #f7f8f
   .facts { grid-template-columns: 1fr; }
   .staff-counts { grid-template-columns: 1fr 1fr; }
   .top-note { display: none; }
-  .top-row {
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "logo account"
-      "catalog catalog"
-      "finder finder";
-  }
-  .logo { grid-area: logo; }
-  .catalog-btn { grid-area: catalog; justify-content: center; }
-  .finder { grid-area: finder; }
-  .account { grid-area: account; }
+  .logo { order: 1; }
+  .account { order: 2; flex: 0 1 auto; }
+  .catalog-btn { order: 3; flex: 1 1 100%; }
+  .finder { order: 4; flex: 1 1 100%; }
   .menu-toggle { display: inline-flex; margin: 0 0 8px 16px; }
   .menu { display: none; padding-bottom: 12px; }
   .menu.open { display: flex; flex-direction: column; gap: 4px; }
