@@ -225,6 +225,7 @@ def user_login(request):
             login(request, user)
             basket.take_over(request)
             AuditEvent.objects.create(user=user, username=user.username, action="login", ip=ip, ok=True, path="/login/")
+            messages.success(request, "Вход выполнен.")
             role = role_name(user)
             if role == "admin":
                 return redirect("panel_home")

@@ -148,6 +148,7 @@ class ShopTests(TestCase):
         )
         client = Client()
         response = client.post("/login/", {"username": "buyer2", "password": "Parol-Buyer-26"}, follow=True)
+        self.assertContains(response, "Вход выполнен.")
         self.assertContains(response, "Прошлый вход:")
         self.assertContains(response, "10.1.1.1")
         cabinet = client.get("/kabinet/")
