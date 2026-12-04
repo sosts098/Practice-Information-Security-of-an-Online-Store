@@ -17,7 +17,11 @@
   --shadow: 0 8px 24px rgba(35, 28, 22, 0.06);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
 body {
   margin: 0;
   font-family: "Segoe UI", "PT Sans", sans-serif;
@@ -553,6 +557,8 @@ footer { border-top: 1px solid var(--line); background: #e6e9ee; }
   background: #fff;
   border-bottom: 1px solid var(--line);
 }
+.desk-bar .logo { color: var(--header-text); text-decoration: none; }
+.desk-bar .logo:hover { color: var(--ink); }
 .desk-bar-row {
   display: flex;
   align-items: center;
