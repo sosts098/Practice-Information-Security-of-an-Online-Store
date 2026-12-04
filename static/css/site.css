@@ -628,9 +628,25 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; background: #f7f8f
 .users-table th:nth-child(6) { width: 16%; }
 .user-tools { display: flex; gap: 12px; align-items: end; flex-wrap: wrap; margin: 0 0 12px; }
 .user-tools input { width: 220px; }
-.row-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.row-actions .btn,
-.row-actions button { min-height: 36px; padding: 0 8px; border-radius: 8px; font-size: 0.9rem; }
+.row-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.row-actions form { margin: 0; }
+.icon-btn {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 8px;
+}
+.icon-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .active-form { margin: 0; }
 .active-form input,
 .staff-table input[type="checkbox"] { width: auto; min-height: 0; }
