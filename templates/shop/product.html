@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
+{% load goods %}
 {% block title %}{{ item.name }}{% endblock %}
 {% block content %}
 <article class="product-layout">
@@ -8,7 +9,13 @@
       {% if shot and shot.image %}
         <img class="product-photo" src="{{ shot.image.url }}" alt="{{ item.name }}">
       {% else %}
-        <img class="product-photo" src="{% get_static_prefix %}img/goods/{{ item.slug }}.svg" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
+        {% with photo=item.slug|goods_photo %}
+          {% if photo %}
+            <img class="product-photo" src="{% get_static_prefix %}img/goods/{{ photo }}" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
+          {% else %}
+            <img class="product-photo" src="{% get_static_prefix %}img/goods/{{ item.slug }}.svg" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
+          {% endif %}
+        {% endwith %}
       {% endif %}
     {% endwith %}
     {% if item.images.count > 1 %}

@@ -181,7 +181,7 @@ class ShopTests(TestCase):
         self.assertContains(home, "ул. Малыгина, 20")
         self.assertContains(home, 'class="hero"')
         self.assertContains(home, 'class="hero-photo"')
-        self.assertContains(home, "img/goods/totek-lm-5w30.svg")
+        self.assertContains(home, "img/goods/totek-lm-5w30.png")
         self.assertContains(home, 'class="facts"')
 
     def test_product_card_shows_price_and_cart(self):
@@ -198,6 +198,16 @@ class ShopTests(TestCase):
         self.assertContains(catalog, "Масло тест")
         self.assertContains(catalog, 'class="card-photo"')
         self.assertContains(catalog, "img/goods/maslo-test.svg")
+        Product.objects.create(
+            category=Category.objects.get(slug="motornye-masla"),
+            name="ТОТЕК LM-ROAD RACING SAE-5W30",
+            slug="totek-lm-5w30",
+            price="4900",
+            description="канистра",
+        )
+        shown = Client().get("/tovar/totek-lm-5w30/")
+        self.assertContains(shown, "img/goods/totek-lm-5w30.png")
+        self.assertNotContains(shown, "img/goods/totek-lm-5w30.svg")
 
     def test_guest_panel_closed(self):
         response = Client().get("/panel/")
@@ -370,7 +380,7 @@ class ShopTests(TestCase):
         home = Client().get("/")
         self.assertContains(home, "Новый баннер Тотек")
         self.assertContains(home, "Масла и присадки с Малыгина")
-        self.assertContains(home, "img/goods/totek-lm-5w30.svg")
+        self.assertContains(home, "img/goods/totek-lm-5w30.png")
         section = Category.objects.get(slug="motornye-masla")
         picture = SimpleUploadedFile("razdel.png", b"\x89PNG\r\n\x1a\n", content_type="image/png")
         client.post(
