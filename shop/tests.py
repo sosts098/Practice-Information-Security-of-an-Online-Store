@@ -243,7 +243,7 @@ class ShopTests(TestCase):
             self.assertContains(response, "Неверный пароль")
             self.assertContains(response, phrase)
             self.assertContains(response, "buyer2")
-            self.assertNotContains(response, "Закрыть")
+            self.assertNotContains(response, "Превышено количество попыток")
         response = client.post("/login/", {"username": "buyer2", "password": "Parol-Buyer-26"})
         self.assertEqual(response.status_code, 302)
 
@@ -255,7 +255,7 @@ class ShopTests(TestCase):
         self.assertContains(response, "Превышено количество попыток")
         self.assertContains(response, "Попробуйте снова через")
         self.assertContains(response, "disabled")
-        self.assertNotContains(response, "Закрыть")
+        self.assertNotContains(response, "Неверный пароль")
         response = client.post("/login/", {"username": "buyer2", "password": "Parol-Buyer-26"})
         self.assertContains(response, "Превышено количество попыток")
         self.assertNotIn("_auth_user_id", client.session)
@@ -265,7 +265,7 @@ class ShopTests(TestCase):
         client.login(username="buyer2", password="Parol-Buyer-26")
         client.post("/cart/add/maslo-test/")
         response = client.post("/cart/order/", {"phone": "", "address": "", "comment": ""}, follow=True)
-        self.assertContains(response, "Заполните телефон и адрес")
+        self.assertContains(response, "Укажите телефон и адрес. Товары в корзине сохранятся.")
         self.assertEqual(Order.objects.filter(user=self.buyer).count(), 0)
 
     def test_order_flow(self):
@@ -284,7 +284,7 @@ class ShopTests(TestCase):
         client.login(username="admin2", password="Parol-Admin-26")
         product = Product.objects.get(slug="maslo-test")
         response = client.post("/panel/tovary/", {"product_id": product.pk, "price": "777"}, follow=True)
-        self.assertContains(response, "Цену сохранил")
+        self.assertContains(response, "Цена сохранена")
         product.refresh_from_db()
         self.assertEqual(product.price, Decimal("777.00"))
         catalog = client.get("/catalog/motornye-masla/")
@@ -395,7 +395,7 @@ class ShopTests(TestCase):
         client = Client()
         client.login(username="admin2", password="Parol-Admin-26")
         response = client.post("/panel/zakazy/", {"order_id": order.pk, "status": "work"}, follow=True)
-        self.assertContains(response, "Статус заказа поменял")
+        self.assertContains(response, "Статус заказа изменён")
         order.refresh_from_db()
         self.assertEqual(order.status, "work")
         buyer = Client()
@@ -631,7 +631,7 @@ class ShopTests(TestCase):
             {"maintenance": "1", "starts": "2026-12-04T22:00", "ends": "2026-12-04T23:00", "note": "касса"},
             follow=True,
         )
-        self.assertContains(response, "Срок технических работ сохранил.")
+        self.assertContains(response, "Срок технических работ сохранён.")
         from shop.models import MaintenanceWindow
         self.assertEqual(MaintenanceWindow.objects.count(), 1)
 
@@ -794,7 +794,7 @@ class ShopTests(TestCase):
             {"action": "delete", "user_id": practice.pk},
             follow=True,
         )
-        self.assertContains(refused, "Эту учётку не удаляю.")
+        self.assertContains(refused, "Эту учётную запись нельзя удалить.")
         self.assertTrue(User.objects.filter(username="admin").exists())
         client.post(
             "/panel/polzovateli/",

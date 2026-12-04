@@ -152,7 +152,7 @@ def page_contacts(request):
     form = ContactForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "Заявку записал, менеджер перезвонит.")
+        messages.success(request, "Заявка отправлена. Мы перезвоним.")
         return redirect("contacts")
     return render(request, "shop/contacts.html", {"form": form})
 
@@ -175,7 +175,7 @@ def page_reviews(request):
         rev = form.save(commit=False)
         rev.user = request.user
         rev.save()
-        messages.success(request, "Отзыв добавил.")
+        messages.success(request, "Спасибо, отзыв добавлен.")
         return redirect("reviews")
     return render(request, "shop/reviews.html", {"reviews": Review.objects.filter(published=True), "form": form})
 
@@ -285,7 +285,7 @@ def user_register(request):
         if request.POST.get("consent") != "1":
             messages.error(request, "Нужно согласие на обработку персональных данных.")
         elif User.objects.filter(username=username).exists() or len(password) < 6:
-            messages.error(request, "Такой логин занят или пароль короче 6 знаков.")
+            messages.error(request, "Этот логин занят или пароль короче 6 знаков.")
         else:
             user = User.objects.create_user(username=username, password=password, first_name=name)
             from .models import Profile
@@ -301,7 +301,7 @@ def user_register(request):
             )
             login(request, user)
             basket.take_over(request)
-            messages.success(request, "Кабинет создал.")
+            messages.success(request, "Кабинет создан.")
             return redirect("cabinet")
     return render(request, "shop/register.html")
 
@@ -313,7 +313,7 @@ def cart_add(request, slug):
     if not basket.add(request, item):
         messages.error(request, "Этого товара нет в наличии.")
         return redirect("product", slug=slug)
-    messages.success(request, "Добавил в корзину.")
+    messages.success(request, "Товар добавлен в корзину.")
     return redirect("cart")
 
 
@@ -336,13 +336,13 @@ def cart_order(request):
     guest = not request.user.is_authenticated
     form = OrderForm(request.POST, guest=guest)
     if not rows:
-        messages.error(request, "Корзина пустая.")
+        messages.error(request, "Корзина пуста.")
         return redirect("cart")
     if not form.is_valid():
         if guest and not (request.POST.get("name") or "").strip():
-            messages.error(request, "Укажите имя, телефон и адрес, товар в корзине я не сбрасываю.")
+            messages.error(request, "Укажите имя, телефон и адрес. Товары в корзине сохранятся.")
         else:
-            messages.error(request, "Заполните телефон и адрес, товар в корзине я не сбрасываю.")
+            messages.error(request, "Укажите телефон и адрес. Товары в корзине сохранятся.")
         return redirect("cart")
     if any(not row.product.in_stock for row in rows):
         messages.error(request, "В корзине есть товар, которого нет в наличии.")
@@ -386,7 +386,7 @@ def cart_order(request):
         user=user, username=journal_name, action="consent", ok=True, detail="заказ", path="/cart/order/"
     )
     check_big_order(order)
-    messages.success(request, f"Заказ {order.number} оформил.")
+    messages.success(request, f"Заказ {order.number} оформлен.")
     if user:
         return redirect("cabinet_order", pk=order.pk)
     request.session["last_order"] = order.pk
@@ -461,9 +461,9 @@ def cabinet_password(request):
             )
             messages.error(request, "Старый пароль не подошёл.")
         elif len(new) < 6:
-            messages.error(request, "Новый пароль короче 6 знаков.")
+            messages.error(request, "Новый пароль должен быть не короче 6 знаков.")
         elif new != again:
-            messages.error(request, "Новый пароль повторён иначе.")
+            messages.error(request, "Пароли не совпадают.")
         else:
             person.set_password(new)
             person.save(update_fields=["password"])
@@ -477,7 +477,7 @@ def cabinet_password(request):
                 ok=True,
                 detail="пароль сменён",
             )
-            messages.success(request, "Пароль сменил.")
+            messages.success(request, "Пароль изменён.")
             return redirect("cabinet")
     return render(request, "shop/cabinet/password.html")
 
@@ -545,7 +545,7 @@ def manager_orders(request):
         if status in allowed:
             order.status = status
             order.save(update_fields=["status"])
-            messages.success(request, "Статус заказа поменял.")
+            messages.success(request, "Статус заказа изменён.")
         return redirect("manager_orders")
     orders = Order.objects.select_related("user")
     counts = [(code, title, orders.filter(status=code).count()) for code, title in Order.STATUS]
@@ -592,7 +592,7 @@ def panel_home(request):
                     ends=ends,
                     note=request.POST.get("note", "").strip()[:200],
                 )
-                messages.success(request, "Срок технических работ сохранил.")
+                messages.success(request, "Срок технических работ сохранён.")
         return redirect("panel_home")
     window = MaintenanceWindow.objects.order_by("-id").first()
     return render(
@@ -620,7 +620,7 @@ def panel_products(request):
         try:
             product.price = Decimal(raw)
         except InvalidOperation:
-            messages.error(request, "Цена не число.")
+            messages.error(request, "Укажите цену числом.")
             return redirect("panel_products")
         product.in_stock = request.POST.get("in_stock") == "on"
         fields = ["price", "in_stock"]
@@ -637,7 +637,7 @@ def panel_products(request):
                 shot.image = upload
                 shot.caption = product.name
                 shot.save(update_fields=["image", "caption"])
-        messages.success(request, "Цену сохранил.")
+        messages.success(request, "Цена сохранена.")
         return redirect("panel_products")
     form = ProductForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -645,7 +645,7 @@ def panel_products(request):
         upload = request.FILES.get("photo")
         if upload:
             ProductImage.objects.create(product=product, image=upload, caption=product.name)
-        messages.success(request, "Товар сохранил.")
+        messages.success(request, "Товар сохранён.")
         return redirect("panel_products")
     return render(request, "shop/panel/products.html", {"form": form, "goods": Product.objects.all()})
 
@@ -660,7 +660,7 @@ def panel_orders(request):
         if status in allowed:
             order.status = status
             order.save(update_fields=["status"])
-            messages.success(request, "Статус заказа поменял.")
+            messages.success(request, "Статус заказа изменён.")
         return redirect("panel_orders")
     orders = Order.objects.select_related("user").prefetch_related("lines")
     return render(request, "shop/panel/orders.html", {"orders": orders})
@@ -714,7 +714,7 @@ def panel_users(request):
                     email=(request.POST.get("email") or "").strip()[:254],
                 )
                 Profile.objects.create(user=person, role=_role_value(request.POST.get("role")))
-                messages.success(request, "Учётку добавил.")
+                messages.success(request, "Учётная запись создана.")
         elif action == "save":
             person = get_object_or_404(User, pk=request.POST.get("user_id"))
             person.first_name = (request.POST.get("first_name") or "").strip()[:150]
@@ -726,23 +726,23 @@ def panel_users(request):
             profile = person.profile
             profile.role = _role_value(request.POST.get("role"))
             profile.save()
-            messages.success(request, "Учётку сохранил.")
+            messages.success(request, "Изменения сохранены.")
         elif action == "active":
             person = get_object_or_404(User, pk=request.POST.get("user_id"))
             if person.pk == request.user.pk:
-                messages.error(request, "Свою учётку не выключаю.")
+                messages.error(request, "Нельзя отключить свою учётную запись.")
             else:
                 person.is_active = request.POST.get("active") == "1"
                 person.save(update_fields=["is_active"])
                 person.profile.save()
-                messages.success(request, "Активность сохранил.")
+                messages.success(request, "Активность сохранена.")
         elif action == "delete":
             person = get_object_or_404(User, pk=request.POST.get("user_id"))
             if not _can_drop(request.user, person):
-                messages.error(request, "Эту учётку не удаляю.")
+                messages.error(request, "Эту учётную запись нельзя удалить.")
             else:
                 person.delete()
-                messages.success(request, "Учётку удалил.")
+                messages.success(request, "Учётная запись удалена.")
         return _users_back(request)
     login_q = (request.GET.get("login") or "").strip()
     name_q = (request.GET.get("name") or "").strip()
@@ -778,7 +778,7 @@ def panel_vitrina(request):
         if upload:
             face.banner = upload
         face.save()
-        messages.success(request, "Витрину сохранил.")
+        messages.success(request, "Витрина сохранена.")
         return redirect("panel_vitrina")
     if request.method == "POST" and request.POST.get("category_id"):
         section = get_object_or_404(Category, pk=request.POST.get("category_id"))
@@ -790,7 +790,7 @@ def panel_vitrina(request):
         if upload:
             section.image = upload
         section.save()
-        messages.success(request, "Раздел сохранил.")
+        messages.success(request, "Раздел сохранён.")
         return redirect("panel_vitrina")
     return render(
         request,

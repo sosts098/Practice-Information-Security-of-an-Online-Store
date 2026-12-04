@@ -90,7 +90,7 @@ function bindContactCheck() {
       var value = text.value.trim();
       if (value.length < 5) {
         event.preventDefault();
-        showFormError(form, "Напишите сообщение чуть подробнее.");
+        showFormError(form, "Напишите сообщение подробнее.");
       }
     });
   });
