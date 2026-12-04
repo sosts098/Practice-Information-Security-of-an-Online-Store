@@ -2,14 +2,25 @@
 {% block title %}Журнал ИБ{% endblock %}
 {% block content %}
 <h1>Журнал событий</h1>
-<p>Сюда пишу входы, отказы в доступе и заходы в кабинет. Если за 5 минут десять ошибок пароля, создаётся инцидент.</p>
+<p>В журнал записываются входы, отказы в доступе и обращения к кабинету и панели: учётная запись, имя, роль, время и IP. Десять ошибок пароля за 5 минут создают инцидент.</p>
 <div class="table-wrap">
 <table class="staff-table">
-  <tr><th>Когда</th><th>Кто</th><th>Действие</th><th>IP</th><th>Успех</th><th>Детали</th></tr>
+  <tr>
+    <th>Когда</th>
+    <th>Учётная запись</th>
+    <th>Имя</th>
+    <th>Роль</th>
+    <th>Действие</th>
+    <th>IP</th>
+    <th>Успех</th>
+    <th>Детали</th>
+  </tr>
   {% for row in events %}
     <tr>
       <td>{{ row.created|date:"d.m.Y H:i" }}</td>
-      <td>{{ row.username }}</td>
+      <td>{{ row.account }}</td>
+      <td>{{ row.person }}</td>
+      <td>{{ row.role }}</td>
       <td>{{ row.action }}</td>
       <td>{{ row.ip }}</td>
       <td>{% if row.ok %}<span class="pill pill-ok">Да</span>{% else %}<span class="pill pill-bad">Нет</span>{% endif %}</td>

@@ -26,7 +26,7 @@ class AuditMiddleware:
                 path=path[:200],
                 ip=request.META.get("REMOTE_ADDR", ""),
                 ok=response.status_code != 403,
-                detail=f"код {response.status_code}",
+                detail=f"ответ {response.status_code}",
             )
         return response
 

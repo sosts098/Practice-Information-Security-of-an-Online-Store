@@ -55,6 +55,28 @@ class AnomalyTests(TestCase):
         self.assertEqual(incident.source, "анализ заказов")
 
 
+class JournalTests(TestCase):
+    def test_journal_shows_person_and_russian_action(self):
+        admin = User.objects.create_user("adminj", password="Parol-Admin-26")
+        Profile.objects.create(user=admin, role="admin")
+        buyer = User.objects.create_user("buyerj", password="Parol-Buyer-26", first_name="Иван", last_name="Петров")
+        Profile.objects.create(user=buyer, role="buyer")
+        AuditEvent.objects.create(user=buyer, username="buyerj", action="login", ok=True, ip="10.1.1.1")
+        AuditEvent.objects.create(user=buyer, username="buyerj", action="get kabinet", ok=True, detail="ответ 200")
+        AuditEvent.objects.create(username="netakogo", action="login", ok=False, detail="неверный пароль")
+        client = Client()
+        client.login(username="adminj", password="Parol-Admin-26")
+        page = client.get("/panel/zhurnal/")
+        self.assertContains(page, "Вход")
+        self.assertContains(page, "Покупатель")
+        self.assertContains(page, "Иван Петров")
+        self.assertContains(page, "Запрос кабинета")
+        self.assertContains(page, "netakogo")
+        self.assertNotContains(page, "get kabinet")
+        self.assertNotContains(page, "Сюда пишу")
+        self.assertContains(page, "ответ 200")
+
+
 class ActivityTests(TestCase):
     def setUp(self):
         self.admin = User.objects.create_user("admin2", password="Parol-Admin-26")
