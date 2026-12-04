@@ -3,6 +3,7 @@
 {% block content %}
 <h1>Личный кабинет</h1>
 <p class="meta">Вы вошли как {{ user.username }}, роль: {{ role }}.</p>
+<p>{{ earlier_login }}</p>
 <div class="grid">
   <a class="card hub" href="{% url 'cabinet_orders' %}">
     <h3>Мои заказы</h3>
