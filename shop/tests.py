@@ -68,10 +68,20 @@ class ShopTests(TestCase):
             "Статьи",
             "Отзывы",
             "Контакты",
+            "Безопасность",
         ):
             self.assertContains(home, f">{label}<")
         found = Client().get("/catalog/", {"q": "Масло"})
         self.assertContains(found, "Масло тест")
+
+    def test_security_page_lists_live_measures(self):
+        page = Client().get("/bezopasnost/")
+        self.assertContains(page, "Безопасность магазина")
+        self.assertContains(page, "Десять ошибок")
+        self.assertContains(page, "свёрткой")
+        self.assertContains(page, 'href="/bezopasnost/"')
+        login = Client().get("/login/")
+        self.assertContains(login, "Входы записываются. Десять ошибок закрывают логин на 5 минут.")
 
     def test_home_banner_keeps_shop_texts(self):
         home = Client().get("/")

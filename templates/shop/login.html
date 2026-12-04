@@ -9,6 +9,7 @@
     <p class="login-error"{% if lock_until %} data-until="{{ lock_until }}"{% endif %}>{{ login_notice }}</p>
     <p class="login-hint">{% if lock_until %}Попробуйте снова через {{ lock_clock }}.{% else %}{{ login_left }}{% endif %}</p>
   {% endif %}
+  <p class="meta">Входы записываются. Десять ошибок закрывают логин на 5 минут.</p>
   <button class="login-submit" type="submit"{% if lock_until %} disabled{% endif %}>Войти</button>
 </form>
 {% endblock %}
