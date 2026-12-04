@@ -74,6 +74,22 @@ class ShopTests(TestCase):
         found = Client().get("/catalog/", {"q": "Масло"})
         self.assertContains(found, "Масло тест")
 
+    def test_idle_session_sends_to_login(self):
+        import time
+
+        from isms.models import AuditEvent
+
+        client = Client()
+        client.login(username="buyer2", password="Parol-Buyer-26")
+        session = client.session
+        session["last_seen"] = time.time() - 31 * 60
+        session.save()
+        response = client.get("/kabinet/")
+        self.assertRedirects(response, "/login/?idle=1")
+        page = client.get("/login/?idle=1")
+        self.assertContains(page, "Сеанс закрыт из-за бездействия.")
+        self.assertTrue(AuditEvent.objects.filter(username="buyer2", action="idle").exists())
+
     def test_wrong_old_password_is_kept(self):
         from isms.models import AuditEvent
 
