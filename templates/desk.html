@@ -1,0 +1,59 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Панель{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v={{ product_version }}">
+</head>
+<body>
+  <header class="desk-bar">
+    <div class="wrap desk-bar-row">
+      <a class="logo" href="{% url 'panel_home' %}">
+        <img src="{% static 'img/logo.svg' %}?v={{ product_version }}" alt="" width="40" height="40">
+        <span>Панель</span>
+      </a>
+      <a class="desk-back" href="{% url 'home' %}">На сайт</a>
+    </div>
+  </header>
+  <div class="wrap desk">
+    <nav class="desk-nav" aria-label="Разделы панели">
+      <a href="{% url 'panel_products' %}">Товары</a>
+      <a href="{% url 'panel_orders' %}">Заказы</a>
+      <a href="{% url 'panel_users' %}">Пользователи</a>
+      <a href="{% url 'journal' %}">Журнал</a>
+      <a href="{% url 'incidents' %}">Инциденты</a>
+      <a href="{% url 'risks' %}">Риски</a>
+      <a href="{% url 'manager_requests' %}">Обращения</a>
+    </nav>
+    <div>
+      {% if show_version %}<p class="version">Версия {{ product_version }}</p>{% endif %}
+      <nav class="crumbs" aria-label="Хлебные крошки">
+        {% for title, url in crumbs %}
+          {% if not forloop.last %}<a href="{{ url }}">{{ title }}</a> / {% else %}<span>{{ title }}</span>{% endif %}
+        {% endfor %}
+      </nav>
+      {% if messages %}
+        <ul class="msgs">
+          {% for m in messages %}
+            <li class="toast {{ m.level_tag }}{% if m.extra_tags and 'lock' in m.extra_tags %} lock{% endif %}"{% if m.extra_tags and 'lock' in m.extra_tags %} data-until="{{ m.extra_tags|slice:'5:' }}"{% endif %}>
+              <span class="toast-text">{{ m }}</span>
+              {% if not m.extra_tags or 'lock' not in m.extra_tags %}<button type="button" class="toast-close" aria-label="Закрыть">×</button>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      <main>
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  <footer>
+    <div class="wrap foot">
+      <p class="author">Сайт разработал {{ author_fio }}</p>
+    </div>
+  </footer>
+  <script src="{% static 'js/site.js' %}"></script>
+</body>
+</html>

@@ -31,6 +31,10 @@ def magazin(request):
     # версия на страницах панели и кабинета менеджера
     staff_page = request.path.startswith("/panel/") or request.path.startswith("/manager/")
     show_version = role in ("admin", "manager") and staff_page
+    if request.path.startswith("/panel/") or (request.path.startswith("/manager/") and role == "admin"):
+        page_layout = "desk.html"
+    else:
+        page_layout = "base.html"
     row = current_window()
     soon = ""
     if row and not window_is_open(row):
@@ -43,4 +47,5 @@ def magazin(request):
         "show_version": show_version,
         "product_version": settings.PRODUCT_VERSION,
         "maintenance_soon": soon,
+        "page_layout": page_layout,
     }

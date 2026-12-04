@@ -120,7 +120,7 @@ function bindMenu() {
 
 function markCurrentLink() {
   var path = window.location.pathname;
-  document.querySelectorAll(".menu a").forEach(function (link) {
+  document.querySelectorAll(".menu a, .desk-nav a").forEach(function (link) {
     if (link.getAttribute("href") === path) {
       link.setAttribute("aria-current", "page");
     }
