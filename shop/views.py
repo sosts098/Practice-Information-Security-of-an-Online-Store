@@ -189,9 +189,8 @@ def page_privacy(request):
 
 
 def page_security(request):
-    """Открытая страница про меры, которые уже работают на сайте."""
-    _crumbs(request, [("Безопасность", request.path)])
-    return render(request, "shop/security.html")
+    """Страница для покупателя закрыта: меры видит сотрудник в панели."""
+    return redirect("home")
 
 
 def page_partners(request):

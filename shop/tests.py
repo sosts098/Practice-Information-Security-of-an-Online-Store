@@ -77,7 +77,6 @@ class ShopTests(TestCase):
             "Статьи",
             "Отзывы",
             "Контакты",
-            "Безопасность",
         ):
             self.assertContains(home, f">{label}<")
         found = Client().get("/catalog/", {"q": "Масло"})
@@ -163,13 +162,12 @@ class ShopTests(TestCase):
         self.assertContains(response, "Вход выполнен.")
         self.assertNotContains(response, "Первый вход.")
 
-    def test_security_page_lists_live_measures(self):
+    def test_security_page_is_closed_for_the_buyer(self):
+        home = Client().get("/")
+        self.assertNotContains(home, ">Безопасность<")
+        self.assertNotContains(home, 'href="/bezopasnost/"')
         page = Client().get("/bezopasnost/")
-        self.assertContains(page, "Безопасность магазина")
-        self.assertContains(page, "Десять ошибок")
-        self.assertContains(page, "свёрткой")
-        self.assertContains(page, 'href="/bezopasnost/"')
-        self.assertContains(page, 'class="policy-open"')
+        self.assertRedirects(page, "/")
         login = Client().get("/login/")
         self.assertContains(login, "Входы записываются. Десять ошибок закрывают логин на 5 минут.")
 
