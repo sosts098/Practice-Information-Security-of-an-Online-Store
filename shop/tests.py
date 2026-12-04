@@ -51,6 +51,9 @@ class ShopTests(TestCase):
         self.assertContains(home, 'action="/catalog/"')
         self.assertContains(home, 'name="q"')
         self.assertContains(home, "Корзина")
+        self.assertContains(home, "img/logo.svg")
+        self.assertContains(home, "Авто-Развитие")
+        self.assertContains(home, 'class="catalog-btn"')
         for label in (
             "Главная",
             "Каталог",

@@ -39,12 +39,35 @@ img { max-width: 100%; height: auto; }
 .top-line { padding: 8px 0 0; }
 .top-row {
   display: grid;
-  grid-template-columns: auto minmax(180px, 1fr) auto;
-  gap: 16px;
+  grid-template-columns: auto auto minmax(180px, 1fr) auto;
+  gap: 12px;
   align-items: center;
   padding: 10px 0 12px;
 }
-.logo { font-weight: 800; font-size: 1.45rem; letter-spacing: -0.03em; line-height: 1.1; white-space: nowrap; }
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.logo img { width: 40px; height: 40px; display: block; }
+.top a.catalog-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: #1c1915;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.top a.catalog-btn:hover { background: #3a332c; color: #fff; }
 .top-note { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .finder {
   display: flex;
@@ -80,13 +103,15 @@ img { max-width: 100%; height: auto; }
 }
 .account { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
 .account a {
-  min-height: 44px;
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 14px;
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: #fff;
+  font-weight: 650;
+  font-size: 0.92rem;
 }
 .account a:hover { background: #f4f5f7; color: var(--ink); }
 .cart-count {
@@ -453,9 +478,11 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; background: #f7f8f
     grid-template-columns: 1fr auto;
     grid-template-areas:
       "logo account"
+      "catalog catalog"
       "finder finder";
   }
   .logo { grid-area: logo; }
+  .catalog-btn { grid-area: catalog; justify-content: center; }
   .finder { grid-area: finder; }
   .account { grid-area: account; }
   .menu-toggle { display: inline-flex; margin: 0 0 8px 16px; }
