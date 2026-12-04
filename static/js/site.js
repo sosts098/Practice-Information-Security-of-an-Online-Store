@@ -112,20 +112,30 @@ function bindMenu() {
   if (!nav) {
     return;
   }
+  function toggle(button) {
+    var open = nav.classList.toggle("open");
+    if (button) {
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+  }
   var button = document.createElement("button");
   button.type = "button";
   button.className = "menu-toggle";
   button.textContent = "Меню";
   button.addEventListener("click", function () {
-    var open = nav.classList.toggle("open");
-    button.setAttribute("aria-expanded", open ? "true" : "false");
+    toggle(button);
   });
   nav.parentNode.insertBefore(button, nav);
+  document.querySelectorAll(".tab-menu").forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      toggle(tab);
+    });
+  });
 }
 
 function markCurrentLink() {
   var path = window.location.pathname;
-  document.querySelectorAll(".menu a, .desk-nav a").forEach(function (link) {
+  document.querySelectorAll(".menu a, .desk-nav a, .tabbar a").forEach(function (link) {
     if (link.getAttribute("href") === path) {
       link.setAttribute("aria-current", "page");
     }

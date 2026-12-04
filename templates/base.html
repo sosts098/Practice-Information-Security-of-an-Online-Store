@@ -117,6 +117,35 @@
       {% include "shop/_policy.html" %}
     </div>
   </dialog>
+  <nav class="tabbar" aria-label="Меню телефона">
+    <a href="{% url 'home' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
+      Главная
+    </a>
+    <a href="{% url 'catalog' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg>
+      Каталог
+    </a>
+    <a href="{% url 'cart' %}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M6 6 5 3H2"/></svg>
+      Корзина<span class="cart-count">{{ cart_count }}</span>
+    </a>
+    <button type="button" class="tab-menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Меню
+    </button>
+    {% if user.is_authenticated %}
+      <a href="{% url 'cabinet' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c1.5-3 4-4.5 7-4.5S17.5 16 19 19"/></svg>
+        Кабинет
+      </a>
+    {% else %}
+      <a href="{% url 'login' %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 19c1.5-3 4-4.5 7-4.5S17.5 16 19 19"/></svg>
+        Вход
+      </a>
+    {% endif %}
+  </nav>
   <script src="{% static 'js/site.js' %}?v={{ product_version }}"></script>
 </body>
 </html>

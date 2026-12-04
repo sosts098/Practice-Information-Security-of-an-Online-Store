@@ -157,6 +157,7 @@ img { max-width: 100%; height: auto; }
   border-bottom-color: var(--shop);
   text-decoration: none;
 }
+.tabbar { display: none; }
 .menu-toggle {
   display: none;
   background: #fff;
@@ -603,10 +604,64 @@ footer { border-top: 1px solid var(--line); background: #f7f8fa; }
   .account { order: 2; flex: 0 1 auto; }
   .catalog-btn { order: 3; flex: 1 1 100%; }
   .finder { order: 4; flex: 1 1 100%; }
-  .menu-toggle { display: inline-flex; margin: 0 0 8px 16px; }
+  .menu-toggle { display: none; }
   .menu { display: none; padding-bottom: 12px; }
-  .menu.open { display: flex; flex-direction: column; gap: 4px; }
-  .menu.open a { min-height: 44px; display: flex; align-items: center; }
+  .menu.open {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 58px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
+    max-height: 70vh;
+    overflow: auto;
+    background: #fff;
+    z-index: 30;
+    border-top: 1px solid var(--line);
+    padding: 8px 0;
+  }
+  .tabbar {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    height: 58px;
+    background: #fff;
+    border-top: 1px solid var(--line);
+  }
+  .tabbar a,
+  .tabbar button {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 58px;
+    padding: 4px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.68rem;
+    font-weight: 650;
+  }
+  .tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+  .tabbar .cart-count { position: absolute; top: 2px; margin-left: 16px; }
+  .tabbar a { position: relative; }
+  .tabbar a[aria-current="page"],
+  .tabbar button[aria-expanded="true"] { color: var(--shop); }
+  body:has(.tabbar) { padding-bottom: 58px; }
+  .menu.open a { min-height: 44px; display: flex; align-items: center; align-self: flex-start; }
   .grid { grid-template-columns: 1fr; }
   .filters { flex-direction: column; align-items: stretch; }
   .filters input,
