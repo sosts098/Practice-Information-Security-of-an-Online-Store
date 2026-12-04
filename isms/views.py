@@ -110,11 +110,57 @@ def activity(request):
     return render(request, "isms/activity.html", account_activity())
 
 
+ACTION_LABELS = {
+    "login": "Вход",
+    "logout": "Выход",
+    "idle": "Закрытие сеанса",
+    "password": "Смена пароля",
+    "consent": "Согласие",
+    "order": "Заказ",
+    "access_denied": "Отказ в доступе",
+    "get panel": "Запрос панели",
+    "get kabinet": "Запрос кабинета",
+    "get manager": "Запрос раздела менеджера",
+}
+
+
+def journal_rows(events):
+    """Подставляет имя и роль учётки на момент просмотра и русское название действия."""
+    names = [row.username for row in events if row.username]
+    accounts = {
+        user.username: user
+        for user in User.objects.filter(username__in=names).select_related("profile")
+    }
+    rows = []
+    for event in events:
+        account = accounts.get(event.username)
+        person = ""
+        role = ""
+        if account is not None:
+            person = account.get_full_name().strip()
+            profile = getattr(account, "profile", None)
+            if profile is not None:
+                role = profile.get_role_display()
+        rows.append(
+            {
+                "created": event.created,
+                "account": event.username,
+                "person": person,
+                "role": role,
+                "action": ACTION_LABELS.get(event.action, event.action),
+                "ip": event.ip,
+                "ok": event.ok,
+                "detail": event.detail,
+            }
+        )
+    return rows
+
+
 @need_roles("admin", "security")
 def journal(request):
     _crumbs(request, [("Журнал ИБ", request.path)])
     events = AuditEvent.objects.all()[:200]
-    return render(request, "isms/journal.html", {"events": events})
+    return render(request, "isms/journal.html", {"events": journal_rows(events)})
 
 
 @need_roles("admin", "security")
