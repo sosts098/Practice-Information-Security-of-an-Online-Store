@@ -232,7 +232,8 @@ def user_login(request):
             if role == "manager":
                 return redirect("manager_orders")
             return redirect("cabinet")
-    return render_login(request)
+    notice = "Сеанс закрыт из-за бездействия." if request.GET.get("idle") else ""
+    return render_login(request, notice=notice)
 
 
 def user_logout(request):

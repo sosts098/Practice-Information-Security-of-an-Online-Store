@@ -7,7 +7,9 @@
   <p><label>Пароль<br><input name="password" type="password" required{% if login_notice %} class="bad"{% endif %}{% if lock_until %} disabled{% endif %}></label></p>
   {% if login_notice %}
     <p class="login-error"{% if lock_until %} data-until="{{ lock_until }}"{% endif %}>{{ login_notice }}</p>
-    <p class="login-hint">{% if lock_until %}Попробуйте снова через {{ lock_clock }}.{% else %}{{ login_left }}{% endif %}</p>
+    {% if lock_until or login_left %}
+      <p class="login-hint">{% if lock_until %}Попробуйте снова через {{ lock_clock }}.{% else %}{{ login_left }}{% endif %}</p>
+    {% endif %}
   {% endif %}
   <p class="meta">Входы записываются. Десять ошибок закрывают логин на 5 минут.</p>
   <button class="login-submit" type="submit"{% if lock_until %} disabled{% endif %}>Войти</button>
