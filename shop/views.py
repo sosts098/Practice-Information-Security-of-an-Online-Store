@@ -5,7 +5,7 @@ from decimal import Decimal, InvalidOperation
 from urllib.parse import urlencode
 
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
@@ -388,6 +388,48 @@ def cabinet_logins(request):
         for row in rows
     ]
     return render(request, "shop/cabinet/logins.html", {"events": events})
+
+
+@login_required
+def cabinet_password(request):
+    """Смена пароля. В журнал попадает факт, не сам пароль."""
+    _crumbs(request, [("Кабинет", "/kabinet/"), ("Смена пароля", request.path)])
+    if request.method == "POST":
+        old = request.POST.get("old") or ""
+        new = request.POST.get("new") or ""
+        again = request.POST.get("again") or ""
+        person = request.user
+        if not person.check_password(old):
+            AuditEvent.objects.create(
+                user=person,
+                username=person.username,
+                action="password",
+                path="/kabinet/parol/",
+                ip=request.META.get("REMOTE_ADDR", ""),
+                ok=False,
+                detail="старый пароль не подошёл",
+            )
+            messages.error(request, "Старый пароль не подошёл.")
+        elif len(new) < 6:
+            messages.error(request, "Новый пароль короче 6 знаков.")
+        elif new != again:
+            messages.error(request, "Новый пароль повторён иначе.")
+        else:
+            person.set_password(new)
+            person.save(update_fields=["password"])
+            update_session_auth_hash(request, person)
+            AuditEvent.objects.create(
+                user=person,
+                username=person.username,
+                action="password",
+                path="/kabinet/parol/",
+                ip=request.META.get("REMOTE_ADDR", ""),
+                ok=True,
+                detail="пароль сменён",
+            )
+            messages.success(request, "Пароль сменил.")
+            return redirect("cabinet")
+    return render(request, "shop/cabinet/password.html")
 
 
 @login_required

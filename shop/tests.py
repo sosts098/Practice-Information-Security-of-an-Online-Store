@@ -74,6 +74,24 @@ class ShopTests(TestCase):
         found = Client().get("/catalog/", {"q": "Масло"})
         self.assertContains(found, "Масло тест")
 
+    def test_wrong_old_password_is_kept(self):
+        from isms.models import AuditEvent
+
+        client = Client()
+        client.login(username="buyer2", password="Parol-Buyer-26")
+        page = client.post(
+            "/kabinet/parol/",
+            {"old": "chuzhoy", "new": "Novyy-26", "again": "Novyy-26"},
+            follow=True,
+        )
+        self.assertContains(page, "Старый пароль не подошёл.")
+        self.buyer.refresh_from_db()
+        self.assertTrue(self.buyer.check_password("Parol-Buyer-26"))
+        event = AuditEvent.objects.filter(username="buyer2", action="password").latest("pk")
+        self.assertFalse(event.ok)
+        self.assertNotIn("chuzhoy", event.detail)
+        self.assertNotIn("Novyy-26", event.detail)
+
     def test_buyer_sees_only_own_logins(self):
         from isms.models import AuditEvent
 
