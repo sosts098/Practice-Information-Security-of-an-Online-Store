@@ -48,7 +48,7 @@
         <p class="cart-pieces">{{ pieces }}</p>
         <p class="cart-total"><span>Итого</span> <strong>{{ total }} ₽</strong></p>
         <form class="order-form" method="post" action="{% url 'cart_order' %}">{% csrf_token %}{{ form.as_p }}
-          <p class="consent"><label><input type="checkbox" name="consent" value="1"> Согласен на <a class="policy-open" href="{% url 'privacy' %}">обработку персональных данных</a></label></p>
+          <p class="consent"><label><input type="checkbox" name="consent" value="1"><span>Согласен на <a class="policy-open" href="{% url 'privacy' %}">обработку персональных данных</a></span></label></p>
           <button type="submit">Оформить заказ</button>
         </form>
       </aside>
