@@ -147,6 +147,9 @@ class ShopTests(TestCase):
         self.assertNotContains(cabinet, "Мои входы")
         self.assertNotContains(cabinet, "10.2.2.2")
         self.assertNotContains(cabinet, "10.9.9.9")
+        self.assertContains(cabinet, "Вы вошли как buyer2.")
+        self.assertNotContains(cabinet, "buyer,")
+        self.assertNotContains(cabinet, "роль:")
 
     def test_login_shows_previous_entry(self):
         from isms.models import AuditEvent
@@ -315,6 +318,8 @@ class ShopTests(TestCase):
         self.assertContains(purchases, "Что покупают")
         self.assertEqual(manager.get("/panel/incidenty/").status_code, 403)
         self.assertEqual(manager.get("/panel/").status_code, 403)
+        self.assertContains(manager.get("/kabinet/"), "Менеджер")
+        self.assertNotContains(manager.get("/kabinet/"), "роль: manager")
 
     def test_four_errors_do_not_close_login(self):
         client = Client()

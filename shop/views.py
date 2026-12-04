@@ -416,11 +416,12 @@ def cart_done(request):
 @login_required
 def cabinet(request):
     _crumbs(request, [("Кабинет", request.path)])
-    return render(
-        request,
-        "shop/cabinet/home.html",
-        {"role": role_name(request.user)},
-    )
+    role = role_name(request.user)
+    label = ""
+    profile = getattr(request.user, "profile", None)
+    if profile is not None and role != "buyer":
+        label = profile.get_role_display()
+    return render(request, "shop/cabinet/home.html", {"staff_role": label})
 
 
 OWN_ENTRY_ACTIONS = {
