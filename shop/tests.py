@@ -259,6 +259,16 @@ class ShopTests(TestCase):
         self.assertEqual(item.volume, "5 л")
         self.assertEqual(item.volumes.count(), 1)
 
+    def test_shop_texts_without_first_person(self):
+        about = Client().get("/o-kompanii/")
+        self.assertContains(about, "хранятся в базе магазина")
+        self.assertNotContains(about, "я собрал")
+        delivery = Client().get("/dostavka/")
+        self.assertContains(delivery, "Сумма заказа не ограничена")
+        self.assertNotContains(delivery, "50 000")
+        policy = Client().get("/pdn/")
+        self.assertContains(policy, "При входе в журнал записываются логин, результат проверки пароля и IP")
+
     def test_guest_panel_closed(self):
         response = Client().get("/panel/")
         self.assertEqual(response.status_code, 302)
@@ -268,7 +278,7 @@ class ShopTests(TestCase):
         client.login(username="buyer2", password="Parol-Buyer-26")
         response = client.get("/panel/")
         self.assertEqual(response.status_code, 403)
-        self.assertContains(response, "не для вашей роли", status_code=403)
+        self.assertContains(response, "Недостаточно прав для этой страницы", status_code=403)
         self.assertNotContains(response, f"Версия {settings.PRODUCT_VERSION}", status_code=403)
 
     def test_admin_sees_version(self):

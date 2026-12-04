@@ -1,4 +1,4 @@
-"""Проверяю, что десять ошибок входа поднимают инцидент, а обычный заказ — нет."""
+"""Десять ошибок входа поднимают инцидент. Заказ любой суммы инцидент не открывает."""
 
 from datetime import timedelta
 
@@ -7,7 +7,7 @@ from django.core.management import call_command
 from django.test import Client, TestCase
 from django.utils import timezone
 
-from isms.anomaly import check_big_order, check_failed_logins
+from isms.anomaly import check_failed_logins
 from isms.models import AuditEvent, Incident, RiskItem
 from shop.models import Category, Order, Product, Profile
 
@@ -41,18 +41,28 @@ class AnomalyTests(TestCase):
         item = RiskItem.objects.get(threat="Подбор пароля")
         self.assertEqual(item.control, "Десять ошибок закрывают вход на 5 минут.")
 
-    def test_small_order_quiet(self):
-        order = Order.objects.create(
-            user=self.user, number="AR-SMALL1", phone="8999", address="Москва", total=4900
+    def test_large_order_does_not_open_incident(self):
+        self.product.price = 51000
+        self.product.save(update_fields=["price"])
+        client = Client()
+        client.login(username="pokup", password="Parol-Buyer-26")
+        client.post(f"/cart/add/{self.product.slug}/")
+        response = client.post(
+            "/cart/order/",
+            {"phone": "89162454524", "address": "Малыгина 20", "comment": "", "consent": "1"},
         )
-        self.assertIsNone(check_big_order(order))
+        self.assertEqual(response.status_code, 302)
+        order = Order.objects.get()
+        self.assertEqual(int(order.total), 51000)
+        self.assertEqual(Incident.objects.count(), 0)
 
-    def test_big_order_incident(self):
-        order = Order.objects.create(
-            user=self.user, number="AR-BIG001", phone="8999", address="Москва", total=51000
-        )
-        incident = check_big_order(order)
-        self.assertEqual(incident.source, "анализ заказов")
+    def test_articles_without_first_person(self):
+        from shop.models import Article
+
+        call_command("zapolnit")
+        body = " ".join(Article.objects.values_list("body", flat=True))
+        for word in ("держусь", "спрашиваю", "не выкладываю", "оставляю"):
+            self.assertNotIn(word, body)
 
 
 class JournalTests(TestCase):

@@ -1,4 +1,4 @@
-"""Инцидент при серии неудачных входов или при крупном заказе."""
+"""Инцидент при серии неудачных входов."""
 
 from datetime import timedelta
 
@@ -67,20 +67,4 @@ def check_failed_logins(username, ip):
             "Похоже на подбор пароля, учётку лучше проверить."
         ),
         source="анализ журнала",
-    )
-
-
-def check_big_order(order):
-    """Открывает инцидент, если сумма заказа не меньше 50000."""
-    if order.total < 50000:
-        return None
-    title = f"Крупный заказ {order.number}"
-    return Incident.objects.create(
-        title=title,
-        level="mid",
-        description=(
-            f"Сумма заказа {order.total} руб. Для розницы автохимии это выше обычного. "
-            "Менеджеру стоит сверить телефон и адрес."
-        ),
-        source="анализ заказов",
     )

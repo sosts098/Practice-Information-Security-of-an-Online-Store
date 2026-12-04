@@ -46,7 +46,7 @@
     <h2>Технические работы</h2>
     <p><label>Начало<br><input type="datetime-local" name="starts" required{% if window %} value="{{ window.starts|date:'Y-m-d' }}T{{ window.starts|date:'H:i' }}"{% endif %}></label></p>
     <p><label>Конец<br><input type="datetime-local" name="ends" required{% if window %} value="{{ window.ends|date:'Y-m-d' }}T{{ window.ends|date:'H:i' }}"{% endif %}></label></p>
-    <p><label>Строка для себя<br><input name="note" maxlength="200" value="{{ window.note }}"></label></p>
+    <p><label>Служебная пометка<br><input name="note" maxlength="200" value="{{ window.note }}"></label></p>
     <button type="submit">Сохранить срок</button>
   </form>
 {% endblock %}
