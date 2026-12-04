@@ -15,6 +15,11 @@ function bindToasts() {
       }
     });
   });
+  document.querySelectorAll(".toast:not(.lock)").forEach(function (item) {
+    setTimeout(function () {
+      item.remove();
+    }, 3000);
+  });
   bindLoginLock();
   bindMaintenanceNote();
 }
