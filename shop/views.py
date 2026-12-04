@@ -163,6 +163,21 @@ def page_partners(request):
     return render(request, "shop/partners.html")
 
 
+def earlier_login_line(username, skip_latest=False):
+    """Дата и адрес прошлого успешного входа. Текущий сеанс можно пропустить."""
+    rows = list(
+        AuditEvent.objects.filter(username=username, action="login", ok=True).order_by("-created")[:2]
+    )
+    row = rows[1] if skip_latest and len(rows) > 1 else None
+    if not skip_latest and rows:
+        row = rows[0]
+    if row is None:
+        return "Первый вход."
+    when = timezone.localtime(row.created).strftime("%d.%m.%Y %H:%M")
+    address = row.ip or "не записан"
+    return f"Прошлый вход: {when}, адрес {address}."
+
+
 def attempts_left_phrase(left):
     """Склоняет «осталось N попыток» для сообщения на форме входа."""
     n = abs(left) % 100
@@ -206,9 +221,11 @@ def user_login(request):
             left = LOGIN_FAIL_LIMIT - recent_failed_logins(username)
             return render_login(request, username, "Неверный пароль", attempts_left_phrase(left))
         else:
+            notice = earlier_login_line(user.username)
             login(request, user)
             basket.take_over(request)
             AuditEvent.objects.create(user=user, username=user.username, action="login", ip=ip, ok=True, path="/login/")
+            messages.success(request, notice)
             role = role_name(user)
             if role == "admin":
                 return redirect("panel_home")
@@ -339,7 +356,11 @@ def cart_done(request):
 @login_required
 def cabinet(request):
     _crumbs(request, [("Кабинет", request.path)])
-    return render(request, "shop/cabinet/home.html", {"role": role_name(request.user)})
+    return render(
+        request,
+        "shop/cabinet/home.html",
+        {"role": role_name(request.user), "earlier_login": earlier_login_line(request.user.username, skip_latest=True)},
+    )
 
 
 @login_required

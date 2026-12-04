@@ -74,6 +74,26 @@ class ShopTests(TestCase):
         found = Client().get("/catalog/", {"q": "Масло"})
         self.assertContains(found, "Масло тест")
 
+    def test_login_shows_previous_entry(self):
+        from isms.models import AuditEvent
+
+        AuditEvent.objects.create(
+            user=self.buyer, username="buyer2", action="login", ok=True, ip="10.1.1.1", path="/login/"
+        )
+        client = Client()
+        response = client.post("/login/", {"username": "buyer2", "password": "Parol-Buyer-26"}, follow=True)
+        self.assertContains(response, "Прошлый вход:")
+        self.assertContains(response, "10.1.1.1")
+        cabinet = client.get("/kabinet/")
+        self.assertContains(cabinet, "адрес 10.1.1.1")
+
+    def test_first_login_has_no_previous_entry(self):
+        person = User.objects.create_user("fresh1", password="Parol-Buyer-26")
+        Profile.objects.create(user=person, role="buyer")
+        client = Client()
+        response = client.post("/login/", {"username": "fresh1", "password": "Parol-Buyer-26"}, follow=True)
+        self.assertContains(response, "Первый вход.")
+
     def test_security_page_lists_live_measures(self):
         page = Client().get("/bezopasnost/")
         self.assertContains(page, "Безопасность магазина")
