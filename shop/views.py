@@ -25,6 +25,7 @@ from isms.anomaly import (
     recent_failed_logins,
 )
 from isms.models import AuditEvent, Incident
+from isms.views import account_activity
 
 from .access import need_roles, role_name
 from . import basket
@@ -570,6 +571,7 @@ def panel_home(request):
             "new_orders": Order.objects.filter(status="new").count(),
             "users_total": User.objects.count(),
             "failed_logins": AuditEvent.objects.filter(action="login", ok=False).count(),
+            "entered_week": account_activity()["entered_week"],
             "open_incidents": Incident.objects.filter(state="open").count(),
             "fresh_requests": ContactRequest.objects.filter(handled=False).count(),
             "window": window,
