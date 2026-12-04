@@ -141,6 +141,9 @@ class CartItem(models.Model):
             return self.volume.label
         return self.product.volume
 
+    def line_sum(self):
+        return self.unit_price() * self.qty
+
 
 class Order(models.Model):
     STATUS = [

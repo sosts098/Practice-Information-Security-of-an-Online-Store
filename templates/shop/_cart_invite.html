@@ -1,0 +1,17 @@
+{% if user.is_authenticated %}
+  <section class="cart-invite">
+    <div>
+      <h2>{{ person }}</h2>
+      <p>Статус заказа будет в кабинете.</p>
+    </div>
+    <a href="{% url 'cabinet' %}">Кабинет</a>
+  </section>
+{% else %}
+  <section class="cart-invite">
+    <div>
+      <h2>Войдите или зарегистрируйтесь</h2>
+      <p>Вы сможете отслеживать статус заказа и получать персональные предложения</p>
+    </div>
+    <a class="btn" href="{% url 'login' %}">Вход или регистрация</a>
+  </section>
+{% endif %}
