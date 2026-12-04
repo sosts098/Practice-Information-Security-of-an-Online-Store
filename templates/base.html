@@ -21,7 +21,7 @@
       <a class="catalog-btn" href="{% url 'catalog' %}">Каталог</a>
       <form class="finder" method="get" action="{% url 'catalog' %}">
         <label class="finder-label" for="finder-q">Поиск по каталогу</label>
-        <input id="finder-q" type="search" name="q" placeholder="Масло, присадка, Тотек" autocomplete="off">
+        <input id="finder-q" type="search" name="q" value="{{ request.GET.q }}" placeholder="Масло, присадка, Тотек" autocomplete="off">
         <button type="submit">Найти</button>
       </form>
       <nav class="account">

@@ -2,21 +2,23 @@
 
 from decimal import Decimal
 
-from django.db.models import Q
-
 from .models import Product
 
 
+def _blob(item):
+    return " ".join([item.name or "", item.brand or "", item.volume or "", item.description or ""]).casefold()
+
+
 def goods_query(text="", brand=""):
-    """Беру каталог и оставляю строки, где название или описание содержит запрос."""
-    qs = Product.objects.select_related("category").prefetch_related("images", "volumes")
-    text = (text or "").strip()
-    brand = (brand or "").strip()
-    if text:
-        qs = qs.filter(Q(name__icontains=text) | Q(description__icontains=text) | Q(brand__icontains=text))
-    if brand:
-        qs = qs.filter(brand__iexact=brand)
-    return qs
+    """Оставляю товары, где запрос есть в названии, бренде, объёме или описании."""
+    rows = list(Product.objects.select_related("category").prefetch_related("images", "volumes"))
+    brand_text = (brand or "").strip().casefold()
+    if brand_text:
+        rows = [item for item in rows if (item.brand or "").casefold() == brand_text]
+    query = (text or "").strip().casefold()
+    if not query:
+        return rows
+    return [item for item in rows if query in _blob(item)]
 
 
 def cart_total(rows):

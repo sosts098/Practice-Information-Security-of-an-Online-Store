@@ -81,6 +81,13 @@ class ShopTests(TestCase):
             self.assertContains(home, f">{label}<")
         found = Client().get("/catalog/", {"q": "Масло"})
         self.assertContains(found, "Масло тест")
+        folded = Client().get("/catalog/", {"q": "тотек"})
+        self.assertContains(folded, "Масло тест")
+        brand = Client().get("/totek/", {"q": "канистра"})
+        self.assertContains(brand, "Масло тест")
+        missed = Client().get("/totek/", {"q": "антифриз"})
+        self.assertContains(missed, "Ничего не найдено.")
+        self.assertNotContains(missed, "Масло тест")
 
     def test_register_without_consent_creates_nobody(self):
         response = Client().post(
