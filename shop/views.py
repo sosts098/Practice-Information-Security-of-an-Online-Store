@@ -250,12 +250,23 @@ def user_register(request):
         password = request.POST.get("password", "")
         name = request.POST.get("name", "").strip()
         phone = request.POST.get("phone", "").strip()
-        if User.objects.filter(username=username).exists() or len(password) < 6:
+        if request.POST.get("consent") != "1":
+            messages.error(request, "Нужно согласие на обработку персональных данных.")
+        elif User.objects.filter(username=username).exists() or len(password) < 6:
             messages.error(request, "Такой логин занят или пароль короче 6 знаков.")
         else:
             user = User.objects.create_user(username=username, password=password, first_name=name)
             from .models import Profile
             Profile.objects.create(user=user, role="buyer", phone=phone)
+            AuditEvent.objects.create(
+                user=user,
+                username=user.username,
+                action="consent",
+                path="/registraciya/",
+                ip=request.META.get("REMOTE_ADDR", ""),
+                ok=True,
+                detail="регистрация",
+            )
             login(request, user)
             basket.take_over(request)
             messages.success(request, "Кабинет создал.")
@@ -304,6 +315,9 @@ def cart_order(request):
     if any(not row.product.in_stock for row in rows):
         messages.error(request, "В корзине есть товар, которого нет в наличии.")
         return redirect("cart")
+    if request.POST.get("consent") != "1":
+        messages.error(request, "Нужно согласие на обработку персональных данных.")
+        return redirect("cart")
     total = cart_total(rows)
     user = request.user if request.user.is_authenticated else None
     if user:
@@ -335,6 +349,9 @@ def cart_order(request):
         basket.clear(request)
     AuditEvent.objects.create(
         user=user, username=journal_name, action="order", ok=True, detail=order.number, path="/cart/order/"
+    )
+    AuditEvent.objects.create(
+        user=user, username=journal_name, action="consent", ok=True, detail="заказ", path="/cart/order/"
     )
     check_big_order(order)
     messages.success(request, f"Заказ {order.number} оформил.")
