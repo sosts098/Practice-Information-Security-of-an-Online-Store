@@ -1,17 +1,16 @@
+{% load static %}
 <div class="grid">
   {% for item in goods %}
     <article class="card">
-      {% with shot=item.images.all|first %}
-        {% if shot and shot.image %}
-          <a href="{% url 'product' item.slug %}">
+      <a href="{% url 'product' item.slug %}">
+        {% with shot=item.images.all|first %}
+          {% if shot and shot.image %}
             <img class="card-photo" src="{{ shot.image.url }}" alt="{{ item.name }}">
-          </a>
-        {% else %}
-          <a class="photo-slot" href="{% url 'product' item.slug %}">
-            <span><strong>{{ item.brand }}</strong>{% if item.volume %}{{ item.volume }}{% endif %}</span>
-          </a>
-        {% endif %}
-      {% endwith %}
+          {% else %}
+            <img class="card-photo" src="{% get_static_prefix %}img/goods/{{ item.slug }}.svg" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
+          {% endif %}
+        {% endwith %}
+      </a>
       <h3><a href="{% url 'product' item.slug %}">{{ item.name }}</a></h3>
       <p class="meta">{{ item.brand }}{% if item.volume %} · {{ item.volume }}{% endif %}</p>
       <p class="price">{% if item.old_price %}<span class="old">{{ item.old_price }} ₽</span>{% endif %}{{ item.price }} ₽</p>

@@ -79,6 +79,8 @@ class ShopTests(TestCase):
         self.assertContains(home, "от 5 000")
         self.assertContains(home, "ул. Малыгина, 20")
         self.assertContains(home, 'class="hero"')
+        self.assertContains(home, 'class="hero-photo"')
+        self.assertContains(home, "img/goods/totek-lm-5w30.svg")
         self.assertContains(home, 'class="facts"')
 
     def test_product_card_shows_price_and_cart(self):
@@ -90,6 +92,8 @@ class ShopTests(TestCase):
         catalog = Client().get("/catalog/")
         self.assertContains(catalog, "В корзину")
         self.assertContains(catalog, "Масло тест")
+        self.assertContains(catalog, 'class="card-photo"')
+        self.assertContains(catalog, "img/goods/maslo-test.svg")
 
     def test_guest_panel_closed(self):
         response = Client().get("/panel/")
