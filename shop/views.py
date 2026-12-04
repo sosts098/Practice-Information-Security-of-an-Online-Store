@@ -222,11 +222,9 @@ def user_login(request):
             left = LOGIN_FAIL_LIMIT - recent_failed_logins(username)
             return render_login(request, username, "Неверный пароль", attempts_left_phrase(left))
         else:
-            notice = earlier_login_line(user.username)
             login(request, user)
             basket.take_over(request)
             AuditEvent.objects.create(user=user, username=user.username, action="login", ip=ip, ok=True, path="/login/")
-            messages.success(request, notice)
             role = role_name(user)
             if role == "admin":
                 return redirect("panel_home")
