@@ -32,6 +32,7 @@ class ShopTests(TestCase):
         self.assertContains(home, 'id="policy-box"')
         self.assertContains(home, 'class="policy-open"')
         self.assertContains(home, "321774600220732")
+        self.assertNotContains(home, "ИП Лукьянов")
         register = Client().get("/registraciya/")
         self.assertContains(register, 'class="policy-open"')
 
@@ -39,8 +40,10 @@ class ShopTests(TestCase):
         response = Client().get("/pdn/")
         self.assertContains(response, "321774600220732")
         self.assertContains(response, "info.autorazvitie@gmail.com")
-        self.assertContains(response, "Журнал входов")
-        self.assertContains(response, "Малыгина")
+        self.assertContains(response, "152-ФЗ")
+        self.assertContains(response, "https://0alexlumin0.pythonanywhere.com/pdn/")
+        self.assertNotContains(response, "ИП Лукьянов")
+        self.assertNotContains(response, "pythonanywhere.com/cart/")
 
     def test_buyer_texts_skip_catalog_notes(self):
         from shop.goods_text import TEXTS
@@ -262,6 +265,8 @@ class ShopTests(TestCase):
     def test_shop_texts_without_first_person(self):
         about = Client().get("/o-kompanii/")
         self.assertContains(about, "хранятся в базе магазина")
+        self.assertContains(about, "ОГРНИП 321774600220732")
+        self.assertNotContains(about, "ИП Лукьянов")
         self.assertNotContains(about, "я собрал")
         delivery = Client().get("/dostavka/")
         self.assertContains(delivery, "Сумма заказа не ограничена")
@@ -616,7 +621,10 @@ class ShopTests(TestCase):
         sheet = load_workbook(BytesIO(order_xlsx(order).content)).active
         self.assertEqual(sheet["B2"].value, "Пётр")
         doc = Document(BytesIO(order_docx(order).content))
-        self.assertIn("Пётр", "\n".join(p.text for p in doc.paragraphs))
+        sheet_text = "\n".join(p.text for p in doc.paragraphs)
+        self.assertIn("Пётр", sheet_text)
+        self.assertIn("ОГРНИП 321774600220732", sheet_text)
+        self.assertNotIn("ИП Лукьянов", sheet_text)
 
     def test_cart_layout_qty_and_order_fields(self):
         guest = Client()

@@ -594,6 +594,11 @@ tr:hover td { background: #fafbfc; }
 .policy { display: grid; gap: 12px; }
 .policy h2 { margin: 0 0 8px; font-size: 1.15rem; }
 .policy p { margin: 0; }
+.policy p + p,
+.policy ul,
+.policy table { margin-top: 8px; }
+.policy ul { margin-bottom: 0; padding-left: 1.2rem; }
+.policy table { min-width: 0; }
 .note {
   background: var(--warn);
   border: 1px solid var(--line);
