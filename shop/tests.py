@@ -115,6 +115,9 @@ class ShopTests(TestCase):
         client.login(username="admin2", password="Parol-Admin-26")
         response = client.get("/panel/")
         self.assertContains(response, f"Версия {settings.PRODUCT_VERSION}")
+        self.assertContains(response, "На сайт")
+        self.assertNotContains(response, "aria-label=\"Меню\"")
+        self.assertNotContains(response, 'class="finder"')
         self.assertContains(response, "Десять ошибок закрывают логин на 5 минут")
         self.assertContains(response, "Нет в наличии: 0")
         self.assertContains(response, "Новых заказов: 0")
@@ -126,6 +129,10 @@ class ShopTests(TestCase):
         other.login(username="manager2", password="Parol-Manager-26")
         orders = other.get("/manager/zakazy/")
         self.assertContains(orders, f"Версия {settings.PRODUCT_VERSION}")
+        self.assertContains(orders, "aria-label=\"Меню\"")
+        quiet = client.get("/manager/zakazy/")
+        self.assertNotContains(quiet, "aria-label=\"Меню\"")
+        self.assertContains(quiet, "На сайт")
 
     def test_four_errors_do_not_close_login(self):
         client = Client()
