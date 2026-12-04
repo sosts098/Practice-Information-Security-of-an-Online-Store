@@ -15,6 +15,10 @@
     <h3>Пользователи</h3>
     <p class="meta">Учёток: {{ users_total }}. Роли: покупатель, менеджер, администратор.</p>
   </a>
+  <a class="card hub" href="{% url 'activity' %}">
+    <h3>Активность</h3>
+    <p class="meta">Входили за 7 дней: {{ entered_week }}.</p>
+  </a>
   <a class="card hub" href="{% url 'journal' %}">
     <h3>Журнал ИБ</h3>
     <p class="meta">Неуспешных входов: {{ failed_logins }}.</p>

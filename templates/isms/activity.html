@@ -1,0 +1,54 @@
+{% extends page_layout %}
+{% block title %}Активность{% endblock %}
+{% block content %}
+<h1>Активность учёток</h1>
+<p>Здесь успешные входы и заказы. Ошибочный пароль в число заходов не входит.</p>
+<div class="grid">
+  <section class="card">
+    <h3>Учёток</h3>
+    <p class="meta">{{ users_total }}</p>
+  </section>
+  <section class="card">
+    <h3>Входили за 7 дней</h3>
+    <p class="meta">{{ entered_week }}</p>
+  </section>
+  <section class="card">
+    <h3>Входили за 30 дней</h3>
+    <p class="meta">{{ entered_month }}</p>
+  </section>
+  <section class="card">
+    <h3>Не входили 30 дней и дольше</h3>
+    <p class="meta">{{ quiet }}</p>
+  </section>
+  <section class="card">
+    <h3>Покупателей с заказом</h3>
+    <p class="meta">{{ buyers_with }}</p>
+  </section>
+  <section class="card">
+    <h3>Покупателей без заказа</h3>
+    <p class="meta">{{ buyers_without }}</p>
+  </section>
+</div>
+<div class="table-wrap">
+<table class="staff-table">
+  <tr>
+    <th>Логин</th>
+    <th>Роль</th>
+    <th>Последний вход</th>
+    <th>Как давно</th>
+    <th>Входов за 30 дней</th>
+    <th>Заказов</th>
+  </tr>
+  {% for row in rows %}
+    <tr>
+      <td>{{ row.username }}</td>
+      <td>{{ row.role }}</td>
+      <td>{% if row.last %}{{ row.last|date:"d.m.Y H:i" }}{% else %}—{% endif %}</td>
+      <td>{{ row.ago }}</td>
+      <td>{{ row.logins_month }}</td>
+      <td>{{ row.orders }}</td>
+    </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

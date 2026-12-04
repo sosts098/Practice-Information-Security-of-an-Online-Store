@@ -1,8 +1,11 @@
 """Проверяю, что десять ошибок входа поднимают инцидент, а обычный заказ — нет."""
 
+from datetime import timedelta
+
 from django.contrib.auth.models import User
 from django.core.management import call_command
-from django.test import TestCase
+from django.test import Client, TestCase
+from django.utils import timezone
 
 from isms.anomaly import check_big_order, check_failed_logins
 from isms.models import AuditEvent, Incident, RiskItem
@@ -50,3 +53,45 @@ class AnomalyTests(TestCase):
         )
         incident = check_big_order(order)
         self.assertEqual(incident.source, "анализ заказов")
+
+
+class ActivityTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_user("admin2", password="Parol-Admin-26")
+        Profile.objects.create(user=self.admin, role="admin")
+        self.buyer = User.objects.create_user("buyer9", password="Parol-Buyer-26")
+        Profile.objects.create(user=self.buyer, role="buyer")
+        self.quiet = User.objects.create_user("quiet1", password="Parol-Buyer-26")
+        Profile.objects.create(user=self.quiet, role="buyer")
+
+    def test_activity_counts_successful_logins(self):
+        past = timezone.now() - timedelta(days=10)
+        event = AuditEvent.objects.create(
+            user=self.buyer, username="buyer9", action="login", ok=True, path="/login/"
+        )
+        AuditEvent.objects.filter(pk=event.pk).update(created=past)
+        AuditEvent.objects.create(
+            username="buyer9", action="login", ok=False, detail="неверный пароль"
+        )
+        Order.objects.create(
+            user=self.buyer, number="AR-ACT1", phone="8999", address="Москва", total=1000, status="done"
+        )
+        Order.objects.create(
+            user=self.quiet, number="AR-ACT2", phone="8999", address="Москва", total=500, status="cancel"
+        )
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        page = client.get("/panel/aktivnost/")
+        self.assertContains(page, "10 дней назад")
+        self.assertContains(page, "не входил")
+        self.assertContains(page, "Входили за 7 дней</h3>\n    <p class=\"meta\">0</p>")
+        self.assertContains(page, "Входили за 30 дней</h3>\n    <p class=\"meta\">1</p>")
+        self.assertContains(page, "Покупателей с заказом</h3>\n    <p class=\"meta\">1</p>")
+        self.assertContains(page, "Покупателей без заказа</h3>\n    <p class=\"meta\">1</p>")
+        self.assertContains(page, "10 дней назад</td>\n      <td>1</td>")
+        home = client.get("/panel/")
+        self.assertContains(home, "Входили за 7 дней: 0.")
+        buyer = Client()
+        buyer.login(username="buyer9", password="Parol-Buyer-26")
+        denied = buyer.get("/panel/aktivnost/")
+        self.assertEqual(denied.status_code, 403)

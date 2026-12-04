@@ -1,16 +1,113 @@
 """Страницы журнала и инцидентов. Доступ только у администратора."""
 
+from datetime import timedelta
+
 from django.contrib import messages
+from django.contrib.auth.models import User
+from django.db.models import Count, Max
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 
 from shop.access import need_roles
 from shop.exports import incident_docx
+from shop.models import Order
 
 from .models import AuditEvent, Incident, InfoAsset, RiskItem
 
 
+def _days_ago(days):
+    """Сколько дней назад был вход: сегодня, день, дня или дней."""
+    if days == 0:
+        return "сегодня"
+    if days % 10 == 1 and days % 100 != 11:
+        word = "день"
+    elif days % 10 in (2, 3, 4) and days % 100 not in (12, 13, 14):
+        word = "дня"
+    else:
+        word = "дней"
+    return f"{days} {word} назад"
+
+
+def account_activity():
+    """Сводка успешных входов и заказов по учёткам."""
+    now = timezone.now()
+    today = timezone.localdate()
+    week = now - timedelta(days=7)
+    month = now - timedelta(days=30)
+    ok_logins = AuditEvent.objects.filter(action="login", ok=True)
+    last_by_name = {
+        row["username"]: row["last"]
+        for row in ok_logins.values("username").annotate(last=Max("created"))
+    }
+    count_month = {
+        row["username"]: row["total"]
+        for row in ok_logins.filter(created__gte=month).values("username").annotate(total=Count("id"))
+    }
+    orders_by_user = {
+        row["user_id"]: row["total"]
+        for row in Order.objects.exclude(status="cancel").values("user_id").annotate(total=Count("id"))
+        if row["user_id"]
+    }
+    rows = []
+    entered_week = 0
+    entered_month = 0
+    quiet = 0
+    buyers_with = 0
+    buyers_without = 0
+    for user in User.objects.select_related("profile").order_by("username"):
+        profile = getattr(user, "profile", None)
+        role = profile.get_role_display() if profile else ""
+        last = last_by_name.get(user.username)
+        if last is None:
+            ago = "не входил"
+            sort_days = 100000
+            quiet += 1
+        else:
+            sort_days = (today - timezone.localdate(last)).days
+            ago = _days_ago(sort_days)
+            if last >= week:
+                entered_week += 1
+            if last >= month:
+                entered_month += 1
+            if sort_days >= 30:
+                quiet += 1
+        order_count = orders_by_user.get(user.id, 0)
+        if profile and profile.role == "buyer":
+            if order_count:
+                buyers_with += 1
+            else:
+                buyers_without += 1
+        rows.append(
+            {
+                "username": user.username,
+                "role": role,
+                "last": last,
+                "ago": ago,
+                "sort_days": sort_days,
+                "logins_month": count_month.get(user.username, 0),
+                "orders": order_count,
+            }
+        )
+    rows.sort(key=lambda row: (-row["sort_days"], row["username"]))
+    return {
+        "rows": rows,
+        "users_total": len(rows),
+        "entered_week": entered_week,
+        "entered_month": entered_month,
+        "quiet": quiet,
+        "buyers_with": buyers_with,
+        "buyers_without": buyers_without,
+    }
+
+
 def _crumbs(request, items):
     request.crumbs = [("Главная", "/"), ("Панель", "/panel/")] + items
+
+
+@need_roles("admin")
+def activity(request):
+    _crumbs(request, [("Активность", request.path)])
+    return render(request, "isms/activity.html", account_activity())
 
 
 @need_roles("admin")
