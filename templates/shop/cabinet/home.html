@@ -3,15 +3,10 @@
 {% block content %}
 <h1>Личный кабинет</h1>
 <p class="meta">Вы вошли как {{ user.username }}, роль: {{ role }}.</p>
-<p>{{ earlier_login }}</p>
 <div class="grid">
   <a class="card hub" href="{% url 'cabinet_password' %}">
     <h3>Смена пароля</h3>
     <p class="meta">Нужен старый пароль. Новый не короче 6 знаков.</p>
-  </a>
-  <a class="card hub" href="{% url 'cabinet_logins' %}">
-    <h3>Мои входы</h3>
-    <p class="meta">Свои входы и выходы, без чужого журнала.</p>
   </a>
   <a class="card hub" href="{% url 'cabinet_orders' %}">
     <h3>Мои заказы</h3>

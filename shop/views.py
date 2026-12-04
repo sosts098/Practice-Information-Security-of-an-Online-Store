@@ -196,21 +196,6 @@ def page_partners(request):
     return render(request, "shop/partners.html")
 
 
-def earlier_login_line(username, skip_latest=False):
-    """Дата и адрес прошлого успешного входа. Текущий сеанс можно пропустить."""
-    rows = list(
-        AuditEvent.objects.filter(username=username, action="login", ok=True).order_by("-created")[:2]
-    )
-    row = rows[1] if skip_latest and len(rows) > 1 else None
-    if not skip_latest and rows:
-        row = rows[0]
-    if row is None:
-        return "Первый вход."
-    when = timezone.localtime(row.created).strftime("%d.%m.%Y %H:%M")
-    address = row.ip or "не записан"
-    return f"Прошлый вход: {when}, адрес {address}."
-
-
 def attempts_left_phrase(left):
     """Склоняет «осталось N попыток» для сообщения на форме входа."""
     n = abs(left) % 100
@@ -409,7 +394,7 @@ def cabinet(request):
     return render(
         request,
         "shop/cabinet/home.html",
-        {"role": role_name(request.user), "earlier_login": earlier_login_line(request.user.username, skip_latest=True)},
+        {"role": role_name(request.user)},
     )
 
 
@@ -423,7 +408,9 @@ OWN_ENTRY_ACTIONS = {
 
 @login_required
 def cabinet_logins(request):
-    """Свои входы и выходы. Чужие строки журнала сюда не попадают."""
+    """Свои входы и выходы. Покупателю этот список не показываем."""
+    if role_name(request.user) == "buyer":
+        return redirect("cabinet")
     _crumbs(request, [("Кабинет", "/kabinet/"), ("Мои входы", request.path)])
     rows = AuditEvent.objects.filter(
         username=request.user.username, action__in=OWN_ENTRY_ACTIONS
