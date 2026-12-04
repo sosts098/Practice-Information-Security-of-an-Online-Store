@@ -84,13 +84,62 @@ class ProductImage(models.Model):
         return self.caption or f"фото {self.product_id}"
 
 
+class ProductVolume(models.Model):
+    """Фасовка товара: объём, своя цена и наличие."""
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="volumes")
+    label = models.CharField("объём", max_length=40)
+    price = models.DecimalField("цена", max_digits=10, decimal_places=2)
+    old_price = models.DecimalField("старая цена", max_digits=10, decimal_places=2, null=True, blank=True)
+    in_stock = models.BooleanField("в наличии", default=True)
+    sort = models.PositiveSmallIntegerField("порядок", default=1)
+
+    class Meta:
+        ordering = ["sort", "pk"]
+
+    def __str__(self):
+        return f"{self.product_id} {self.label}"
+
+
+def sync_default_pack(product):
+    """Цена и объём товара равны первой фасовке, которая есть в наличии."""
+    rows = list(product.volumes.order_by("sort", "pk"))
+    chosen = None
+    for row in rows:
+        if row.in_stock:
+            chosen = row
+            break
+    if chosen is None and rows:
+        chosen = rows[0]
+    if chosen is None:
+        return
+    product.volume = chosen.label
+    product.price = chosen.price
+    product.old_price = chosen.old_price
+    product.in_stock = any(row.in_stock for row in rows)
+    product.save(update_fields=["volume", "price", "old_price", "in_stock"])
+
+
 class CartItem(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="cart_items")
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    volume = models.ForeignKey(
+        ProductVolume, on_delete=models.SET_NULL, null=True, blank=True, related_name="cart_rows"
+    )
     qty = models.PositiveIntegerField("количество", default=1)
 
     class Meta:
-        unique_together = ("user", "product")
+        unique_together = ("user", "product", "volume")
+
+    def unit_price(self):
+        if self.volume_id:
+            return self.volume.price
+        return self.product.price
+
+    def unit_label(self):
+        if self.volume_id:
+            return self.volume.label
+        return self.product.volume
 
 
 class Order(models.Model):

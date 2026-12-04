@@ -7,8 +7,8 @@
     {% for row in rows %}
       <article class="card">
         <h3>{{ row.product.name }}</h3>
-        <p class="meta">{{ row.qty }} шт.</p>
-        <p class="price">{{ row.product.price }} ₽</p>
+        <p class="meta">{% if row.unit_label %}{{ row.unit_label }} · {% endif %}{{ row.qty }} шт.</p>
+        <p class="price">{{ row.unit_price }} ₽</p>
       </article>
     {% endfor %}
   </div>

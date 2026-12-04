@@ -19,10 +19,15 @@
         {% endwith %}
       </a>
       <h3><a href="{% url 'product' item.slug %}">{{ item.name }}</a></h3>
-      <p class="meta">{{ item.brand }}{% if item.volume %} · {{ item.volume }}{% endif %}</p>
+      {% with packs=item.volumes.all %}
+      <p class="meta">{{ item.brand }}{% if packs|length < 2 and item.volume %} · {{ item.volume }}{% endif %}</p>
       <p class="price">{% if item.old_price %}<span class="old">{{ item.old_price }} ₽</span>{% endif %}{{ item.price }} ₽</p>
       <p class="{% if item.in_stock %}stock-yes{% else %}stock-no{% endif %}">{% if item.in_stock %}В наличии{% else %}Под заказ{% endif %}</p>
-      <form method="post" action="{% url 'cart_add' item.slug %}">{% csrf_token %}<button type="submit">В корзину</button></form>
+      <form method="post" action="{% url 'cart_add' item.slug %}">{% csrf_token %}
+        {% include "shop/_pack.html" %}
+        <button type="submit">В корзину</button>
+      </form>
+      {% endwith %}
     </article>
   {% empty %}
     <p class="note">В этом разделе пока нет товаров.</p>

@@ -4,7 +4,30 @@ document.addEventListener("DOMContentLoaded", function () {
   bindMenu();
   markCurrentLink();
   bindToasts();
+  bindPacks();
 });
+
+function bindPacks() {
+  document.querySelectorAll("select.pack").forEach(function (select) {
+    select.addEventListener("change", function () {
+      var root = select.closest(".card, .buy-box");
+      var price = root ? root.querySelector(".price") : null;
+      var option = select.options[select.selectedIndex];
+      if (!price || !option) {
+        return;
+      }
+      price.textContent = "";
+      var old = option.getAttribute("data-old");
+      if (old) {
+        var span = document.createElement("span");
+        span.className = "old";
+        span.textContent = old + " ₽";
+        price.appendChild(span);
+      }
+      price.appendChild(document.createTextNode(option.getAttribute("data-price") + " ₽"));
+    });
+  });
+}
 
 function bindToasts() {
   document.querySelectorAll(".toast-close").forEach(function (button) {
