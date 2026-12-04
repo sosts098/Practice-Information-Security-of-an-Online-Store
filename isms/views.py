@@ -127,7 +127,7 @@ def incidents(request):
             description=request.POST.get("description", ""),
             source="вручную",
         )
-        messages.success(request, f"Инцидент {row.id} записал.")
+        messages.success(request, f"Инцидент {row.id} создан.")
         return redirect("incidents")
     return render(request, "isms/incidents.html", {"rows": Incident.objects.all()})
 
