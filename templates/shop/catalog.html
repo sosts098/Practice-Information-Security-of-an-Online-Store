@@ -2,7 +2,7 @@
 {% block title %}{{ title|default:"Каталог" }} — Авто-Развитие{% endblock %}
 {% block content %}
 <h1>{{ title|default:"Каталог" }}</h1>
-<form class="filters" method="get">
+<form class="filters" method="get" action="{% url 'catalog' %}">
   <input name="q" value="{{ q }}" placeholder="Название масла или присадки">
   <button type="submit">Найти</button>
 </form>
@@ -11,5 +11,9 @@
     <a href="{% url 'category' cat.slug %}">{{ cat.name }}</a>{% if not forloop.last %} · {% endif %}
   {% endfor %}
 </p>
-{% include "shop/_cards.html" %}
+{% if q and not goods %}
+  <p class="note">Ничего не найдено.</p>
+{% else %}
+  {% include "shop/_cards.html" %}
+{% endif %}
 {% endblock %}

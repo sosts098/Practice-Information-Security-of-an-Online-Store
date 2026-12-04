@@ -100,8 +100,9 @@ def category(request, slug):
 
 def brand_page(request, brand, title):
     _crumbs(request, [(title, request.path)])
-    goods = goods_query(brand=brand)
-    return render(request, "shop/catalog.html", {"goods": goods, "q": "", "brand": brand, "title": title, "categories": Category.objects.all()})
+    q = request.GET.get("q", "").strip()
+    goods = goods_query(q, brand)
+    return render(request, "shop/catalog.html", {"goods": goods, "q": q, "brand": brand, "title": title, "categories": Category.objects.all()})
 
 
 def product(request, slug):
