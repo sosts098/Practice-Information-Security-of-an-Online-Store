@@ -498,7 +498,7 @@ tr:hover td { background: #fafbfc; }
 .subscribe form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0; flex: 1 1 320px; justify-content: flex-end; }
 .subscribe input { margin: 0; width: min(280px, 100%); }
 .subscribe .quiet { flex: 1 1 100%; margin: 0; font-size: 0.85rem; text-align: right; }
-footer { border-top: 1px solid var(--line); background: #f7f8fa; }
+footer { border-top: 1px solid var(--line); background: #e6e9ee; }
 .foot {
   display: flex;
   justify-content: space-between;
