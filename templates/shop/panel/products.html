@@ -25,6 +25,32 @@
       <td colspan="3">
         <label>Описание<br><textarea form="row-{{ item.pk }}" name="description">{{ item.description }}</textarea></label>
         <label>Заменить фото<br><input form="row-{{ item.pk }}" type="file" name="photo"></label>
+        <p class="meta">Объём</p>
+        {% for pack in item.volumes.all %}
+          <form method="post">{% csrf_token %}
+            <input type="hidden" name="action" value="volume">
+            <input type="hidden" name="volume_id" value="{{ pack.pk }}">
+            <input name="label" value="{{ pack.label }}" aria-label="Объём">
+            <input class="cell-price" name="price" value="{{ pack.price }}" aria-label="Цена объёма">
+            <input class="cell-price" name="old_price" value="{{ pack.old_price|default:'' }}" aria-label="Старая цена">
+            <label><input type="checkbox" name="in_stock" {% if pack.in_stock %}checked{% endif %}> в наличии</label>
+            <button type="submit">Сохранить</button>
+          </form>
+          <form method="post">{% csrf_token %}
+            <input type="hidden" name="action" value="volume_drop">
+            <input type="hidden" name="volume_id" value="{{ pack.pk }}">
+            <button type="submit">Удалить</button>
+          </form>
+        {% endfor %}
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="action" value="volume_add">
+          <input type="hidden" name="product_id" value="{{ item.pk }}">
+          <input name="label" placeholder="5 л" aria-label="Новый объём">
+          <input class="cell-price" name="price" placeholder="Цена" aria-label="Цена нового объёма">
+          <input class="cell-price" name="old_price" placeholder="Старая" aria-label="Старая цена нового объёма">
+          <label><input type="checkbox" name="in_stock" checked> в наличии</label>
+          <button type="submit">Добавить объём</button>
+        </form>
       </td>
     </tr>
   {% empty %}

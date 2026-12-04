@@ -1,0 +1,9 @@
+{% if packs|length > 1 %}
+<label>Объём
+  <select class="pack" name="volume_id">
+    {% for pack in packs %}
+      <option value="{{ pack.pk }}" data-price="{{ pack.price }}" data-old="{% if pack.old_price %}{{ pack.old_price }}{% endif %}"{% if not pack.in_stock %} disabled{% endif %}{% if pack.in_stock and pack.label == item.volume %} selected{% endif %}>{{ pack.label }}</option>
+    {% endfor %}
+  </select>
+</label>
+{% endif %}

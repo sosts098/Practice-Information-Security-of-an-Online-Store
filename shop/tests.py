@@ -13,7 +13,7 @@ from django.conf import settings
 from django.contrib.auth.models import User
 from django.test import Client, TestCase
 
-from shop.models import CartItem, Category, Order, OrderLine, Product, Profile
+from shop.models import CartItem, Category, Order, OrderLine, Product, ProductVolume, Profile
 
 
 class ShopTests(TestCase):
@@ -209,6 +209,47 @@ class ShopTests(TestCase):
         shown = Client().get("/tovar/totek-lm-5w30/")
         self.assertContains(shown, "img/goods/totek-lm-5w30.png")
         self.assertNotContains(shown, "img/goods/totek-lm-5w30.svg")
+
+    def test_pack_choice_sets_cart_price(self):
+        cat = Category.objects.get(slug="motornye-masla")
+        item = Product.objects.create(
+            category=cat, name="Масло фасовка", slug="maslo-pack", price="4900", volume="5 л", description="канистра"
+        )
+        ProductVolume.objects.create(product=item, label="5 л", price="4900", old_price="5100", in_stock=True, sort=1)
+        small = ProductVolume.objects.create(product=item, label="1 л", price="1200", in_stock=True, sort=2)
+        gone = ProductVolume.objects.create(product=item, label="4 л", price="3000", in_stock=False, sort=3)
+        page = Client().get("/tovar/maslo-pack/")
+        self.assertContains(page, "1200")
+        self.assertContains(page, "4900")
+        self.assertContains(page, 'name="volume_id"')
+        self.assertNotContains(Client().get("/tovar/maslo-test/"), 'name="volume_id"')
+        client = Client()
+        client.login(username="buyer2", password="Parol-Buyer-26")
+        added = client.post(f"/cart/add/{item.slug}/", {"volume_id": str(small.pk)}, follow=True)
+        self.assertContains(added, "Товар добавлен в корзину.")
+        self.assertContains(added, "1 л")
+        self.assertContains(added, "1200")
+        row = CartItem.objects.get(user=self.buyer, product=item)
+        self.assertEqual(row.volume_id, small.pk)
+        self.assertEqual(row.unit_price(), Decimal("1200"))
+        blocked = client.post(f"/cart/add/{item.slug}/", {"volume_id": str(gone.pk)}, follow=True)
+        self.assertContains(blocked, "Этого товара нет в наличии.")
+        self.assertEqual(CartItem.objects.filter(user=self.buyer, product=item).count(), 1)
+
+    def test_admin_saves_pack(self):
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        item = Product.objects.get(slug="maslo-test")
+        saved = client.post(
+            "/panel/tovary/",
+            {"action": "volume_add", "product_id": item.pk, "label": "5 л", "price": "2100", "old_price": "2500", "in_stock": "on"},
+            follow=True,
+        )
+        self.assertContains(saved, "Изменения сохранены.")
+        item.refresh_from_db()
+        self.assertEqual(item.price, Decimal("2100.00"))
+        self.assertEqual(item.volume, "5 л")
+        self.assertEqual(item.volumes.count(), 1)
 
     def test_guest_panel_closed(self):
         response = Client().get("/panel/")

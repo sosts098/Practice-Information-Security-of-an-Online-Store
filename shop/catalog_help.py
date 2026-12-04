@@ -9,7 +9,7 @@ from .models import Product
 
 def goods_query(text="", brand=""):
     """Беру каталог и оставляю строки, где название или описание содержит запрос."""
-    qs = Product.objects.select_related("category").prefetch_related("images")
+    qs = Product.objects.select_related("category").prefetch_related("images", "volumes")
     text = (text or "").strip()
     brand = (brand or "").strip()
     if text:
@@ -23,7 +23,7 @@ def cart_total(rows):
     """Считаю сумму как цену на количество. Пустую корзину отдаю нулём."""
     total = Decimal("0")
     for row in rows:
-        total += row.product.price * row.qty
+        total += row.unit_price() * row.qty
     return total
 
 

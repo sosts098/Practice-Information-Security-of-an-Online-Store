@@ -35,6 +35,7 @@ from . import basket
 from .catalog_help import cart_total, goods_query, order_public_status
 from .exports import order_docx, order_xlsx
 from .forms import AddressForm, ContactForm, OrderForm, ProductForm, ReviewForm
+from .models import sync_default_pack
 from .models import (
     Article,
     BuyerAddress,
@@ -47,6 +48,7 @@ from .models import (
     OrderLine,
     Product,
     ProductImage,
+    ProductVolume,
     Profile,
     Storefront,
     Review,
@@ -294,11 +296,28 @@ def user_register(request):
     return render(request, "shop/register.html")
 
 
+def _chosen_pack(item, raw):
+    """Фасовка из формы. Пустой выбор — первая, которая есть в наличии."""
+    text = (raw or "").strip()
+    if text:
+        return item.volumes.filter(pk=text).first()
+    return item.volumes.filter(in_stock=True).order_by("sort", "pk").first()
+
+
 def cart_add(request, slug):
     item = get_object_or_404(Product, slug=slug)
     if request.method != "POST":
         return redirect("product", slug=slug)
-    if not basket.add(request, item):
+    if not item.in_stock:
+        messages.error(request, "Этого товара нет в наличии.")
+        return redirect("product", slug=slug)
+    volume = None
+    if item.volumes.exists():
+        volume = _chosen_pack(item, request.POST.get("volume_id"))
+        if volume is None or not volume.in_stock:
+            messages.error(request, "Этого товара нет в наличии.")
+            return redirect("product", slug=slug)
+    if not basket.add(request, item, volume):
         messages.error(request, "Этого товара нет в наличии.")
         return redirect("product", slug=slug)
     messages.success(request, "Товар добавлен в корзину.")
@@ -356,11 +375,14 @@ def cart_order(request):
         total=total,
     )
     for row in rows:
+        title = row.product.name
+        if row.unit_label():
+            title = f"{title}, {row.unit_label()}"
         OrderLine.objects.create(
             order=order,
             product=row.product,
-            title=row.product.name,
-            price=row.product.price,
+            title=title,
+            price=row.unit_price(),
             qty=row.qty,
         )
     if user:
@@ -632,9 +654,55 @@ def panel_home(request):
     )
 
 
+def _pack_money(raw):
+    text = (raw or "").replace(",", ".").replace(" ", "").strip()
+    if not text:
+        return None
+    return Decimal(text)
+
+
+def _save_pack(request):
+    """Сохраняет или добавляет фасовку и подтягивает цену товара к ней."""
+    label = (request.POST.get("label") or "").strip()
+    try:
+        price = _pack_money(request.POST.get("price"))
+        old_price = _pack_money(request.POST.get("old_price"))
+    except InvalidOperation:
+        messages.error(request, "Укажите цену числом.")
+        return
+    if not label or price is None:
+        messages.error(request, "Укажите объём и цену.")
+        return
+    action = request.POST.get("action")
+    if action == "volume_add":
+        product = get_object_or_404(Product, pk=request.POST.get("product_id"))
+        last = product.volumes.order_by("-sort").first()
+        pack = ProductVolume(product=product, sort=(last.sort + 1) if last else 1)
+    else:
+        pack = get_object_or_404(ProductVolume, pk=request.POST.get("volume_id"))
+        product = pack.product
+    pack.label = label[:40]
+    pack.price = price
+    pack.old_price = old_price
+    pack.in_stock = request.POST.get("in_stock") == "on"
+    pack.save()
+    sync_default_pack(product)
+    messages.success(request, "Изменения сохранены.")
+
+
 @need_roles("admin")
 def panel_products(request):
     _crumbs(request, [("Панель", "/panel/"), ("Товары", request.path)])
+    if request.method == "POST" and request.POST.get("action") == "volume_drop":
+        pack = get_object_or_404(ProductVolume, pk=request.POST.get("volume_id"))
+        product = pack.product
+        pack.delete()
+        sync_default_pack(product)
+        messages.success(request, "Изменения сохранены.")
+        return redirect("panel_products")
+    if request.method == "POST" and request.POST.get("action") in ("volume", "volume_add"):
+        _save_pack(request)
+        return redirect("panel_products")
     if request.method == "POST" and request.POST.get("product_id"):
         product = get_object_or_404(Product, pk=request.POST.get("product_id"))
         raw = request.POST.get("price", "").replace(",", ".").strip()
@@ -649,6 +717,12 @@ def panel_products(request):
             product.description = request.POST.get("description", "").strip()
             fields.append("description")
         product.save(update_fields=fields)
+        chosen = product.volumes.filter(in_stock=True).order_by("sort", "pk").first()
+        if chosen is None:
+            chosen = product.volumes.order_by("sort", "pk").first()
+        if chosen is not None:
+            chosen.price = product.price
+            chosen.save(update_fields=["price"])
         upload = request.FILES.get("photo")
         if upload:
             shot = product.images.order_by("pk").first()
@@ -668,7 +742,8 @@ def panel_products(request):
             ProductImage.objects.create(product=product, image=upload, caption=product.name)
         messages.success(request, "Товар сохранён.")
         return redirect("panel_products")
-    return render(request, "shop/panel/products.html", {"form": form, "goods": Product.objects.all()})
+    goods = Product.objects.prefetch_related("volumes")
+    return render(request, "shop/panel/products.html", {"form": form, "goods": goods})
 
 
 @need_roles("admin")

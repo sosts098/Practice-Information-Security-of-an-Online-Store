@@ -8,7 +8,7 @@ from django.core.management.base import BaseCommand
 
 from isms.models import InfoAsset, RiskItem
 from shop.goods_text import TEXTS
-from shop.models import Article, Category, Product, Profile, Review
+from shop.models import Article, Category, Product, ProductVolume, Profile, Review, sync_default_pack
 
 
 GOODS = [
@@ -25,6 +25,20 @@ GOODS = [
     ("avtohimiya", "GREENOL", "grin-antifriz", "GREENOL антифриз", "5 л", "1100", ""),
     ("prisadki", "ТОТЕК", "totek-raskoks", "Раскоксовка двигателя ТОТЕК", "1 л", "1450", ""),
 ]
+
+
+# Фасовки с витрины магазина: подпись, цена, старая цена, наличие.
+PACKS = {
+    "totek-lm-5w30": [("5 л", "4900", "5100", True), ("5 л ПЭТ", "4600", "", True), ("1 л", "1200", "1300", True)],
+    "totek-lm-5w40": [("5 л", "5000", "5100", False), ("1 л", "1250", "", True), ("5 л PET", "4800", "", True)],
+    "totek-dg1-10w40": [("5 л ПЭТ", "5000", "5330", True)],
+    "totek-hr-0w20": [("1 л", "1900", "", True), ("5 л", "8800", "", False), ("4 л", "7800", "", True)],
+    "totek-ml-10w40": [("5 л", "4800", "5350", True), ("1 л", "1250", "2320", True)],
+    "totek-astra-promyvka": [("5 л", "1900", "2300", True)],
+    "totek-astra-20w30": [("5 л", "2500", "2990", True)],
+    "totek-guma": [("500 мл", "1700", "", True), ("270 мл", "900", "", True)],
+    "totek-puls-b": [("500 мл", "500", "", True), ("100 мл", "160", "", False)],
+}
 
 
 class Command(BaseCommand):
@@ -44,7 +58,7 @@ class Command(BaseCommand):
             )
         for cat, brand, slug, name, volume, price, old in GOODS:
             old_price = Decimal(old) if old else None
-            Product.objects.update_or_create(
+            product, _created = Product.objects.update_or_create(
                 slug=slug,
                 defaults={
                     "category": ready[cat],
@@ -57,6 +71,18 @@ class Command(BaseCommand):
                     "in_stock": True,
                 },
             )
+            rows = PACKS.get(slug) or [(volume, price, old, True)]
+            product.volumes.all().delete()
+            for sort, (label, pack_price, pack_old, stock) in enumerate(rows, start=1):
+                ProductVolume.objects.create(
+                    product=product,
+                    label=label,
+                    price=Decimal(pack_price),
+                    old_price=Decimal(pack_old) if pack_old else None,
+                    in_stock=stock,
+                    sort=sort,
+                )
+            sync_default_pack(product)
         self._users()
         self._texts()
         self._risks()
