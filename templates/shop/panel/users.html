@@ -1,29 +1,107 @@
 {% extends page_layout %}
 {% block title %}Пользователи{% endblock %}
 {% block content %}
-<h1>Пользователи и роли</h1>
-<p class="meta">Учёток: {{ users|length }}.</p>
+<h1>Пользователи</h1>
+<p class="meta">Учёток: {{ total }}.</p>
+<p><button type="button" class="btn" id="user-add">Добавить пользователя</button></p>
+<form method="get" class="user-tools" action="">
+  <label>Логин<br><input name="login" value="{{ login_q }}" maxlength="150"></label>
+  <label>ФИО<br><input name="name" value="{{ name_q }}" maxlength="150"></label>
+  <button type="submit">Найти</button>
+</form>
 <div class="table-wrap">
-<table class="staff-table">
-  <tr><th>Логин</th><th>Имя</th><th>Роль</th></tr>
-  {% for person in users %}
+<table class="staff-table users-table">
+  <tr>
+    <th>Дата изменения</th>
+    <th>Логин</th>
+    <th>ФИО</th>
+    <th>Роль</th>
+    <th>Активность</th>
+    <th></th>
+  </tr>
+  {% for person in page %}
     <tr>
+      <td>{{ person.profile.changed|date:"d.m.Y H:i" }}</td>
       <td>{{ person.username }}</td>
       <td>{{ person.first_name|default:"Без имени" }}</td>
+      <td><span class="pill">{{ person.profile.get_role_display }}</span></td>
       <td>
-        <span class="pill">{{ person.profile.get_role_display }}</span>
-        <form method="post">{% csrf_token %}
-          <input type="hidden" name="user_id" value="{{ person.pk }}">
-          <select name="role">
-            <option value="buyer" {% if person.profile.role == 'buyer' %}selected{% endif %}>Покупатель</option>
-            <option value="manager" {% if person.profile.role == 'manager' %}selected{% endif %}>Менеджер</option>
-            <option value="admin" {% if person.profile.role == 'admin' %}selected{% endif %}>Администратор</option>
-          </select>
-          <button type="submit">Сохранить</button>
-        </form>
+        {% if person.pk == request.user.pk %}
+          <input type="checkbox" checked disabled aria-label="Своя активность">
+        {% else %}
+          <form method="post" class="active-form">{% csrf_token %}
+            <input type="hidden" name="action" value="active">
+            <input type="hidden" name="user_id" value="{{ person.pk }}">
+            <input type="hidden" name="login" value="{{ login_q }}">
+            <input type="hidden" name="name" value="{{ name_q }}">
+            <input type="hidden" name="page" value="{{ page.number }}">
+            <input type="checkbox" name="active" value="1" aria-label="Активность {{ person.username }}" {% if person.is_active %}checked{% endif %} onchange="this.form.submit()">
+          </form>
+        {% endif %}
+      </td>
+      <td>
+        <div class="row-actions">
+          <button type="button" class="btn ghost user-open"
+            data-id="{{ person.pk }}"
+            data-login="{{ person.username }}"
+            data-name="{{ person.first_name }}"
+            data-email="{{ person.email }}"
+            data-role="{{ person.profile.role }}"
+            data-created="{{ person.date_joined|date:'d.m.Y H:i' }}"
+            data-changed="{{ person.profile.changed|date:'d.m.Y H:i' }}"
+            data-locked="{% if person.username in kept_logins or person.pk == request.user.pk %}1{% else %}0{% endif %}">Править</button>
+          {% if person.username not in kept_logins and person.pk != request.user.pk %}
+            <form method="post">{% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="user_id" value="{{ person.pk }}">
+              <input type="hidden" name="login" value="{{ login_q }}">
+              <input type="hidden" name="name" value="{{ name_q }}">
+              <input type="hidden" name="page" value="{{ page.number }}">
+              <button type="submit" class="btn ghost">Удалить</button>
+            </form>
+          {% endif %}
+        </div>
       </td>
     </tr>
+  {% empty %}
+    <tr><td colspan="6">Никого не нашёл.</td></tr>
   {% endfor %}
 </table>
 </div>
+<nav class="pager" aria-label="Страницы списка">
+  <span>Показывать строк: 10</span>
+  {% for number in page.paginator.page_range %}
+    <a href="?login={{ login_q|urlencode }}&name={{ name_q|urlencode }}&page={{ number }}" {% if number == page.number %}aria-current="page"{% endif %}>{{ number }}</a>
+  {% endfor %}
+</nav>
+
+<dialog id="user-box" class="user-box">
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="user_id" id="user-id" value="">
+    <input type="hidden" name="login" value="{{ login_q }}">
+    <input type="hidden" name="name" value="{{ name_q }}">
+    <input type="hidden" name="page" value="{{ page.number }}">
+    <h2 id="user-box-title">Пользователь</h2>
+    <p class="meta">Номер <span id="user-number">—</span></p>
+    <p class="meta">Создан <span id="user-created">—</span></p>
+    <p class="meta">Изменён <span id="user-changed">—</span></p>
+    <p><label>Логин<br><input id="user-login" name="username" maxlength="150" autocomplete="off"></label></p>
+    <p><label>ФИО<br><input id="user-name" name="first_name" maxlength="150"></label></p>
+    <p><label>Почта<br><input id="user-email" name="email" type="email" maxlength="254"></label></p>
+    <p><label>Роль<br>
+      <select id="user-role" name="role">
+        {% for code, title in roles %}
+          <option value="{{ code }}">{{ title }}</option>
+        {% endfor %}
+      </select>
+    </label></p>
+    <p><label>Пароль<br><input id="user-password" name="password" type="password" autocomplete="new-password"></label></p>
+    <p class="meta">Пароль обязателен при добавлении. При правке пустое поле оставляет прежний.</p>
+    <div class="box-actions">
+      <button type="submit" class="btn" name="action" value="save" id="user-save">Сохранить</button>
+      <button type="button" class="btn ghost" id="user-cancel">Отмена</button>
+      <button type="submit" class="btn ghost" name="action" value="delete" id="user-drop">Удалить</button>
+    </div>
+  </form>
+</dialog>
 {% endblock %}

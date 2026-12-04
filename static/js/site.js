@@ -161,6 +161,64 @@ function formatPhone(value) {
   return parts.join("");
 }
 
+function bindUsers() {
+  var box = document.getElementById("user-box");
+  var add = document.getElementById("user-add");
+  if (!box || !add) {
+    return;
+  }
+  var login = document.getElementById("user-login");
+  var password = document.getElementById("user-password");
+  var save = document.getElementById("user-save");
+  var drop = document.getElementById("user-drop");
+
+  function fill(data) {
+    document.getElementById("user-id").value = data.id || "";
+    document.getElementById("user-number").textContent = data.id || "—";
+    document.getElementById("user-created").textContent = data.created || "—";
+    document.getElementById("user-changed").textContent = data.changed || "—";
+    login.value = data.login || "";
+    document.getElementById("user-name").value = data.name || "";
+    document.getElementById("user-email").value = data.email || "";
+    document.getElementById("user-role").value = data.role || "buyer";
+    password.value = "";
+  }
+
+  add.addEventListener("click", function () {
+    fill({});
+    login.disabled = false;
+    login.required = true;
+    password.required = true;
+    save.value = "create";
+    document.getElementById("user-box-title").textContent = "Новый пользователь";
+    drop.hidden = true;
+    box.showModal();
+  });
+  document.querySelectorAll(".user-open").forEach(function (button) {
+    button.addEventListener("click", function () {
+      fill({
+        id: button.getAttribute("data-id"),
+        login: button.getAttribute("data-login"),
+        name: button.getAttribute("data-name"),
+        email: button.getAttribute("data-email"),
+        role: button.getAttribute("data-role"),
+        created: button.getAttribute("data-created"),
+        changed: button.getAttribute("data-changed"),
+      });
+      login.disabled = true;
+      login.required = false;
+      password.required = false;
+      save.value = "save";
+      document.getElementById("user-box-title").textContent = "Пользователь";
+      drop.hidden = button.getAttribute("data-locked") === "1";
+      box.showModal();
+    });
+  });
+  document.getElementById("user-cancel").addEventListener("click", function () {
+    box.close();
+  });
+}
+
 document.addEventListener("DOMContentLoaded", function () {
   document.querySelectorAll("input[name='phone']").forEach(function (input) {
     input.addEventListener("blur", function () {
@@ -169,4 +227,5 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
   });
+  bindUsers();
 });
