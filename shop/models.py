@@ -185,6 +185,19 @@ class BuyerAddress(models.Model):
         return self.line
 
 
+class Subscribe(models.Model):
+    """Почта из формы подписки в подвале."""
+
+    email = models.EmailField("почта", unique=True)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created"]
+
+    def __str__(self):
+        return self.email
+
+
 class MaintenanceWindow(models.Model):
     """Срок технических работ, который задаёт администратор."""
 

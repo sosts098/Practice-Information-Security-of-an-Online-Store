@@ -491,7 +491,13 @@ tr:hover td { background: #fafbfc; }
   padding: 16px;
   box-shadow: var(--shadow);
 }
-footer { border-top: 1px solid var(--line); margin-top: 32px; background: #f7f8fa; }
+.subscribe { background: #f3f4f6; border-top: 1px solid var(--line); margin-top: 32px; }
+.subscribe-row { display: flex; gap: 16px 24px; align-items: center; justify-content: space-between; padding: 16px 0; flex-wrap: wrap; }
+.subscribe p { margin: 4px 0 0; }
+.subscribe form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 0; flex: 1 1 320px; justify-content: flex-end; }
+.subscribe input { margin: 0; width: min(280px, 100%); }
+.subscribe .quiet { flex: 1 1 100%; margin: 0; font-size: 0.85rem; text-align: right; }
+footer { border-top: 1px solid var(--line); background: #f7f8fa; }
 .foot {
   display: flex;
   justify-content: space-between;

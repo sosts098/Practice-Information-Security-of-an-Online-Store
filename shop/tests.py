@@ -683,6 +683,27 @@ class ShopTests(TestCase):
         self.assertContains(page, "Новая")
         self.assertContains(page, "Отметить обработанным")
 
+    def test_subscribe_saves_mail_once(self):
+        from shop.models import Subscribe
+
+        first = Client().post("/podpiska/", {"email": "anna@example.com", "next": "/"}, follow=True)
+        self.assertContains(first, "Вы подписались на рассылку.")
+        self.assertEqual(Subscribe.objects.filter(email="anna@example.com").count(), 1)
+        again = Client().post("/podpiska/", {"email": "Anna@example.com", "next": "/"}, follow=True)
+        self.assertContains(again, "Этот адрес уже подписан.")
+        self.assertEqual(Subscribe.objects.count(), 1)
+        empty = Client().post("/podpiska/", {"email": "  ", "next": "/"}, follow=True)
+        self.assertContains(empty, "Укажите электронную почту.")
+        self.assertContains(Client().get("/"), "Подпишитесь и будьте в курсе новинок")
+        self.assertContains(Client().get("/pdn/"), "Почту из подписки используем")
+        manager = User.objects.create_user("manager5", password="Parol-Manager-26")
+        Profile.objects.create(user=manager, role="manager")
+        client = Client()
+        client.login(username="manager5", password="Parol-Manager-26")
+        page = client.get("/manager/obrashcheniya/")
+        self.assertContains(page, "Подписка")
+        self.assertContains(page, "anna@example.com")
+
     def test_panel_counts_security(self):
         from isms.models import AuditEvent, Incident
 
