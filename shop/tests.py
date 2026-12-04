@@ -74,6 +74,21 @@ class ShopTests(TestCase):
         found = Client().get("/catalog/", {"q": "Масло"})
         self.assertContains(found, "Масло тест")
 
+    def test_buyer_sees_only_own_logins(self):
+        from isms.models import AuditEvent
+
+        AuditEvent.objects.create(username="admin2", action="login", ok=True, ip="10.9.9.9", path="/login/")
+        AuditEvent.objects.create(
+            user=self.buyer, username="buyer2", action="login", ok=True, ip="10.2.2.2", path="/login/"
+        )
+        client = Client()
+        client.login(username="buyer2", password="Parol-Buyer-26")
+        page = client.get("/kabinet/vhody/")
+        self.assertContains(page, "10.2.2.2")
+        self.assertContains(page, "Вход")
+        self.assertNotContains(page, "10.9.9.9")
+        self.assertNotContains(page, "admin2")
+
     def test_login_shows_previous_entry(self):
         from isms.models import AuditEvent
 

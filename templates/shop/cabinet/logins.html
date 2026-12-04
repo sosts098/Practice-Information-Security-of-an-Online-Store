@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Мои входы{% endblock %}
+{% block content %}
+<h1>Мои входы</h1>
+<p class="meta">Здесь только ваши входы и выходы. Чужой журнал остаётся у администратора.</p>
+<div class="table-wrap">
+<table>
+  <tr><th>Дата</th><th>Событие</th><th>Адрес</th><th>Успех</th></tr>
+  {% for row in events %}
+    <tr>
+      <td>{{ row.when|date:"d.m.Y H:i" }}</td>
+      <td>{{ row.title }}</td>
+      <td>{{ row.ip }}</td>
+      <td>{% if row.ok %}да{% else %}нет{% endif %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="4">Входов ещё нет.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

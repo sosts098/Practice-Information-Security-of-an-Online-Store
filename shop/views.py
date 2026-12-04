@@ -363,6 +363,33 @@ def cabinet(request):
     )
 
 
+OWN_ENTRY_ACTIONS = {
+    "login": "Вход",
+    "logout": "Выход",
+    "password": "Смена пароля",
+    "idle": "Закрытие сеанса",
+}
+
+
+@login_required
+def cabinet_logins(request):
+    """Свои входы и выходы. Чужие строки журнала сюда не попадают."""
+    _crumbs(request, [("Кабинет", "/kabinet/"), ("Мои входы", request.path)])
+    rows = AuditEvent.objects.filter(
+        username=request.user.username, action__in=OWN_ENTRY_ACTIONS
+    )[:50]
+    events = [
+        {
+            "when": row.created,
+            "title": OWN_ENTRY_ACTIONS[row.action],
+            "ip": row.ip or "не записан",
+            "ok": row.ok,
+        }
+        for row in rows
+    ]
+    return render(request, "shop/cabinet/logins.html", {"events": events})
+
+
 @login_required
 def cabinet_orders(request):
     _crumbs(request, [("Кабинет", "/kabinet/"), ("Мои заказы", request.path)])
