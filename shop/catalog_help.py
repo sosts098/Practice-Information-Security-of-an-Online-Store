@@ -29,6 +29,23 @@ def cart_total(rows):
     return total
 
 
+def pieces_phrase(qty):
+    """«1 товар», «2 товара», «5 товаров»."""
+    n = int(qty)
+    tail = n % 100
+    if 11 <= tail <= 14:
+        word = "товаров"
+    else:
+        last = n % 10
+        if last == 1:
+            word = "товар"
+        elif 2 <= last <= 4:
+            word = "товара"
+        else:
+            word = "товаров"
+    return f"{n} {word}"
+
+
 def money(value):
     """Показываю цену с двумя знаками, без научной записи."""
     if value is None:

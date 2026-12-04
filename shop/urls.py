@@ -27,6 +27,7 @@ urlpatterns = [
     path("logout/", views.user_logout, name="logout"),
     path("registraciya/", views.user_register, name="register"),
     path("cart/add/<slug:slug>/", views.cart_add, name="cart_add"),
+    path("cart/qty/", views.cart_qty, name="cart_qty"),
     path("cart/", views.cart_view, name="cart"),
     path("cart/order/", views.cart_order, name="cart_order"),
     path("cart/gotovo/", views.cart_done, name="cart_done"),

@@ -1,24 +1,64 @@
 {% extends "base.html" %}
+{% load static %}
+{% load goods %}
 {% block title %}Корзина{% endblock %}
 {% block content %}
-<h1>Корзина</h1>
-{% if rows %}
-  <div class="grid">
-    {% for row in rows %}
-      <article class="card">
-        <h3>{{ row.product.name }}</h3>
-        <p class="meta">{% if row.unit_label %}{{ row.unit_label }} · {% endif %}{{ row.qty }} шт.</p>
-        <p class="price">{{ row.unit_price }} ₽</p>
-      </article>
-    {% endfor %}
-  </div>
-  <p class="price">Сумма: {{ total }} ₽</p>
-  <h2>Оформить заказ</h2>
-  <form class="card order-form" method="post" action="{% url 'cart_order' %}">{% csrf_token %}{{ form.as_p }}
-    <p class="consent"><label><input type="checkbox" name="consent" value="1"> Согласен на <a class="policy-open" href="{% url 'privacy' %}">обработку персональных данных</a></label></p>
-    <button type="submit">Оформить</button>
-  </form>
-{% else %}
-  <p class="note">Корзина пуста.</p>
-{% endif %}
+<div class="cart-board">
+  {% if rows %}
+    <div class="cart-layout">
+      <section class="cart-sheet">
+        {% include "shop/_cart_invite.html" %}
+        <h1>Корзина</h1>
+        {% for row in rows %}
+          <article class="cart-line">
+            <a href="{% url 'product' row.product.slug %}">
+              {% with shot=row.product.images.all|first %}
+                {% if shot and shot.image %}
+                  <img class="cart-photo" src="{{ shot.image.url }}" alt="{{ row.product.name }}">
+                {% else %}
+                  {% with photo=row.product.slug|goods_photo %}
+                    {% if photo %}
+                      <img class="cart-photo" src="{% get_static_prefix %}img/goods/{{ photo }}" alt="{{ row.product.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
+                    {% else %}
+                      <img class="cart-photo" src="{% get_static_prefix %}img/goods/{{ row.product.slug }}.svg" alt="{{ row.product.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
+                    {% endif %}
+                  {% endwith %}
+                {% endif %}
+              {% endwith %}
+            </a>
+            <div>
+              <h2><a href="{% url 'product' row.product.slug %}">{{ row.product.name }}</a></h2>
+              <p class="meta">{% if row.unit_label %}{{ row.unit_label }} · {% endif %}{{ row.qty }} шт.</p>
+            </div>
+            <div class="cart-buy">
+              <p class="cart-price">{{ row.line_sum }} ₽</p>
+              <form class="qty-form" method="post" action="{% url 'cart_qty' %}">
+                {% csrf_token %}
+                <input type="hidden" name="line" value="{% if user.is_authenticated %}{{ row.pk }}{% else %}{{ row.key }}{% endif %}">
+                <button class="qty-step" type="submit" name="qty" value="{{ row.qty|add:'-1' }}" aria-label="Меньше">−</button>
+                <span class="qty-now">{{ row.qty }}</span>
+                <button class="qty-step" type="submit" name="qty" value="{{ row.qty|add:'1' }}" aria-label="Больше">+</button>
+                <button class="qty-drop" type="submit" name="qty" value="0">Удалить</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </section>
+      <aside class="cart-side">
+        <p class="cart-pieces">{{ pieces }}</p>
+        <p class="cart-total"><span>Итого</span> <strong>{{ total }} ₽</strong></p>
+        <form class="order-form" method="post" action="{% url 'cart_order' %}">{% csrf_token %}{{ form.as_p }}
+          <p class="consent"><label><input type="checkbox" name="consent" value="1"> Согласен на <a class="policy-open" href="{% url 'privacy' %}">обработку персональных данных</a></label></p>
+          <button type="submit">Оформить заказ</button>
+        </form>
+      </aside>
+    </div>
+  {% else %}
+    <section class="cart-sheet">
+      {% include "shop/_cart_invite.html" %}
+      <h1>Корзина</h1>
+      <p class="note">Корзина пуста.</p>
+    </section>
+  {% endif %}
+</div>
 {% endblock %}

@@ -31,7 +31,7 @@ from isms.views import account_activity
 
 from .access import need_roles, role_name
 from . import basket
-from .catalog_help import cart_total, goods_query, order_public_status
+from .catalog_help import cart_total, goods_query, order_public_status, pieces_phrase
 from .exports import order_docx, order_xlsx
 from .forms import AddressForm, ContactForm, OrderForm, ProductForm, ReviewForm
 from .models import sync_default_pack
@@ -329,10 +329,34 @@ def cart_view(request):
     total = cart_total(rows)
     guest = not request.user.is_authenticated
     phone = ""
+    person = ""
     if not guest:
         phone = getattr(getattr(request.user, "profile", None), "phone", "")
+        person = request.user.get_full_name().strip() or request.user.username
     form = OrderForm(guest=guest, initial={"phone": phone})
-    return render(request, "shop/cart.html", {"rows": rows, "total": total, "form": form})
+    pieces = pieces_phrase(sum(row.qty for row in rows))
+    return render(
+        request,
+        "shop/cart.html",
+        {"rows": rows, "total": total, "form": form, "person": person, "pieces": pieces},
+    )
+
+
+def cart_qty(request):
+    """Меняет количество строки или убирает её, если пришёл ноль."""
+    if request.method != "POST":
+        return redirect("cart")
+    try:
+        qty = int(request.POST.get("qty", ""))
+    except (TypeError, ValueError):
+        messages.error(request, "Укажите количество.")
+        return redirect("cart")
+    if qty < 0 or qty > 999:
+        messages.error(request, "Укажите количество.")
+        return redirect("cart")
+    if not basket.set_qty(request, request.POST.get("line", ""), qty):
+        messages.error(request, "Этого товара нет в наличии.")
+    return redirect("cart")
 
 
 def cart_order(request):

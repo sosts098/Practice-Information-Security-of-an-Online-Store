@@ -618,6 +618,83 @@ class ShopTests(TestCase):
         doc = Document(BytesIO(order_docx(order).content))
         self.assertIn("Пётр", "\n".join(p.text for p in doc.paragraphs))
 
+    def test_cart_layout_qty_and_order_fields(self):
+        guest = Client()
+        empty = guest.get("/cart/")
+        self.assertContains(empty, "Войдите или зарегистрируйтесь")
+        self.assertContains(empty, "Корзина пуста.")
+        self.assertNotContains(empty, "Оформить заказ")
+        self.assertNotContains(empty, "Промокод")
+        guest.post("/cart/add/maslo-test/")
+        product = Product.objects.get(slug="maslo-test")
+        page = guest.get("/cart/")
+        self.assertContains(page, "Вход или регистрация")
+        self.assertContains(page, "/login/")
+        self.assertContains(page, "Телефон")
+        self.assertContains(page, "Адрес")
+        self.assertContains(page, "Согласен")
+        self.assertContains(page, "Оформить заказ")
+        self.assertContains(page, 'name="qty" value="2"')
+        self.assertContains(page, "Удалить")
+        self.assertNotContains(page, "Промокод")
+        missing = guest.post(
+            "/cart/order/",
+            {"name": "", "phone": "", "address": "", "comment": ""},
+            follow=True,
+        )
+        self.assertContains(missing, "Укажите имя, телефон и адрес.")
+        quiet = guest.post(
+            "/cart/order/",
+            {"name": "Пётр", "phone": "89990001122", "address": "Малыгина 20", "comment": ""},
+            follow=True,
+        )
+        self.assertContains(quiet, "Нужно согласие на обработку персональных данных.")
+        self.assertEqual(Order.objects.count(), 0)
+        guest.post("/cart/qty/", {"line": str(product.pk), "qty": "2"})
+        self.assertEqual(guest.session["guest_cart"][str(product.pk)], 2)
+        self.assertContains(guest.get("/cart/"), "2 товара")
+        product.in_stock = False
+        product.save(update_fields=["in_stock"])
+        blocked = guest.post("/cart/qty/", {"line": str(product.pk), "qty": "3"}, follow=True)
+        self.assertContains(blocked, "Этого товара нет в наличии.")
+        self.assertEqual(guest.session["guest_cart"][str(product.pk)], 2)
+        guest.post("/cart/qty/", {"line": str(product.pk), "qty": "0"})
+        self.assertNotIn("guest_cart", guest.session)
+        self.assertContains(guest.get("/cart/"), "Корзина пуста.")
+
+    def test_buyer_cart_names_account_and_changes_qty(self):
+        buyer = Client()
+        buyer.login(username="buyer2", password="Parol-Buyer-26")
+        page = buyer.get("/cart/")
+        self.assertNotContains(page, "Войдите или зарегистрируйтесь")
+        self.assertContains(page, "buyer2")
+        self.assertContains(page, "Статус заказа будет в кабинете.")
+        buyer.post("/cart/add/maslo-test/")
+        item = CartItem.objects.get(user=self.buyer)
+        buyer.post("/cart/qty/", {"line": str(item.pk), "qty": "3"})
+        item.refresh_from_db()
+        self.assertEqual(item.qty, 3)
+        self.assertContains(buyer.get("/cart/"), "3 товара")
+        buyer.post("/cart/qty/", {"line": str(item.pk), "qty": "0"})
+        self.assertFalse(CartItem.objects.filter(pk=item.pk).exists())
+
+    def test_out_of_stock_pack_does_not_grow(self):
+        cat = Category.objects.get(slug="motornye-masla")
+        item = Product.objects.create(
+            category=cat, name="Масло полка", slug="maslo-polka", price="900", volume="1 л", description="канистра"
+        )
+        small = ProductVolume.objects.create(product=item, label="1 л", price="900", in_stock=True, sort=1)
+        guest = Client()
+        guest.post(f"/cart/add/{item.slug}/", {"volume_id": str(small.pk)})
+        small.in_stock = False
+        small.save(update_fields=["in_stock"])
+        key = f"{item.pk}:{small.pk}"
+        blocked = guest.post("/cart/qty/", {"line": key, "qty": "2"}, follow=True)
+        self.assertContains(blocked, "Этого товара нет в наличии.")
+        self.assertEqual(guest.session["guest_cart"][key], 1)
+        guest.post("/cart/qty/", {"line": key, "qty": "0"})
+        self.assertNotIn("guest_cart", guest.session)
+
     def test_guest_cart_without_account(self):
         client = Client()
         home = client.get("/")
