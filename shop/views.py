@@ -468,10 +468,23 @@ def panel_products(request):
             product.price = Decimal(raw)
         except InvalidOperation:
             messages.error(request, "Цена не число.")
-        else:
-            product.in_stock = request.POST.get("in_stock") == "on"
-            product.save(update_fields=["price", "in_stock"])
-            messages.success(request, "Цену сохранил.")
+            return redirect("panel_products")
+        product.in_stock = request.POST.get("in_stock") == "on"
+        fields = ["price", "in_stock"]
+        if "description" in request.POST:
+            product.description = request.POST.get("description", "").strip()
+            fields.append("description")
+        product.save(update_fields=fields)
+        upload = request.FILES.get("photo")
+        if upload:
+            shot = product.images.order_by("pk").first()
+            if shot is None:
+                ProductImage.objects.create(product=product, image=upload, caption=product.name)
+            else:
+                shot.image = upload
+                shot.caption = product.name
+                shot.save(update_fields=["image", "caption"])
+        messages.success(request, "Цену сохранил.")
         return redirect("panel_products")
     form = ProductForm(request.POST or None)
     if request.method == "POST" and form.is_valid():

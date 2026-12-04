@@ -1,6 +1,8 @@
 """Проверяю, что гость не видит панель, а заказ покупателя создаётся."""
 
 from decimal import Decimal
+
+from django.core.files.uploadedfile import SimpleUploadedFile
 import hashlib
 import hmac
 import json
@@ -202,6 +204,35 @@ class ShopTests(TestCase):
         self.assertTrue(product.in_stock)
         page = client.get("/panel/tovary/")
         self.assertContains(page, "в наличии")
+
+    def test_panel_saves_description_and_photo(self):
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        product = Product.objects.get(slug="maslo-test")
+        client.post(
+            "/panel/tovary/",
+            {"product_id": product.pk, "price": "1000", "description": "Новый текст канистры"},
+        )
+        product.refresh_from_db()
+        self.assertEqual(product.description, "Новый текст канистры")
+        client.post("/panel/tovary/", {"product_id": product.pk, "price": "1100"})
+        product.refresh_from_db()
+        self.assertEqual(product.description, "Новый текст канистры")
+        picture = SimpleUploadedFile("can.png", b"\x89PNG\r\n\x1a\n", content_type="image/png")
+        client.post(
+            "/panel/tovary/",
+            {"product_id": product.pk, "price": "1100", "description": "Новый текст канистры", "photo": picture},
+        )
+        self.assertEqual(product.images.count(), 1)
+        again = SimpleUploadedFile("can2.png", b"\x89PNG\r\n\x1a\nxx", content_type="image/png")
+        client.post(
+            "/panel/tovary/",
+            {"product_id": product.pk, "price": "1100", "description": "Новый текст канистры", "photo": again},
+        )
+        self.assertEqual(product.images.count(), 1)
+        page = Client().get("/tovar/maslo-test/")
+        self.assertContains(page, "Новый текст канистры")
+        self.assertContains(page, product.images.first().image.url)
 
     def test_new_product_form_below_list(self):
         client = Client()
