@@ -27,6 +27,14 @@ class ShopTests(TestCase):
         self.admin = User.objects.create_user("admin2", password="Parol-Admin-26")
         Profile.objects.create(user=self.admin, role="admin")
 
+    def test_policy_dialog_sits_on_the_home(self):
+        home = Client().get("/")
+        self.assertContains(home, 'id="policy-box"')
+        self.assertContains(home, 'class="policy-open"')
+        self.assertContains(home, "321774600220732")
+        register = Client().get("/registraciya/")
+        self.assertContains(register, 'class="policy-open"')
+
     def test_privacy_names_this_shop(self):
         response = Client().get("/pdn/")
         self.assertContains(response, "321774600220732")
