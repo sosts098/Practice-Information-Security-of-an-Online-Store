@@ -131,22 +131,29 @@ img { max-width: 100%; height: auto; }
 .menu {
   display: flex;
   flex-wrap: wrap;
+  align-items: stretch;
   gap: 0;
-  padding: 0 0 2px;
+  min-height: 44px;
+  padding: 0;
   border-top: 1px solid var(--line);
 }
 .menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--ink);
   text-decoration: none;
   font-size: 0.92rem;
   font-weight: 650;
-  padding: 10px 12px;
+  padding: 0 14px;
   border-radius: 0;
+  border-bottom: 2px solid transparent;
 }
 .menu a:hover,
 .menu a[aria-current="page"] {
-  background: #f4f5f7;
+  background: transparent;
   color: var(--shop);
+  border-bottom-color: var(--shop);
   text-decoration: none;
 }
 .menu-toggle {
