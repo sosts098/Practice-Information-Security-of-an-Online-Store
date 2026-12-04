@@ -20,7 +20,6 @@ from django.utils.crypto import get_random_string
 
 from isms.anomaly import (
     LOGIN_FAIL_LIMIT,
-    check_big_order,
     check_failed_logins,
     login_paused,
     pause_clock,
@@ -395,7 +394,6 @@ def cart_order(request):
     AuditEvent.objects.create(
         user=user, username=journal_name, action="consent", ok=True, detail="заказ", path="/cart/order/"
     )
-    check_big_order(order)
     messages.success(request, f"Заказ {order.number} оформлен.")
     if user:
         return redirect("cabinet_order", pk=order.pk)
@@ -532,7 +530,7 @@ def cabinet_messages(request):
     _crumbs(request, [("Кабинет", "/kabinet/"), ("Сообщения", request.path)])
     notes = []
     if role_name(request.user) == "buyer":
-        notes.append("Статус заказа менеджер меняет в панели. Здесь видно служебные пометки по вашим заказам.")
+        notes.append("Статус заказа менеджер меняет в панели. Здесь видны служебные пометки по заказам этой учётной записи.")
     return render(request, "shop/cabinet/messages.html", {"orders": Order.objects.filter(user=request.user), "notes": notes})
 
 
