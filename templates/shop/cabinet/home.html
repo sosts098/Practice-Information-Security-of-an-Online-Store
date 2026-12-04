@@ -2,7 +2,7 @@
 {% block title %}Кабинет{% endblock %}
 {% block content %}
 <h1>Личный кабинет</h1>
-<p class="meta">Вы вошли как {{ user.username }}, роль: {{ role }}.</p>
+<p class="meta">Вы вошли как {{ user.username }}{% if staff_role %}, {{ staff_role }}{% endif %}.</p>
 <div class="grid">
   <a class="card hub" href="{% url 'cabinet_password' %}">
     <h3>Смена пароля</h3>
