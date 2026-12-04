@@ -29,6 +29,7 @@ class Category(models.Model):
     name = models.CharField("название", max_length=120)
     slug = models.SlugField(unique=True)
     description = models.TextField("описание", blank=True)
+    image = models.FileField("фото", upload_to="razdely/", blank=True, null=True)
     sort = models.PositiveIntegerField("порядок", default=0)
 
     class Meta:
@@ -37,6 +38,17 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Storefront(models.Model):
+    """Заголовок, абзац и баннер главной. В базе одна запись."""
+
+    title = models.CharField("заголовок", max_length=200, blank=True)
+    lead = models.TextField("абзац", blank=True)
+    banner = models.FileField("баннер", upload_to="vitrina/", blank=True, null=True)
+
+    def __str__(self):
+        return self.title or "Витрина"
 
 
 class Product(models.Model):

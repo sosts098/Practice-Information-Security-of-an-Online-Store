@@ -234,6 +234,33 @@ class ShopTests(TestCase):
         self.assertContains(page, "Новый текст канистры")
         self.assertContains(page, product.images.first().image.url)
 
+    def test_vitrina_changes_home_and_section(self):
+        client = Client()
+        client.login(username="admin2", password="Parol-Admin-26")
+        client.post(
+            "/panel/vitrina/",
+            {"face": "1", "title": "Новый баннер Тотек", "lead": "Масла и присадки с Малыгина"},
+        )
+        home = Client().get("/")
+        self.assertContains(home, "Новый баннер Тотек")
+        self.assertContains(home, "Масла и присадки с Малыгина")
+        self.assertContains(home, "img/goods/totek-lm-5w30.svg")
+        section = Category.objects.get(slug="motornye-masla")
+        picture = SimpleUploadedFile("razdel.png", b"\x89PNG\r\n\x1a\n", content_type="image/png")
+        client.post(
+            "/panel/vitrina/",
+            {
+                "category_id": section.pk,
+                "name": "Моторные масла",
+                "description": "Линейка Тотек",
+                "image": picture,
+            },
+        )
+        page = Client().get("/catalog/motornye-masla/")
+        self.assertContains(page, "Линейка Тотек")
+        section.refresh_from_db()
+        self.assertContains(page, section.image.url)
+
     def test_new_product_form_below_list(self):
         client = Client()
         client.login(username="admin2", password="Parol-Admin-26")

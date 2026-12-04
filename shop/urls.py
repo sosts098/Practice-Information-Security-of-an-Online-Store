@@ -42,4 +42,5 @@ urlpatterns = [
     path("panel/tovary/", views.panel_products, name="panel_products"),
     path("panel/zakazy/", views.panel_orders, name="panel_orders"),
     path("panel/polzovateli/", views.panel_users, name="panel_users"),
+    path("panel/vitrina/", views.panel_vitrina, name="panel_vitrina"),
 ]

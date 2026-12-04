@@ -2,6 +2,7 @@
 {% block title %}{{ cat.name }}{% endblock %}
 {% block content %}
 <h1>{{ cat.name }}</h1>
+{% if cat.image %}<img class="section-photo" src="{{ cat.image.url }}" alt="{{ cat.name }}">{% endif %}
 <p>{{ cat.description }}</p>
 {% include "shop/_cards.html" %}
 {% endblock %}
