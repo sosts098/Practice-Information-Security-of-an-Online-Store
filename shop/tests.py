@@ -236,6 +236,29 @@ class ShopTests(TestCase):
         self.assertNotContains(quiet, "aria-label=\"Меню\"")
         self.assertContains(quiet, "На сайт")
 
+    def test_roles_open_own_pages(self):
+        guard = User.objects.create_user("security2", password="Parol-Manager-26")
+        Profile.objects.create(user=guard, role="security")
+        security = Client()
+        security.login(username="security2", password="Parol-Manager-26")
+        incidents = security.get("/panel/incidenty/")
+        self.assertContains(incidents, "Инциденты")
+        self.assertContains(incidents, "Журнал")
+        self.assertContains(incidents, "Риски")
+        self.assertNotContains(incidents, "Витрина")
+        self.assertNotContains(incidents, "Пользователи")
+        self.assertEqual(security.get("/panel/tovary/").status_code, 403)
+        self.assertEqual(security.get("/panel/aktivnost/").status_code, 403)
+        clerk = User.objects.create_user("manager6", password="Parol-Manager-26")
+        Profile.objects.create(user=clerk, role="manager")
+        manager = Client()
+        manager.login(username="manager6", password="Parol-Manager-26")
+        purchases = manager.get("/manager/pokupki/")
+        self.assertContains(purchases, "Доля отгруженных")
+        self.assertContains(purchases, "Что покупают")
+        self.assertEqual(manager.get("/panel/incidenty/").status_code, 403)
+        self.assertEqual(manager.get("/panel/").status_code, 403)
+
     def test_four_errors_do_not_close_login(self):
         client = Client()
         left = ["9 попыток", "8 попыток", "7 попыток", "6 попыток"]

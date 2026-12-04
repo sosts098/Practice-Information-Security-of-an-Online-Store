@@ -5,14 +5,16 @@ from django.db import models
 
 
 class Profile(models.Model):
-    """Роль пользователя: администратор, менеджер или покупатель."""
+    """Роль пользователя: администратор, менеджер, специалист ИБ или покупатель."""
 
     ROLE_ADMIN = "admin"
     ROLE_MANAGER = "manager"
+    ROLE_SECURITY = "security"
     ROLE_BUYER = "buyer"
     ROLES = [
         (ROLE_ADMIN, "Администратор"),
         (ROLE_MANAGER, "Менеджер"),
+        (ROLE_SECURITY, "Специалист ИБ"),
         (ROLE_BUYER, "Покупатель"),
     ]
 

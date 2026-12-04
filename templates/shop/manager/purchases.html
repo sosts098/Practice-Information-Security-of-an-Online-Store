@@ -1,0 +1,27 @@
+{% extends page_layout %}
+{% block title %}Покупки{% endblock %}
+{% block content %}
+<h1>Покупки</h1>
+<p class="meta">Заказы за последние 30 дней. Цифры из заказов магазина.</p>
+<ul class="staff-counts">
+  <li><strong>{{ total }}</strong><span>Заказов</span></li>
+  <li><strong>{{ money }} ₽</strong><span>Сумма</span></li>
+  <li><strong>{{ shipped }}</strong><span>Отгружено</span></li>
+  <li><strong>{{ cancelled }}</strong><span>Отменено</span></li>
+  <li><strong>{{ share }}%</strong><span>Доля отгруженных</span></li>
+</ul>
+<h2>Что покупают</h2>
+<div class="table-wrap">
+<table class="staff-table">
+  <tr><th>Товар</th><th>Штук</th></tr>
+  {% for row in goods %}
+    <tr>
+      <td>{{ row.title }}</td>
+      <td>{{ row.qty }}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="2">За 30 дней покупок нет.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

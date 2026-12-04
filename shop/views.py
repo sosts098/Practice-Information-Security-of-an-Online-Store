@@ -1,6 +1,6 @@
 """Страницы магазина: каталог, заказ, кабинет."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urlencode
 
@@ -10,6 +10,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.db.models import Sum
 from django.core.paginator import Paginator
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -248,6 +249,8 @@ def user_login(request):
                 return redirect("panel_home")
             if role == "manager":
                 return redirect("manager_orders")
+            if role == "security":
+                return redirect("incidents")
             return redirect("cabinet")
     notice = "Сеанс закрыт из-за бездействия." if request.GET.get("idle") else ""
     return render_login(request, notice=notice)
@@ -537,6 +540,37 @@ def manager_orders(request):
     orders = Order.objects.select_related("user")
     counts = [(code, title, orders.filter(status=code).count()) for code, title in Order.STATUS]
     return render(request, "shop/manager/orders.html", {"orders": orders, "counts": counts})
+
+
+@need_roles("manager", "admin")
+def manager_purchases(request):
+    """Покупки за 30 дней: сумма, отгрузка и какие товары берут чаще."""
+    _crumbs(request, [("Покупки", request.path)])
+    since = timezone.now() - timedelta(days=30)
+    orders = Order.objects.filter(created__gte=since)
+    total = orders.count()
+    money = orders.aggregate(all_sum=Sum("total"))["all_sum"] or 0
+    shipped = orders.filter(status="done").count()
+    cancelled = orders.filter(status="cancel").count()
+    share = 0 if total == 0 else round(shipped * 100 / total)
+    goods = (
+        OrderLine.objects.filter(order__created__gte=since)
+        .values("title")
+        .annotate(qty=Sum("qty"))
+        .order_by("-qty", "title")[:8]
+    )
+    return render(
+        request,
+        "shop/manager/purchases.html",
+        {
+            "total": total,
+            "money": money,
+            "shipped": shipped,
+            "cancelled": cancelled,
+            "share": share,
+            "goods": goods,
+        },
+    )
 
 
 @need_roles("manager", "admin")

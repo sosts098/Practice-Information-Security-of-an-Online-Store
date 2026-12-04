@@ -6,6 +6,25 @@ from . import basket
 from .maintenance import current_window, window_is_open, window_label
 
 
+ADMIN_DESK = [
+    ("Товары", "panel_products"),
+    ("Заказы", "panel_orders"),
+    ("Покупки", "manager_purchases"),
+    ("Пользователи", "panel_users"),
+    ("Журнал", "journal"),
+    ("Активность", "activity"),
+    ("Инциденты", "incidents"),
+    ("Риски", "risks"),
+    ("Обращения", "manager_requests"),
+    ("Витрина", "panel_vitrina"),
+]
+SECURITY_DESK = [
+    ("Инциденты", "incidents"),
+    ("Журнал", "journal"),
+    ("Риски", "risks"),
+]
+
+
 MENU = [
     ("Главная", "home"),
     ("Каталог", "catalog"),
@@ -31,11 +50,17 @@ def magazin(request):
         role = profile.role if profile else ""
     # версия на страницах панели и кабинета менеджера
     staff_page = request.path.startswith("/panel/") or request.path.startswith("/manager/")
-    show_version = role in ("admin", "manager") and staff_page
+    show_version = role in ("admin", "manager", "security") and staff_page
     if request.path.startswith("/panel/") or (request.path.startswith("/manager/") and role == "admin"):
         page_layout = "desk.html"
     else:
         page_layout = "base.html"
+    if role == "security":
+        desk_links = SECURITY_DESK
+    elif role == "admin":
+        desk_links = ADMIN_DESK
+    else:
+        desk_links = []
     row = current_window()
     soon = ""
     if row and not window_is_open(row):
@@ -49,4 +74,5 @@ def magazin(request):
         "product_version": settings.PRODUCT_VERSION,
         "maintenance_soon": soon,
         "page_layout": page_layout,
+        "desk_links": desk_links,
     }
