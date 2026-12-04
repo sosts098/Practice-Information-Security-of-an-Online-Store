@@ -29,6 +29,9 @@
           <a href="{% url 'cabinet' %}">Кабинет</a>
           {% if user.profile.role == 'admin' %}<a href="{% url 'panel_home' %}">Панель</a>{% endif %}
           {% if user.profile.role == 'manager' or user.profile.role == 'admin' %}<a href="{% url 'manager_orders' %}">Заказы</a>{% endif %}
+          {% if user.profile.role == 'manager' %}<a href="{% url 'manager_requests' %}">Обращения</a>{% endif %}
+          {% if user.profile.role == 'manager' or user.profile.role == 'admin' %}<a href="{% url 'manager_purchases' %}">Покупки</a>{% endif %}
+          {% if user.profile.role == 'security' %}<a href="{% url 'incidents' %}">Инциденты</a>{% endif %}
           <a href="{% url 'logout' %}">Выход</a>
         {% else %}
           <a href="{% url 'login' %}">Вход</a>

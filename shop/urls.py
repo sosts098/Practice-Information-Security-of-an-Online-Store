@@ -41,6 +41,7 @@ urlpatterns = [
     path("kabinet/soobshcheniya/", views.cabinet_messages, name="cabinet_messages"),
     path("kabinet/adresa/", views.cabinet_addresses, name="cabinet_addresses"),
     path("manager/zakazy/", views.manager_orders, name="manager_orders"),
+    path("manager/pokupki/", views.manager_purchases, name="manager_purchases"),
     path("manager/obrashcheniya/", views.manager_requests, name="manager_requests"),
     path("panel/", views.panel_home, name="panel_home"),
     path("panel/tovary/", views.panel_products, name="panel_products"),
