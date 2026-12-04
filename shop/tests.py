@@ -166,6 +166,7 @@ class ShopTests(TestCase):
         self.assertContains(page, "Десять ошибок")
         self.assertContains(page, "свёрткой")
         self.assertContains(page, 'href="/bezopasnost/"')
+        self.assertContains(page, 'class="policy-open"')
         login = Client().get("/login/")
         self.assertContains(login, "Входы записываются. Десять ошибок закрывают логин на 5 минут.")
 

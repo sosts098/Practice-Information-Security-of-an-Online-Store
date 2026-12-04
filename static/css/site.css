@@ -29,7 +29,7 @@ body {
 a { color: var(--accent-2); }
 a:hover { color: var(--accent); }
 img { max-width: 100%; height: auto; }
-.wrap { width: min(1200px, calc(100% - 32px)); margin: 0 auto; }
+.wrap { width: min(1200px, calc(100% - 32px)); max-width: calc(100vw - 32px); margin: 0 auto; }
 .top {
   background: var(--header);
   color: var(--header-text);
@@ -666,11 +666,12 @@ footer { border-top: 1px solid var(--line); margin-top: 32px; background: #f7f8f
   padding: 0 8px;
 }
 .pager a[aria-current="page"] { background: var(--shop); color: #fff; border-color: var(--shop); }
+dialog.policy-box:not([open]) { display: none; }
 dialog.policy-box {
   border: 0;
   border-radius: 12px;
   padding: 0;
-  width: min(640px, calc(100% - 32px));
+  width: min(640px, calc(100vw - 32px));
   max-height: min(80vh, 720px);
   box-shadow: var(--shadow);
 }
