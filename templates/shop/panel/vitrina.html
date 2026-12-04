@@ -1,0 +1,27 @@
+{% extends page_layout %}
+{% block title %}Витрина{% endblock %}
+{% block content %}
+<h1>Витрина</h1>
+<form class="card" method="post" enctype="multipart/form-data">{% csrf_token %}
+  <input type="hidden" name="face" value="1">
+  <h2>Баннер главной</h2>
+  <p><label>Заголовок<br><input name="title" maxlength="200" value="{{ face.title }}"></label></p>
+  <p><label>Абзац<br><textarea name="lead">{{ face.lead }}</textarea></label></p>
+  <p><label>Фото баннера<br><input type="file" name="banner"></label></p>
+  {% if face.banner %}<p class="meta">Сейчас стоит своё фото.</p>{% else %}<p class="meta">Пока стоит канистра из каталога.</p>{% endif %}
+  <button type="submit">Сохранить баннер</button>
+</form>
+<h2>Разделы</h2>
+{% for section in sections %}
+  <form class="card" method="post" enctype="multipart/form-data">{% csrf_token %}
+    <input type="hidden" name="category_id" value="{{ section.pk }}">
+    <p><label>Название<br><input name="name" maxlength="120" value="{{ section.name }}"></label></p>
+    <p><label>Описание<br><textarea name="description">{{ section.description }}</textarea></label></p>
+    <p><label>Фото раздела<br><input type="file" name="image"></label></p>
+    {% if section.image %}<p><img class="section-photo" src="{{ section.image.url }}" alt="{{ section.name }}"></p>{% endif %}
+    <button type="submit">Сохранить раздел</button>
+  </form>
+{% empty %}
+  <p class="note">Разделов пока нет.</p>
+{% endfor %}
+{% endblock %}

@@ -5,11 +5,15 @@
 <section class="hero">
   <div>
     <p>Официальный дилер · 12 лет на рынке</p>
-    <h1>Автохимия Тотек с доставкой по России</h1>
-    <p>Моторные масла Тотек и Гринол, присадки и промывки. Подберём вязкость и отгрузим в день заказа.</p>
+    <h1>{% if face and face.title %}{{ face.title }}{% else %}Автохимия Тотек с доставкой по России{% endif %}</h1>
+    <p>{% if face and face.lead %}{{ face.lead }}{% else %}Моторные масла Тотек и Гринол, присадки и промывки. Подберём вязкость и отгрузим в день заказа.{% endif %}</p>
     <p><a class="btn" href="{% url 'catalog' %}">Смотреть каталог</a></p>
   </div>
-  <img class="hero-photo" src="{% static 'img/goods/totek-lm-5w30.svg' %}" alt="Канистра моторного масла Тотек, 5 л">
+  {% if face and face.banner %}
+    <img class="hero-photo" src="{{ face.banner.url }}" alt="{{ face.title|default:'Канистра моторного масла Тотек, 5 л' }}">
+  {% else %}
+    <img class="hero-photo" src="{% static 'img/goods/totek-lm-5w30.svg' %}" alt="Канистра моторного масла Тотек, 5 л">
+  {% endif %}
 </section>
 <ul class="facts">
   <li><strong>8 (916) 245-45-24</strong><span>Консультация 9:00–21:00</span></li>

@@ -40,6 +40,7 @@ from .models import (
     Product,
     ProductImage,
     Profile,
+    Storefront,
     Review,
 )
 
@@ -64,7 +65,8 @@ def home(request):
     _crumbs(request, [])
     request.crumbs = [("Главная", "/")]
     goods = Product.objects.filter(in_stock=True).prefetch_related("images")[:8]
-    return render(request, "shop/home.html", {"goods": goods})
+    face = Storefront.objects.filter(pk=1).first()
+    return render(request, "shop/home.html", {"goods": goods, "face": face})
 
 
 def catalog(request):
@@ -524,3 +526,36 @@ def panel_users(request):
         messages.success(request, "Роль поменял.")
     users = User.objects.select_related("profile").all()
     return render(request, "shop/panel/users.html", {"users": users})
+
+
+@need_roles("admin")
+def panel_vitrina(request):
+    """Баннер главной и тексты с фото разделов."""
+    _crumbs(request, [("Панель", "/panel/"), ("Витрина", request.path)])
+    face, _created = Storefront.objects.get_or_create(pk=1)
+    if request.method == "POST" and request.POST.get("face"):
+        face.title = request.POST.get("title", "").strip()[:200]
+        face.lead = request.POST.get("lead", "").strip()
+        upload = request.FILES.get("banner")
+        if upload:
+            face.banner = upload
+        face.save()
+        messages.success(request, "Витрину сохранил.")
+        return redirect("panel_vitrina")
+    if request.method == "POST" and request.POST.get("category_id"):
+        section = get_object_or_404(Category, pk=request.POST.get("category_id"))
+        name = request.POST.get("name", "").strip()[:120]
+        if name:
+            section.name = name
+        section.description = request.POST.get("description", "").strip()
+        upload = request.FILES.get("image")
+        if upload:
+            section.image = upload
+        section.save()
+        messages.success(request, "Раздел сохранил.")
+        return redirect("panel_vitrina")
+    return render(
+        request,
+        "shop/panel/vitrina.html",
+        {"face": face, "sections": Category.objects.all()},
+    )
