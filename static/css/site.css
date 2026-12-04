@@ -19,7 +19,7 @@
 * { box-sizing: border-box; }
 html {
   scroll-behavior: smooth;
-  overflow-y: auto;
+  overflow-y: scroll;
   scrollbar-gutter: stable;
 }
 body {
@@ -35,6 +35,9 @@ a:hover { color: var(--accent); }
 img { max-width: 100%; height: auto; }
 .wrap { width: min(1200px, calc(100% - 32px)); max-width: calc(100vw - 32px); margin: 0 auto; }
 .top {
+  position: sticky;
+  top: 0;
+  z-index: 25;
   background: var(--header);
   color: var(--header-text);
   border-bottom: 1px solid var(--line);
@@ -554,6 +557,9 @@ footer { border-top: 1px solid var(--line); background: #e6e9ee; }
 .state-open { color: #8f1d1d; background: #fde8e4; }
 .state-closed { color: #178a3d; background: #e7f6ec; }
 .desk-bar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
   background: #fff;
   border-bottom: 1px solid var(--line);
 }
