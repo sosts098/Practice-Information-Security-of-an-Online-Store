@@ -1,33 +1,33 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Автохимия Тотек — Авто-Развитие{% endblock %}
+{% block title %}Мерч и курсы — Магазин кафедры{% endblock %}
 {% block content %}
 <section class="hero">
   <div>
-    <p>Официальный дилер · 12 лет на рынке</p>
-    <h1>{% if face and face.title %}{{ face.title }}{% else %}Автохимия Тотек с доставкой по России{% endif %}</h1>
-    <p>{% if face and face.lead %}{{ face.lead }}{% else %}Моторные масла Тотек и Гринол, присадки и промывки. Подберём вязкость и отгрузим в день заказа.{% endif %}</p>
+    <p>Кафедра информационных систем</p>
+    <h1>{% if face and face.title %}{{ face.title }}{% else %}Мерч и курсы кафедры{% endif %}</h1>
+    <p>{% if face and face.lead %}{{ face.lead }}{% else %}Толстовка, блокнот, кружка и короткая запись на курс. Один заказ, телефон видит менеджер.{% endif %}</p>
     <p><a class="btn" href="{% url 'catalog' %}">Смотреть каталог</a></p>
   </div>
   {% if face and face.banner %}
-    <img class="hero-photo" src="{{ face.banner.url }}" alt="{{ face.title|default:'Канистра моторного масла Тотек, 5 л' }}">
+    <img class="hero-photo" src="{{ face.banner.url }}" alt="{{ face.title|default:'Мерч кафедры информационных систем' }}">
   {% else %}
-    <img class="hero-photo" src="{% static 'img/goods/totek-lm-5w30.png' %}" alt="Канистра моторного масла Тотек, 5 л">
+    <img class="hero-photo" src="{% static 'img/goods/kafedra.svg' %}" alt="Мерч кафедры информационных систем">
   {% endif %}
 </section>
 <ul class="facts">
-  <li><strong>8 (916) 245-45-24</strong><span>Консультация 9:00–21:00</span></li>
-  <li><strong>от 5 000 ₽</strong><span>Бесплатная доставка</span></li>
-  <li><strong>ул. Малыгина, 20</strong><span>Самовывоз в Москве</span></li>
+  <li><strong>Форма на сайте</strong><span>Вопрос по заказу</span></li>
+  <li><strong>Самовывоз</strong><span>2-й Кожуховский проезд, д. 12, стр. 1</span></li>
+  <li><strong>Курсы</strong><span>Запись через ту же корзину</span></li>
 </ul>
 <h2>Хиты</h2>
 {% include "shop/_cards.html" %}
 <section>
-  <h2>Почему возвращаются</h2>
+  <h2>Как устроен заказ</h2>
   <ul>
-    <li>Отвечаем на заявку за 1–2 минуты.</li>
-    <li>Отгружаем в день заказа, точки выдачи по России.</li>
-    <li>Сертификаты на оригинальный Тотек.</li>
+    <li>Мерч и курс оформляют одним заказом.</li>
+    <li>Размер толстовки или поток курса выбирают в карточке.</li>
+    <li>Карту на сайте не списывают.</li>
   </ul>
 </section>
 {% endblock %}
