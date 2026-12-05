@@ -1027,6 +1027,22 @@ class ShopTests(TestCase):
         self.assertTrue(User.objects.filter(username="admin2").exists())
         client.post("/panel/polzovateli/", {"action": "delete", "user_id": clerk.pk})
         self.assertFalse(User.objects.filter(username="clerk1").exists())
+        buyer = User.objects.create_user("proverka102", password="Parol-Buyer-26", first_name="Владислав")
+        Profile.objects.create(user=buyer, role="buyer")
+        order = Order.objects.create(
+            user=buyer, buyer_name="", number="MV-KEEP01", phone="89990001122", address="луна", total=1000
+        )
+        removed = client.post(
+            "/panel/polzovateli/",
+            {"action": "delete", "user_id": buyer.pk},
+            follow=True,
+        )
+        self.assertContains(removed, "Учётная запись удалена.")
+        self.assertFalse(User.objects.filter(username="proverka102").exists())
+        order.refresh_from_db()
+        self.assertIsNone(order.user_id)
+        self.assertEqual(order.buyer_name, "Владислав")
+        self.assertContains(client.get("/panel/zakazy/"), "MV-KEEP01")
         found = client.get("/panel/polzovateli/?name=Кладов")
         self.assertContains(found, "Никого не нашёл")
 

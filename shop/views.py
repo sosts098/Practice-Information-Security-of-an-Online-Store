@@ -11,6 +11,7 @@ from django.contrib.auth import authenticate, login, logout, update_session_auth
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import DatabaseError, transaction
+from django.db.models.deletion import ProtectedError
 from django.db.models import Sum
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse
@@ -871,6 +872,14 @@ def _can_drop(actor, person):
     return person.pk != actor.pk and person.username not in KEPT_LOGINS
 
 
+def _drop_user(person):
+    """Удаляет учётку. Заказы остаются, но уже без ссылки на удалённый логин."""
+    label = (person.get_full_name() or person.username)[:80]
+    person.orders.filter(buyer_name="").update(buyer_name=label)
+    person.orders.update(user=None)
+    person.delete()
+
+
 @need_roles("admin")
 def panel_users(request):
     """Список учёток: поиск, активность, правка и удаление."""
@@ -919,8 +928,12 @@ def panel_users(request):
             if not _can_drop(request.user, person):
                 messages.error(request, "Эту учётную запись нельзя удалить.")
             else:
-                person.delete()
-                messages.success(request, "Учётная запись удалена.")
+                try:
+                    _drop_user(person)
+                except ProtectedError:
+                    messages.error(request, "Эту учётную запись нельзя удалить.")
+                else:
+                    messages.success(request, "Учётная запись удалена.")
         return _users_back(request)
     login_q = (request.GET.get("login") or "").strip()
     name_q = (request.GET.get("name") or "").strip()
