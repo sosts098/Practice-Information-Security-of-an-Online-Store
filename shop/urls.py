@@ -1,3 +1,4 @@
+from django.shortcuts import redirect
 from django.urls import path
 
 from . import deploy, views
@@ -8,10 +9,14 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("catalog/", views.catalog, name="catalog"),
     path("catalog/<slug:slug>/", views.category, name="category"),
-    path("totek/", lambda r: views.brand_page(r, "ТОТЕК", "Тотек"), name="brand_totek"),
-    path("grin/", lambda r: views.brand_page(r, "GREENOL", "Гринол"), name="brand_grin"),
-    path("masla/", lambda r: views.category(r, "motornye-masla"), name="cat_masla"),
-    path("prisadki/", lambda r: views.category(r, "prisadki"), name="cat_prisadki"),
+    path("merch/", views.merch_page, name="merch"),
+    path("tolstovki/", lambda r: views.category(r, "tolstovki"), name="cat_tolstovki"),
+    path("kantselyariya/", lambda r: views.category(r, "kantselyariya"), name="cat_kantselyariya"),
+    path("kursy/", lambda r: views.category(r, "kursy"), name="cat_kursy"),
+    path("totek/", lambda r: redirect("merch"), name="brand_totek"),
+    path("grin/", lambda r: redirect("merch"), name="brand_grin"),
+    path("masla/", lambda r: redirect("merch"), name="cat_masla"),
+    path("prisadki/", lambda r: redirect("catalog"), name="cat_prisadki"),
     path("tovar/<slug:slug>/", views.product, name="product"),
     path("o-kompanii/", views.page_about, name="about"),
     path("dostavka/", views.page_delivery, name="delivery"),
