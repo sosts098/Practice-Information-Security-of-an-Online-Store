@@ -1,4 +1,4 @@
-"""Наполняю базу товарами Тотек и тремя учётками для проверки."""
+"""Наполняю базу мерчем, курсами кафедры и тремя учётками для проверки."""
 
 from datetime import date
 from decimal import Decimal
@@ -9,36 +9,27 @@ from django.core.management.base import BaseCommand
 from isms.models import InfoAsset, RiskItem
 from shop.article_text import ARTICLES
 from shop.goods_text import TEXTS
-from shop.models import Article, Category, Product, ProductVolume, Profile, Review, sync_default_pack
+from shop.models import Article, Category, Product, ProductVolume, Profile, Review, Storefront, sync_default_pack
 
 
 GOODS = [
-    ("motornye-masla", "ТОТЕК", "totek-lm-5w30", "ТОТЕК LM-ROAD RACING SAE-5W30", "5 л", "4900", "5100"),
-    ("motornye-masla", "ТОТЕК", "totek-lm-5w40", "ТОТЕК LM-ROAD RACING SAE-5W40", "1 л", "1250", ""),
-    ("motornye-masla", "ТОТЕК", "totek-dg1-10w40", "ТОТЕК ДГ1 10W40", "5 л", "5000", "5330"),
-    ("motornye-masla", "ТОТЕК", "totek-hr-0w20", "ТОТЕК HR-Sub Zero SAE 0W20", "4 л", "1900", ""),
-    ("motornye-masla", "ТОТЕК", "totek-ml-10w40", "ТОТЕК ML 10W40 BMW Service", "5 л", "4800", "5350"),
-    ("promyvka", "ТОТЕК", "totek-astra-promyvka", "ТОТЕК АСТРА-РОБОТ промывочное масло", "5 л", "1900", "2300"),
-    ("promyvka", "ТОТЕК", "totek-astra-20w30", "ТОТЕК Астра Робот SAE-20W30", "5 л", "2500", "2990"),
-    ("prisadki", "ТОТЕК", "totek-guma", "ТОТЕК ГУММА мягчитель резины", "500 мл", "1700", ""),
-    ("prisadki", "ТОТЕК", "totek-puls-b", "Присадка ТОТЕК ПУЛЬС-Б", "500 мл", "890", ""),
-    ("avtohimiya", "GREENOL", "grin-5w30", "GREENOL моторное масло 5W30", "4 л", "3200", ""),
-    ("avtohimiya", "GREENOL", "grin-antifriz", "GREENOL антифриз", "5 л", "1100", ""),
-    ("prisadki", "ТОТЕК", "totek-raskoks", "Раскоксовка двигателя ТОТЕК", "1 л", "1450", ""),
+    ("tolstovki", "Кафедра", "tolstovka-kafedra", "Толстовка кафедры", "M", "2500", "2700"),
+    ("kantselyariya", "Кафедра", "bloknot-kafedra", "Блокнот кафедры", "A5", "350", ""),
+    ("kantselyariya", "Кафедра", "kruzhka-kafedra", "Кружка кафедры", "керамика", "450", ""),
+    ("kursy", "Кафедра", "kurs-bazy", "Курс «Базы данных»", "поток", "1500", ""),
+    ("kursy", "Кафедра", "kurs-bezopasnost", "Курс «Защита данных»", "поток", "1500", ""),
+    ("kursy", "Кафедра", "kurs-veb", "Курс «Веб на Django»", "поток", "2000", ""),
 ]
 
 
-# Фасовки с витрины магазина: подпись, цена, старая цена, наличие.
+# Размер или вид вместо фасовки канистры: подпись, цена, старая цена, наличие.
 PACKS = {
-    "totek-lm-5w30": [("5 л", "4900", "5100", True), ("5 л ПЭТ", "4600", "", True), ("1 л", "1200", "1300", True)],
-    "totek-lm-5w40": [("5 л", "5000", "5100", False), ("1 л", "1250", "", True), ("5 л PET", "4800", "", True)],
-    "totek-dg1-10w40": [("5 л ПЭТ", "5000", "5330", True)],
-    "totek-hr-0w20": [("1 л", "1900", "", True), ("5 л", "8800", "", False), ("4 л", "7800", "", True)],
-    "totek-ml-10w40": [("5 л", "4800", "5350", True), ("1 л", "1250", "2320", True)],
-    "totek-astra-promyvka": [("5 л", "1900", "2300", True)],
-    "totek-astra-20w30": [("5 л", "2500", "2990", True)],
-    "totek-guma": [("500 мл", "1700", "", True), ("270 мл", "900", "", True)],
-    "totek-puls-b": [("500 мл", "500", "", True), ("100 мл", "160", "", False)],
+    "tolstovka-kafedra": [("S", "2500", "", True), ("M", "2500", "2700", True), ("L", "2700", "", True), ("XL", "2700", "", True)],
+    "bloknot-kafedra": [("A5", "350", "", True)],
+    "kruzhka-kafedra": [("керамика", "450", "", True)],
+    "kurs-bazy": [("поток", "1500", "", True)],
+    "kurs-bezopasnost": [("поток", "1500", "", True)],
+    "kurs-veb": [("поток", "2000", "", True)],
 }
 
 
@@ -47,10 +38,9 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         cats = {
-            "motornye-masla": ("Моторные масла", "Масла Тотек для бензина, дизеля и газа.", 1),
-            "prisadki": ("Присадки", "Присадки в бензин, дизель и раскоксовка.", 2),
-            "promyvka": ("Промывочные масла", "Промывка перед сменой масла.", 3),
-            "avtohimiya": ("Автохимия", "Гринол и сопутствующие жидкости.", 4),
+            "tolstovki": ("Толстовки", "Толстовки кафедры информационных систем, размеры S–XL.", 1),
+            "kantselyariya": ("Канцелярия", "Блокнот и кружка кафедры.", 2),
+            "kursy": ("Курсы", "Короткая запись слушателя на курс кафедры. Оплата картой на сайте не принимается.", 3),
         }
         ready = {}
         for slug, (name, text, sort) in cats.items():
@@ -84,6 +74,13 @@ class Command(BaseCommand):
                     sort=sort,
                 )
             sync_default_pack(product)
+        Product.objects.filter(slug__startswith="totek-").update(in_stock=False)
+        Product.objects.filter(slug__startswith="grin-").update(in_stock=False)
+        face = Storefront.objects.filter(pk=1).first()
+        if face and ("Тотек" in (face.title or "") or "масл" in (face.title or "").casefold() or "Малыгина" in (face.lead or "")):
+            face.title = ""
+            face.lead = ""
+            face.save(update_fields=["title", "lead"])
         self._users()
         self._texts()
         self._risks()
@@ -100,7 +97,7 @@ class Command(BaseCommand):
             user.first_name = name
             user.set_password(password)
             user.save()
-            Profile.objects.update_or_create(user=user, defaults={"role": role, "phone": "89162454524", "city": "Москва"})
+            Profile.objects.update_or_create(user=user, defaults={"role": role, "phone": "", "city": "Москва"})
 
     def _texts(self):
         for slug, title, tag, body in ARTICLES:
@@ -108,19 +105,24 @@ class Command(BaseCommand):
                 slug=slug,
                 defaults={"title": title, "tag": tag, "body": body, "published": date(2026, 11, 1)},
             )
+        keep = [row[0] for row in ARTICLES]
+        Article.objects.exclude(slug__in=keep).delete()
         buyer = User.objects.get(username="buyer")
-        Review.objects.get_or_create(
+        review, _created = Review.objects.get_or_create(
             user=buyer,
             author_name="Алексей",
-            defaults={"text": "Брал 5W30 на Малыгина, отгрузили в тот же день. Канистра целая.", "rating": 5},
+            defaults={"text": "Заказывал толстовку размера M, забрал на кафедре в тот же день.", "rating": 5},
         )
+        if "5W30" in review.text or "Малыгина" in review.text or "Канистра" in review.text:
+            review.text = "Заказывал толстовку размера M, забрал на кафедре в тот же день."
+            review.save(update_fields=["text"])
 
     def _risks(self):
         pairs = [
             ("Заказы покупателей", "Менеджер", "высокая", "Адрес и состав заказа", "Подмена статуса заказа", "Меняет статус только менеджер или администратор."),
             ("Телефоны и почта", "Администратор", "высокая", "Персональные данные из формы", "Утечка через общий доступ", "Покупатель не открывает чужие обращения."),
             ("Учётные записи", "Администратор", "высокая", "Пароли и роли", "Подбор пароля", "Десять ошибок закрывают вход на 5 минут."),
-            ("Каталог и цены", "Менеджер", "средняя", "Цены Тотек и Гринол", "Правка цены без следа", "Товар правит администратор, действие пишется в журнал панели."),
+            ("Каталог и цены", "Менеджер", "средняя", "Цены мерча и курсов кафедры", "Правка цены без следа", "Товар правит администратор, действие пишется в журнал панели."),
         ]
         for name, owner, value, note, threat, control in pairs:
             asset, _ = InfoAsset.objects.get_or_create(name=name, defaults={"owner": owner, "value": value, "note": note})

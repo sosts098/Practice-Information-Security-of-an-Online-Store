@@ -2,16 +2,32 @@
 
 from decimal import Decimal
 
-from .models import Product
+from .models import Category, Product
 
 
 def _blob(item):
     return " ".join([item.name or "", item.brand or "", item.volume or "", item.description or ""]).casefold()
 
 
+def shop_products():
+    """Товары витрины. Старые масла остаются в заказах, в каталог не попадают."""
+    return (
+        Product.objects.select_related("category")
+        .prefetch_related("images", "volumes")
+        .exclude(slug__startswith="totek-")
+        .exclude(slug__startswith="grin-")
+    )
+
+
+def shop_categories():
+    """Разделы мерча и курсов. Старые разделы масел в меню каталога не показываю."""
+    old = ["motornye-masla", "prisadki", "promyvka", "avtohimiya"]
+    return Category.objects.exclude(slug__in=old)
+
+
 def goods_query(text="", brand=""):
-    """Оставляю товары, где запрос есть в названии, бренде, объёме или описании."""
-    rows = list(Product.objects.select_related("category").prefetch_related("images", "volumes"))
+    """Оставляю товары, где запрос есть в названии, бренде, размере или описании."""
+    rows = list(shop_products())
     brand_text = (brand or "").strip().casefold()
     if brand_text:
         rows = [item for item in rows if (item.brand or "").casefold() == brand_text]
@@ -69,8 +85,7 @@ def short_name(item, limit=80):
 
 def brand_title(code):
     titles = {
-        "ТОТЕК": "Тотек",
-        "GREENOL": "Гринол",
+        "Кафедра": "Кафедра",
     }
     return titles.get(code, code)
 
