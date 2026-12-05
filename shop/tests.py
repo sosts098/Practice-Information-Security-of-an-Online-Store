@@ -817,6 +817,12 @@ class ShopTests(TestCase):
         self.assertContains(response, "Срок технических работ сохранён.")
         from shop.models import MaintenanceWindow
         self.assertEqual(MaintenanceWindow.objects.count(), 1)
+        page = client.get("/panel/")
+        self.assertContains(page, "Отменить технические работы")
+        cancelled = client.post("/panel/", {"maintenance_cancel": "1"}, follow=True)
+        self.assertContains(cancelled, "Технические работы отменены.")
+        self.assertEqual(MaintenanceWindow.objects.count(), 0)
+        self.assertNotContains(Client().get("/"), "Технические работы будут проводиться")
 
     def test_open_window_hides_shop_from_buyer(self):
         from datetime import timedelta
