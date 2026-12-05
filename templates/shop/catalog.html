@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{{ title|default:"Каталог" }} — Магазин кафедры{% endblock %}
+{% block title %}{{ title|default:"Каталог" }} — Магазин МУИВ{% endblock %}
 {% block content %}
 <h1>{{ title|default:"Каталог" }}</h1>
 <form class="filters" method="get" action="{% url 'catalog' %}">
-  <input name="q" value="{{ q }}" placeholder="Название мерча или курса">
+  <input name="q" value="{{ q }}" placeholder="Название мерча, курса или мероприятия">
   <button type="submit">Найти</button>
 </form>
 <p>

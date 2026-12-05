@@ -43,7 +43,7 @@ def order_docx(order):
     """Собирает справку по заказу в Word."""
     doc = Document()
     doc.add_heading(f"Справка по заказу {order.number}", level=1)
-    doc.add_paragraph("Учебный магазин кафедры информационных систем.")
+    doc.add_paragraph("Магазин МУИВ.")
     doc.add_paragraph(f"Покупатель: {buyer_title(order)}")
     doc.add_paragraph(f"Телефон: {order.phone}")
     doc.add_paragraph(f"Адрес: {order.address}")
