@@ -94,6 +94,7 @@ EMPTY_SECTIONS = {
     "tolstovki": "Толстовки",
     "kantselyariya": "Канцелярия",
     "kursy": "Курсы",
+    "meropriyatiya": "Мероприятия",
 }
 
 
@@ -103,7 +104,7 @@ def category(request, slug):
         raise Http404("Раздел не найден.")
     title = cat.name if cat else EMPTY_SECTIONS[slug]
     _crumbs(request, [("Каталог", "/catalog/"), (title, request.path)])
-    goods = cat.products.prefetch_related("images") if cat else Product.objects.none()
+    goods = shop_products().filter(category=cat).prefetch_related("images") if cat else Product.objects.none()
     return render(request, "shop/category.html", {"cat": cat, "goods": goods, "title": title})
 
 
@@ -412,7 +413,7 @@ def cart_order(request):
     order = Order.objects.create(
         user=user,
         buyer_name=buyer_name,
-        number="AR-" + get_random_string(6).upper(),
+        number="MV-" + get_random_string(6).upper(),
         phone=form.cleaned_data["phone"],
         address=form.cleaned_data["address"],
         comment=form.cleaned_data["comment"],
@@ -786,7 +787,7 @@ def panel_products(request):
             ProductImage.objects.create(product=product, image=upload, caption=product.name)
         messages.success(request, "Товар сохранён.")
         return redirect("panel_products")
-    goods = Product.objects.prefetch_related("volumes")
+    goods = shop_products().prefetch_related("volumes")
     return render(request, "shop/panel/products.html", {"form": form, "goods": goods})
 
 
@@ -935,5 +936,5 @@ def panel_vitrina(request):
     return render(
         request,
         "shop/panel/vitrina.html",
-        {"face": face, "sections": Category.objects.all()},
+        {"face": face, "sections": shop_categories()},
     )
