@@ -10,9 +10,9 @@
           {% else %}
             {% with photo=item.slug|goods_photo %}
               {% if photo %}
-                <img class="card-photo" src="{% get_static_prefix %}img/goods/{{ photo }}" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
+                <img class="card-photo" src="{% get_static_prefix %}img/goods/{{ photo }}" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/kafedra.svg' %}'">
               {% else %}
-                <img class="card-photo" src="{% get_static_prefix %}img/goods/{{ item.slug }}.svg" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
+                <img class="card-photo" src="{% get_static_prefix %}img/goods/{{ item.slug }}.svg" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/kafedra.svg' %}'">
               {% endif %}
             {% endwith %}
           {% endif %}

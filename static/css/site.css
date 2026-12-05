@@ -33,6 +33,16 @@ body {
 a { color: var(--accent-2); }
 a:hover { color: var(--accent); }
 img { max-width: 100%; height: auto; }
+img.card-photo,
+img.product-photo,
+img.hero-photo,
+img.cart-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  background: #f7f8fa;
+}
 .wrap { width: min(1200px, calc(100% - 32px)); max-width: calc(100vw - 32px); margin: 0 auto; }
 .top {
   position: sticky;

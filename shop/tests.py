@@ -31,15 +31,15 @@ class ShopTests(TestCase):
         home = Client().get("/")
         self.assertContains(home, 'id="policy-box"')
         self.assertContains(home, 'class="policy-open"')
-        self.assertContains(home, "321774600220732")
+        self.assertContains(home, "учебным магазином кафедры")
         self.assertNotContains(home, "ИП Лукьянов")
         register = Client().get("/registraciya/")
         self.assertContains(register, 'class="policy-open"')
 
     def test_privacy_names_this_shop(self):
         response = Client().get("/pdn/")
-        self.assertContains(response, "321774600220732")
-        self.assertContains(response, "info.autorazvitie@gmail.com")
+        self.assertContains(response, "учебным магазином кафедры")
+        self.assertContains(response, "форму обратной связи на странице контактов")
         self.assertContains(response, "152-ФЗ")
         self.assertContains(response, "https://0alexlumin0.pythonanywhere.com/pdn/")
         self.assertNotContains(response, "ИП Лукьянов")
@@ -48,11 +48,11 @@ class ShopTests(TestCase):
     def test_buyer_texts_skip_catalog_notes(self):
         from shop.goods_text import TEXTS
 
-        self.assertEqual(len(TEXTS), 12)
+        self.assertEqual(len(TEXTS), 6)
         blob = " ".join(TEXTS.values())
         self.assertNotIn("Беру его", blob)
         self.assertNotIn("Держу отдельный", blob)
-        self.assertIn("в картер", blob)
+        self.assertIn("Размер", blob)
 
     def test_home_open(self):
         response = Client().get("/")
@@ -66,16 +66,16 @@ class ShopTests(TestCase):
         self.assertContains(home, "Корзина")
         self.assertContains(home, "img/logo.svg")
         self.assertContains(home, 'rel="icon"')
-        self.assertContains(home, "Авто-Развитие")
+        self.assertContains(home, "Магазин кафедры")
         self.assertContains(home, 'class="catalog-btn"')
         for label in (
             "Главная",
             "Каталог",
-            "Тотек",
-            "Гринол",
-            "Масла",
-            "Присадки",
-            "О компании",
+            "Мерч",
+            "Толстовки",
+            "Канцелярия",
+            "Курсы",
+            "О кафедре",
             "Доставка",
             "Статьи",
             "Отзывы",
@@ -84,13 +84,15 @@ class ShopTests(TestCase):
             self.assertContains(home, f">{label}<")
         found = Client().get("/catalog/", {"q": "Масло"})
         self.assertContains(found, "Масло тест")
-        folded = Client().get("/catalog/", {"q": "тотек"})
+        folded = Client().get("/catalog/", {"q": "кафедра"})
         self.assertContains(folded, "Масло тест")
-        brand = Client().get("/totek/", {"q": "канистра"})
-        self.assertContains(brand, "Масло тест")
-        missed = Client().get("/totek/", {"q": "антифриз"})
+        missed = Client().get("/catalog/", {"q": "антифриз"})
         self.assertContains(missed, "Ничего не найдено.")
         self.assertNotContains(missed, "Масло тест")
+        self.assertRedirects(Client().get("/totek/"), "/merch/")
+        self.assertRedirects(Client().get("/grin/"), "/merch/")
+        self.assertRedirects(Client().get("/masla/"), "/merch/")
+        self.assertRedirects(Client().get("/prisadki/"), "/catalog/")
 
     def test_register_without_consent_creates_nobody(self):
         response = Client().post(
@@ -186,14 +188,13 @@ class ShopTests(TestCase):
 
     def test_home_banner_keeps_shop_texts(self):
         home = Client().get("/")
-        self.assertContains(home, "Автохимия Тотек с доставкой по России")
-        self.assertContains(home, "Моторные масла Тотек и Гринол")
-        self.assertContains(home, "8 (916) 245-45-24")
-        self.assertContains(home, "от 5 000")
-        self.assertContains(home, "ул. Малыгина, 20")
+        self.assertContains(home, "Мерч и курсы кафедры")
+        self.assertContains(home, "Толстовка, блокнот, кружка")
+        self.assertContains(home, "Форма на сайте")
+        self.assertContains(home, "2-й Кожуховский проезд, д. 12, стр. 1")
         self.assertContains(home, 'class="hero"')
         self.assertContains(home, 'class="hero-photo"')
-        self.assertContains(home, "img/goods/totek-lm-5w30.png")
+        self.assertContains(home, "img/goods/kafedra.svg")
         self.assertContains(home, 'class="facts"')
 
     def test_product_card_shows_price_and_cart(self):
@@ -203,7 +204,7 @@ class ShopTests(TestCase):
         self.assertContains(page, "О товаре")
         self.assertContains(page, 'class="price"')
         self.assertContains(page, 'class="buy-box"')
-        self.assertContains(page, "Самовывоз: ул. Малыгина, 20")
+        self.assertContains(page, "Самовывоз: 2-й Кожуховский проезд, д. 12, стр. 1")
         self.assertContains(page, "img/goods/maslo-test.svg")
         catalog = Client().get("/catalog/")
         self.assertContains(catalog, "В корзину")
@@ -212,14 +213,14 @@ class ShopTests(TestCase):
         self.assertContains(catalog, "img/goods/maslo-test.svg")
         Product.objects.create(
             category=Category.objects.get(slug="motornye-masla"),
-            name="ТОТЕК LM-ROAD RACING SAE-5W30",
-            slug="totek-lm-5w30",
-            price="4900",
-            description="канистра",
+            name="Толстовка кафедры",
+            slug="tolstovka-kafedra",
+            price="2500",
+            description="размер",
         )
-        shown = Client().get("/tovar/totek-lm-5w30/")
-        self.assertContains(shown, "img/goods/totek-lm-5w30.png")
-        self.assertNotContains(shown, "img/goods/totek-lm-5w30.svg")
+        shown = Client().get("/tovar/tolstovka-kafedra/")
+        self.assertContains(shown, "img/goods/tolstovka.svg")
+        self.assertNotContains(shown, "img/goods/tolstovka-kafedra.svg")
 
     def test_pack_choice_sets_cart_price(self):
         cat = Category.objects.get(slug="motornye-masla")
@@ -265,7 +266,7 @@ class ShopTests(TestCase):
     def test_shop_texts_without_first_person(self):
         about = Client().get("/o-kompanii/")
         self.assertContains(about, "хранятся в базе магазина")
-        self.assertContains(about, "ОГРНИП 321774600220732")
+        self.assertContains(about, "2-й Кожуховский проезд, д. 12, стр. 1")
         self.assertNotContains(about, "ИП Лукьянов")
         self.assertNotContains(about, "я собрал")
         delivery = Client().get("/dostavka/")
@@ -447,7 +448,7 @@ class ShopTests(TestCase):
         home = Client().get("/")
         self.assertContains(home, "Новый баннер Тотек")
         self.assertContains(home, "Масла и присадки с Малыгина")
-        self.assertContains(home, "img/goods/totek-lm-5w30.png")
+        self.assertContains(home, "img/goods/kafedra.svg")
         section = Category.objects.get(slug="motornye-masla")
         picture = SimpleUploadedFile("razdel.png", b"\x89PNG\r\n\x1a\n", content_type="image/png")
         client.post(
@@ -623,7 +624,7 @@ class ShopTests(TestCase):
         doc = Document(BytesIO(order_docx(order).content))
         sheet_text = "\n".join(p.text for p in doc.paragraphs)
         self.assertIn("Пётр", sheet_text)
-        self.assertIn("ОГРНИП 321774600220732", sheet_text)
+        self.assertIn("Учебный магазин кафедры информационных систем.", sheet_text)
         self.assertNotIn("ИП Лукьянов", sheet_text)
 
     def test_cart_layout_qty_and_order_fields(self):
