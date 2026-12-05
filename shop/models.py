@@ -58,7 +58,7 @@ class Product(models.Model):
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name="products")
     name = models.CharField("название", max_length=200)
     slug = models.SlugField(unique=True)
-    brand = models.CharField("бренд", max_length=80, default="ТОТЕК")
+    brand = models.CharField("бренд", max_length=80, default="Кафедра")
     volume = models.CharField("объём", max_length=40, blank=True)
     price = models.DecimalField("цена", max_digits=10, decimal_places=2)
     old_price = models.DecimalField("старая цена", max_digits=10, decimal_places=2, null=True, blank=True)
