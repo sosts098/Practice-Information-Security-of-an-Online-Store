@@ -49,4 +49,9 @@
     <p><label>Служебная пометка<br><input name="note" maxlength="200" value="{{ window.note }}"></label></p>
     <button type="submit">Сохранить срок</button>
   </form>
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="maintenance_cancel" value="1">
+    <p><button type="submit" class="btn ghost">Отменить технические работы</button></p>
+  </form>
 {% endblock %}

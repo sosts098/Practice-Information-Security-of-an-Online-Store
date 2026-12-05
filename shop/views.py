@@ -664,6 +664,10 @@ def manager_requests(request):
 @need_roles("admin")
 def panel_home(request):
     _crumbs(request, [("Панель", request.path)])
+    if request.method == "POST" and request.POST.get("maintenance_cancel"):
+        MaintenanceWindow.objects.all().delete()
+        messages.success(request, "Технические работы отменены.")
+        return redirect("panel_home")
     if request.method == "POST" and request.POST.get("maintenance"):
         try:
             starts = timezone.make_aware(datetime.strptime(request.POST.get("starts", ""), "%Y-%m-%dT%H:%M"))
