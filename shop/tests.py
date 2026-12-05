@@ -575,14 +575,14 @@ class ShopTests(TestCase):
         folder = Path(tempfile.mkdtemp())
         path = folder / ".env"
         path.write_text(
-            "POSTGRES_HOST=127.0.0.1\nPOSTGRES_DB=avtorazvitie_dev_db\nPOSTGRES_USER=avtorazvitie_dev_db\n",
+            "POSTGRES_HOST=127.0.0.1\nPOSTGRES_DB=muiv_magazin\nPOSTGRES_USER=muiv_magazin\n",
             encoding="utf-8",
         )
         env = {"POSTGRES_HOST": "already"}
         apply_env_file(path, env)
         self.assertEqual(env["POSTGRES_HOST"], "already")
-        self.assertEqual(env["POSTGRES_DB"], "avtorazvitie_dev_db")
-        self.assertEqual(env["POSTGRES_USER"], "avtorazvitie_dev_db")
+        self.assertEqual(env["POSTGRES_DB"], "muiv_magazin")
+        self.assertEqual(env["POSTGRES_USER"], "muiv_magazin")
 
     def test_database_reads_host_or_stays_on_file(self):
         from config.settings import database_settings
@@ -593,7 +593,7 @@ class ShopTests(TestCase):
             {
                 "POSTGRES_HOST": "127.0.0.1",
                 "POSTGRES_PORT": "5432",
-                "POSTGRES_DB": "avtorazvitie",
+                "POSTGRES_DB": "muiv_magazin",
                 "POSTGRES_USER": "shop",
                 "POSTGRES_PASSWORD": "from-env",
             },
@@ -602,13 +602,13 @@ class ShopTests(TestCase):
         self.assertEqual(remote["default"]["ENGINE"], "django.db.backends.postgresql")
         self.assertEqual(remote["default"]["HOST"], "127.0.0.1")
         self.assertEqual(remote["default"]["PORT"], "5432")
-        self.assertEqual(remote["default"]["NAME"], "avtorazvitie")
+        self.assertEqual(remote["default"]["NAME"], "muiv_magazin")
         self.assertEqual(remote["default"]["USER"], "shop")
         self.assertEqual(remote["default"]["PASSWORD"], "from-env")
-        self.assertIn("avtorazvitie_dev_db", settings.DATABASES["default"]["NAME"])
+        self.assertIn("muiv_magazin", str(settings.DATABASES["default"]["NAME"]))
         self.assertEqual(settings.DATABASES["default"]["HOST"], "127.0.0.1")
         self.assertEqual(settings.DATABASES["default"]["PORT"], "5432")
-        self.assertEqual(settings.DATABASES["default"]["USER"], "avtorazvitie_dev_db")
+        self.assertEqual(settings.DATABASES["default"]["USER"], "muiv_magazin")
 
     def test_guest_order_keeps_name(self):
         from io import BytesIO

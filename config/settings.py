@@ -105,7 +105,6 @@ def database_settings(env, base_dir):
 
 # Локально хост, порт, имя базы и пароль читаются из .env.
 # На хостинге файла нет, сайт остаётся на SQLite.
-# Имя базы prod, когда появится сервер: avtorazvitie_db.
 DATABASES = database_settings(os.environ, BASE_DIR)
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -131,7 +130,7 @@ LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
 # номер версии в кабинете администратора и менеджера
-PRODUCT_VERSION = "1.0.104"
+PRODUCT_VERSION = "1.0.105"
 
 # каталог выгрузок docx и xlsx
 EXPORT_DIR = BASE_DIR / "exports"
