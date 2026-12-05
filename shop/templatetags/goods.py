@@ -11,6 +11,9 @@ PHOTO_FILES = {
     "kurs-bazy": "kurs.svg",
     "kurs-bezopasnost": "kurs.svg",
     "kurs-veb": "kurs.svg",
+    "den-otkrytyh": "campus.webp",
+    "vstrecha-kafedry": "campus.webp",
+    "konferenciya-is": "campus.webp",
 }
 
 
