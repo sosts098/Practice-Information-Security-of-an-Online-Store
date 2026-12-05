@@ -4,6 +4,7 @@
 {% block title %}Корзина{% endblock %}
 {% block content %}
 <div class="cart-board">
+  {% if order_error %}<p class="order-error">{{ order_error }}</p>{% endif %}
   {% if rows %}
     <div class="cart-layout">
       <section class="cart-sheet">
@@ -47,8 +48,9 @@
       <aside class="cart-side">
         <p class="cart-pieces">{{ pieces }}</p>
         <p class="cart-total"><span>Итого</span> <strong>{{ total }} ₽</strong></p>
-        <form class="order-form" method="post" action="{% url 'cart_order' %}">{% csrf_token %}{{ form.as_p }}
-          <p class="consent"><label><input type="checkbox" name="consent" value="1"><span>Согласен на <a class="policy-open" href="{% url 'privacy' %}">обработку персональных данных</a></span></label></p>
+        <form class="order-form" method="post" action="{% url 'cart_order' %}" novalidate>{% csrf_token %}{{ form.as_p }}
+          <p class="consent"><label><input type="checkbox" name="consent" value="1"{% if consent_on %} checked{% endif %}><span>Согласен на обработку персональных данных</span></label></p>
+          <p class="meta"><a href="{% url 'privacy' %}" target="_blank" rel="noopener">Политика обработки персональных данных</a></p>
           <button type="submit">Оформить заказ</button>
         </form>
       </aside>

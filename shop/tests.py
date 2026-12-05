@@ -382,6 +382,40 @@ class ShopTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Order.objects.filter(user=self.buyer).count(), 1)
 
+    def test_formatted_phone_places_order(self):
+        client = Client()
+        client.login(username="buyer2", password="Parol-Buyer-26")
+        client.post("/cart/add/maslo-test/")
+        response = client.post(
+            "/cart/order/",
+            {
+                "phone": "+7 (123) 456-78-90",
+                "address": "луна",
+                "comment": "повседневных задач, завершая многовековой путь",
+                "consent": "1",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        order = Order.objects.get(user=self.buyer)
+        self.assertEqual(order.phone, "+7 (123) 456-78-90")
+        self.assertEqual(order.address, "луна")
+        self.assertEqual(CartItem.objects.filter(user=self.buyer).count(), 0)
+
+    def test_order_error_keeps_typed_address(self):
+        client = Client()
+        client.login(username="buyer2", password="Parol-Buyer-26")
+        client.post("/cart/add/maslo-test/")
+        response = client.post(
+            "/cart/order/",
+            {"phone": "", "address": "луна", "comment": "забрать вечером", "consent": "1"},
+            follow=True,
+        )
+        self.assertContains(response, "Укажите телефон и адрес. Товары в корзине сохранятся.")
+        self.assertContains(response, "луна")
+        self.assertContains(response, "забрать вечером")
+        self.assertContains(response, "novalidate")
+        self.assertEqual(Order.objects.filter(user=self.buyer).count(), 0)
+
     def test_panel_saves_price(self):
         client = Client()
         client.login(username="admin2", password="Parol-Admin-26")
