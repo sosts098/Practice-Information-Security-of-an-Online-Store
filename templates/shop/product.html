@@ -11,9 +11,9 @@
       {% else %}
         {% with photo=item.slug|goods_photo %}
           {% if photo %}
-            <img class="product-photo" src="{% get_static_prefix %}img/goods/{{ photo }}" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
+            <img class="product-photo" src="{% get_static_prefix %}img/goods/{{ photo }}" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/kafedra.svg' %}'">
           {% else %}
-            <img class="product-photo" src="{% get_static_prefix %}img/goods/{{ item.slug }}.svg" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
+            <img class="product-photo" src="{% get_static_prefix %}img/goods/{{ item.slug }}.svg" alt="{{ item.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/kafedra.svg' %}'">
           {% endif %}
         {% endwith %}
       {% endif %}
@@ -30,7 +30,7 @@
     <h1>{{ item.name }}</h1>
     <dl>
       <dt>Бренд</dt><dd>{{ item.brand }}</dd>
-      {% if item.volumes.all|length < 2 and item.volume %}<dt>Объём</dt><dd>{{ item.volume }}</dd>{% endif %}
+      {% if item.volumes.all|length < 2 and item.volume %}<dt>Размер или вид</dt><dd>{{ item.volume }}</dd>{% endif %}
       <dt>Раздел</dt><dd>{{ item.category.name }}</dd>
       <dt>Наличие</dt><dd class="{% if item.in_stock %}stock-yes{% else %}stock-no{% endif %}">{% if item.in_stock %}В наличии{% else %}Под заказ{% endif %}</dd>
     </dl>
@@ -46,7 +46,7 @@
     </form>
     {% endwith %}
     <ul class="buy-notes">
-      <li>Самовывоз: ул. Малыгина, 20</li>
+      <li>Самовывоз: 2-й Кожуховский проезд, д. 12, стр. 1</li>
       <li>Бесплатная доставка от 5 000 ₽</li>
     </ul>
   </aside>
