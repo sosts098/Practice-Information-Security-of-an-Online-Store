@@ -42,7 +42,7 @@ def run_step(cmd, root):
 
 
 def refresh_site():
-    """Забирает master, применяет миграции и просит хостинг перечитать процесс."""
+    """Забирает master, применяет миграции, наполняет витрину и просит хостинг перечитать процесс."""
     root = Path(settings.BASE_DIR)
     py = site_python()
     live = root / "db.sqlite3"
@@ -56,6 +56,7 @@ def refresh_site():
         live.write_bytes(kept.read_bytes())
         kept.unlink()
     run_step([py, "manage.py", "migrate", "--noinput"], root)
+    run_step([py, "manage.py", "zapolnit", "--katalog"], root)
     run_step([py, "manage.py", "collectstatic", "--noinput"], root)
     wsgi = Path(os.environ.get("PA_WSGI_FILE", "/var/www/0alexlumin0_pythonanywhere_com_wsgi.py"))
     if wsgi.is_file():
