@@ -18,9 +18,9 @@
                 {% else %}
                   {% with photo=row.product.slug|goods_photo %}
                     {% if photo %}
-                      <img class="cart-photo" src="{% get_static_prefix %}img/goods/{{ photo }}" alt="{{ row.product.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
+                      <img class="cart-photo" src="{% get_static_prefix %}img/goods/{{ photo }}" alt="{{ row.product.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/kafedra.svg' %}'">
                     {% else %}
-                      <img class="cart-photo" src="{% get_static_prefix %}img/goods/{{ row.product.slug }}.svg" alt="{{ row.product.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/canister.svg' %}'">
+                      <img class="cart-photo" src="{% get_static_prefix %}img/goods/{{ row.product.slug }}.svg" alt="{{ row.product.name }}" onerror="this.onerror=null;this.src='{% static 'img/goods/kafedra.svg' %}'">
                     {% endif %}
                   {% endwith %}
                 {% endif %}
