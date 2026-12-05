@@ -4,24 +4,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Авто-Развитие{% endblock %}</title>
+  <title>{% block title %}Магазин кафедры{% endblock %}</title>
   <link rel="icon" href="{% static 'img/logo.svg' %}?v={{ product_version }}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/site.css' %}?v={{ product_version }}">
 </head>
 <body>
   <header class="top">
     <div class="wrap top-line">
-      <p class="top-note">Официальный дилер Тотек · Москва, ул. Малыгина, 20 · 8 (916) 245-45-24</p>
+      <p class="top-note">Учебный магазин кафедры информационных систем · Москва, 2-й Кожуховский проезд, д. 12, стр. 1</p>
     </div>
     <div class="wrap top-row">
       <a class="logo" href="{% url 'home' %}">
         <img src="{% static 'img/logo.svg' %}?v={{ product_version }}" alt="" width="40" height="40">
-        <span>Авто-Развитие</span>
+        <span>Магазин кафедры</span>
       </a>
       <a class="catalog-btn" href="{% url 'catalog' %}">Каталог</a>
       <form class="finder" method="get" action="{% url 'catalog' %}">
         <label class="finder-label" for="finder-q">Поиск по каталогу</label>
-        <input id="finder-q" type="search" name="q" value="{{ request.GET.q }}" placeholder="Масло, присадка, Тотек" autocomplete="off">
+        <input id="finder-q" type="search" name="q" value="{{ request.GET.q }}" placeholder="Толстовка, блокнот, курс" autocomplete="off">
         <button type="submit">Найти</button>
       </form>
       <nav class="account">
@@ -43,11 +43,11 @@
     <nav class="menu wrap" aria-label="Меню">
       <a href="{% url 'home' %}">Главная</a>
       <a href="{% url 'catalog' %}">Каталог</a>
-      <a href="{% url 'brand_totek' %}">Тотек</a>
-      <a href="{% url 'brand_grin' %}">Гринол</a>
-      <a href="{% url 'cat_masla' %}">Масла</a>
-      <a href="{% url 'cat_prisadki' %}">Присадки</a>
-      <a href="{% url 'about' %}">О компании</a>
+      <a href="{% url 'merch' %}">Мерч</a>
+      <a href="{% url 'cat_tolstovki' %}">Толстовки</a>
+      <a href="{% url 'cat_kantselyariya' %}">Канцелярия</a>
+      <a href="{% url 'cat_kursy' %}">Курсы</a>
+      <a href="{% url 'about' %}">О кафедре</a>
       <a href="{% url 'delivery' %}">Доставка</a>
       <a href="{% url 'articles' %}">Статьи</a>
       <a href="{% url 'reviews' %}">Отзывы</a>
@@ -86,7 +86,7 @@
     <div class="wrap subscribe-row">
       <div>
         <strong>Подпишитесь и будьте в курсе новинок</strong>
-        <p>Новые масла, присадки и поставки.</p>
+        <p>Новый мерч кафедры и набор на курсы.</p>
       </div>
       <form method="post" action="{% url 'subscribe' %}">
         {% csrf_token %}
@@ -101,9 +101,9 @@
   <footer>
     <div class="wrap foot">
       <div>
-        <strong>Авто-Развитие</strong>
-        <p>ОГРНИП 321774600220732</p>
-        <p>Москва, ул. Малыгина, 20</p>
+        <strong>Магазин кафедры</strong>
+        <p>Кафедра информационных систем</p>
+        <p>Москва, 2-й Кожуховский проезд, д. 12, стр. 1</p>
         <p><a class="policy-open" href="{% url 'privacy' %}">Политика обработки персональных данных</a></p>
         <p><a href="{% url 'partners' %}">Партнёрам</a></p>
       </div>

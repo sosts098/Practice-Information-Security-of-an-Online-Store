@@ -12,7 +12,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db.models import Sum
 from django.core.paginator import Paginator
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -31,7 +31,7 @@ from isms.views import account_activity
 
 from .access import need_roles, role_name
 from . import basket
-from .catalog_help import cart_total, goods_query, order_public_status, pieces_phrase
+from .catalog_help import cart_total, goods_query, order_public_status, pieces_phrase, shop_categories, shop_products
 from .exports import order_docx, order_xlsx
 from .forms import AddressForm, ContactForm, OrderForm, ProductForm, ReviewForm
 from .models import sync_default_pack
@@ -73,7 +73,7 @@ def robots(request):
 def home(request):
     _crumbs(request, [])
     request.crumbs = [("Главная", "/")]
-    goods = Product.objects.filter(in_stock=True).prefetch_related("images")[:8]
+    goods = shop_products().filter(in_stock=True)[:8]
     face = Storefront.objects.filter(pk=1).first()
     return render(request, "shop/home.html", {"goods": goods, "face": face})
 
@@ -86,22 +86,43 @@ def catalog(request):
     return render(
         request,
         "shop/catalog.html",
-        {"goods": qs, "q": q, "brand": brand, "categories": Category.objects.all()},
+        {"goods": qs, "q": q, "brand": brand, "categories": shop_categories()},
     )
 
 
+EMPTY_SECTIONS = {
+    "tolstovki": "Толстовки",
+    "kantselyariya": "Канцелярия",
+    "kursy": "Курсы",
+}
+
+
 def category(request, slug):
-    cat = get_object_or_404(Category, slug=slug)
-    _crumbs(request, [("Каталог", "/catalog/"), (cat.name, request.path)])
-    goods = cat.products.prefetch_related("images")
-    return render(request, "shop/category.html", {"cat": cat, "goods": goods})
+    cat = Category.objects.filter(slug=slug).first()
+    if cat is None and slug not in EMPTY_SECTIONS:
+        raise Http404("Раздел не найден.")
+    title = cat.name if cat else EMPTY_SECTIONS[slug]
+    _crumbs(request, [("Каталог", "/catalog/"), (title, request.path)])
+    goods = cat.products.prefetch_related("images") if cat else Product.objects.none()
+    return render(request, "shop/category.html", {"cat": cat, "goods": goods, "title": title})
+
+
+def merch_page(request):
+    """Мерч кафедры: толстовки и канцелярия, без курсов."""
+    _crumbs(request, [("Мерч", request.path)])
+    goods = shop_products().filter(category__slug__in=["tolstovki", "kantselyariya"])
+    return render(
+        request,
+        "shop/catalog.html",
+        {"goods": goods, "q": "", "brand": "", "title": "Мерч", "categories": shop_categories()},
+    )
 
 
 def brand_page(request, brand, title):
     _crumbs(request, [(title, request.path)])
     q = request.GET.get("q", "").strip()
     goods = goods_query(q, brand)
-    return render(request, "shop/catalog.html", {"goods": goods, "q": q, "brand": brand, "title": title, "categories": Category.objects.all()})
+    return render(request, "shop/catalog.html", {"goods": goods, "q": q, "brand": brand, "title": title, "categories": shop_categories()})
 
 
 def product(request, slug):
@@ -112,7 +133,7 @@ def product(request, slug):
 
 
 def page_about(request):
-    _crumbs(request, [("О компании", request.path)])
+    _crumbs(request, [("О кафедре", request.path)])
     return render(request, "shop/about.html")
 
 
