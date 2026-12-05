@@ -6,7 +6,7 @@
   --card: #ffffff;
   --line: #e3e6ea;
   --accent: #d0121a;
-  --accent-2: #1f4d3a;
+  --accent-2: #8f1d1d;
   --shop: #d0121a;
   --ok: #e7f3ea;
   --ok-line: #b7d7c0;
@@ -374,9 +374,18 @@ button.login-submit:disabled { opacity: 0.55; }
 .hero-photo {
   width: 100%;
   height: 260px;
-  object-fit: contain;
+  object-fit: cover;
   background: #fff;
   border-radius: 12px;
+}
+img.hero-photo {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  height: 280px;
+}
+img.card-photo[src$=".webp"],
+img.product-photo[src$=".webp"] {
+  object-fit: cover;
 }
 .section-photo {
   width: min(360px, 100%);
@@ -617,7 +626,7 @@ tr:hover td { background: #fafbfc; }
   margin: 0;
 }
 .errorlist { color: var(--danger); padding-left: 18px; margin: 4px 0; }
-.stock-yes { color: #178a3d; font-weight: 700; }
+.stock-yes { color: var(--ink); font-weight: 700; }
 .stock-no { color: var(--danger); font-weight: 600; }
 .pager { display: flex; gap: 8px; margin: 16px 0; }
 .section { margin: 28px 0; }

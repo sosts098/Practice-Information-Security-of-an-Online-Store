@@ -1,4 +1,4 @@
-"""Настройки учебного магазина кафедры информационных систем."""
+"""Настройки магазина МУИВ."""
 
 import os
 from pathlib import Path
@@ -131,7 +131,7 @@ LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "home"
 
 # номер версии в кабинете администратора и менеджера
-PRODUCT_VERSION = "1.0.95"
+PRODUCT_VERSION = "1.0.96"
 
 # каталог выгрузок docx и xlsx
 EXPORT_DIR = BASE_DIR / "exports"
