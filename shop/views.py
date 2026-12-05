@@ -10,6 +10,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.db import DatabaseError, transaction
 from django.db.models import Sum
 from django.core.paginator import Paginator
 from django.http import Http404, HttpResponse
@@ -17,6 +18,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.crypto import get_random_string
+from django.views.decorators.cache import never_cache
 
 from isms.anomaly import (
     LOGIN_FAIL_LIMIT,
@@ -345,6 +347,22 @@ def cart_add(request, slug):
     return redirect("cart")
 
 
+def _order_retry(request):
+    """Забирает прошлую неудачную отправку, чтобы поля и текст ошибки не пропадали."""
+    data = request.session.pop("order_retry", None)
+    error = request.session.pop("order_error", "")
+    return data, error
+
+
+def _keep_order(request, text):
+    """Возвращает на корзину с тем, что человек уже ввёл."""
+    request.session["order_retry"] = request.POST.dict()
+    request.session["order_error"] = text
+    messages.error(request, text)
+    return redirect("cart")
+
+
+@never_cache
 def cart_view(request):
     _crumbs(request, [("Корзина", request.path)])
     rows = basket.lines(request)
@@ -355,12 +373,25 @@ def cart_view(request):
     if not guest:
         phone = getattr(getattr(request.user, "profile", None), "phone", "")
         person = request.user.get_full_name().strip() or request.user.username
-    form = OrderForm(guest=guest, initial={"phone": phone})
+    posted, order_error = _order_retry(request)
+    consent_on = bool(posted and posted.get("consent") == "1")
+    if posted:
+        form = OrderForm(posted, guest=guest)
+    else:
+        form = OrderForm(guest=guest, initial={"phone": phone})
     pieces = pieces_phrase(sum(row.qty for row in rows))
     return render(
         request,
         "shop/cart.html",
-        {"rows": rows, "total": total, "form": form, "person": person, "pieces": pieces},
+        {
+            "rows": rows,
+            "total": total,
+            "form": form,
+            "person": person,
+            "pieces": pieces,
+            "order_error": order_error,
+            "consent_on": consent_on,
+        },
     )
 
 
@@ -381,6 +412,7 @@ def cart_qty(request):
     return redirect("cart")
 
 
+@never_cache
 def cart_order(request):
     if request.method != "POST":
         return redirect("cart")
@@ -388,52 +420,53 @@ def cart_order(request):
     guest = not request.user.is_authenticated
     form = OrderForm(request.POST, guest=guest)
     if not rows:
-        messages.error(request, "Корзина пуста.")
-        return redirect("cart")
+        return _keep_order(request, "Корзина пуста.")
     if not form.is_valid():
         if guest and not (request.POST.get("name") or "").strip():
-            messages.error(request, "Укажите имя, телефон и адрес. Товары в корзине сохранятся.")
-        else:
-            messages.error(request, "Укажите телефон и адрес. Товары в корзине сохранятся.")
-        return redirect("cart")
+            return _keep_order(request, "Укажите имя, телефон и адрес. Товары в корзине сохранятся.")
+        return _keep_order(request, "Укажите телефон и адрес. Товары в корзине сохранятся.")
     if any(not row.product.in_stock for row in rows):
-        messages.error(request, "В корзине есть товар, которого нет в наличии.")
-        return redirect("cart")
+        return _keep_order(request, "В корзине есть товар, которого нет в наличии.")
     if request.POST.get("consent") != "1":
-        messages.error(request, "Нужно согласие на обработку персональных данных.")
-        return redirect("cart")
+        return _keep_order(request, "Нужно согласие на обработку персональных данных.")
     total = cart_total(rows)
     user = request.user if request.user.is_authenticated else None
     if user:
-        buyer_name = user.get_full_name() or user.username
+        buyer_name = (user.get_full_name() or user.username)[:80]
         journal_name = user.username
     else:
-        buyer_name = form.cleaned_data["name"].strip()
+        buyer_name = form.cleaned_data["name"].strip()[:80]
         journal_name = buyer_name
-    order = Order.objects.create(
-        user=user,
-        buyer_name=buyer_name,
-        number="MV-" + get_random_string(6).upper(),
-        phone=form.cleaned_data["phone"],
-        address=form.cleaned_data["address"],
-        comment=form.cleaned_data["comment"],
-        total=total,
-    )
-    for row in rows:
-        title = row.product.name
-        if row.unit_label():
-            title = f"{title}, {row.unit_label()}"
-        OrderLine.objects.create(
-            order=order,
-            product=row.product,
-            title=title,
-            price=row.unit_price(),
-            qty=row.qty,
-        )
-    if user:
-        CartItem.objects.filter(user=user).delete()
-    else:
-        basket.clear(request)
+    try:
+        with transaction.atomic():
+            order = Order.objects.create(
+                user=user,
+                buyer_name=buyer_name,
+                number="MV-" + get_random_string(6).upper(),
+                phone=form.cleaned_data["phone"],
+                address=form.cleaned_data["address"],
+                comment=form.cleaned_data["comment"],
+                total=total,
+            )
+            for row in rows:
+                title = row.product.name
+                if row.unit_label():
+                    title = f"{title}, {row.unit_label()}"
+                OrderLine.objects.create(
+                    order=order,
+                    product=row.product,
+                    title=title[:200],
+                    price=row.unit_price(),
+                    qty=row.qty,
+                )
+            if user:
+                CartItem.objects.filter(user=user).delete()
+            else:
+                basket.clear(request)
+    except DatabaseError:
+        return _keep_order(request, "Не удалось сохранить заказ. Товары в корзине сохранятся.")
+    request.session.pop("order_retry", None)
+    request.session.pop("order_error", None)
     AuditEvent.objects.create(
         user=user, username=journal_name, action="order", ok=True, detail=order.number, path="/cart/order/"
     )

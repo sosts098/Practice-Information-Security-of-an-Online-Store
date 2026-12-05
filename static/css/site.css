@@ -625,6 +625,14 @@ tr:hover td { background: #fafbfc; }
   border-radius: 16px;
   margin: 0;
 }
+.order-error {
+  color: #6b2118;
+  background: #fde8e4;
+  border: 1px solid #e7b2a8;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+}
 .errorlist { color: var(--danger); padding-left: 18px; margin: 4px 0; }
 .stock-yes { color: var(--ink); font-weight: 700; }
 .stock-no { color: var(--danger); font-weight: 600; }
