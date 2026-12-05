@@ -13,6 +13,7 @@ urlpatterns = [
     path("tolstovki/", lambda r: views.category(r, "tolstovki"), name="cat_tolstovki"),
     path("kantselyariya/", lambda r: views.category(r, "kantselyariya"), name="cat_kantselyariya"),
     path("kursy/", lambda r: views.category(r, "kursy"), name="cat_kursy"),
+    path("meropriyatiya/", lambda r: views.category(r, "meropriyatiya"), name="cat_meropriyatiya"),
     path("totek/", lambda r: redirect("merch"), name="brand_totek"),
     path("grin/", lambda r: redirect("merch"), name="brand_grin"),
     path("masla/", lambda r: redirect("merch"), name="cat_masla"),

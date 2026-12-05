@@ -32,6 +32,7 @@ MENU = [
     ("Толстовки", "cat_tolstovki"),
     ("Канцелярия", "cat_kantselyariya"),
     ("Курсы", "cat_kursy"),
+    ("Мероприятия", "cat_meropriyatiya"),
     ("О кафедре", "about"),
     ("Доставка", "delivery"),
     ("Статьи", "articles"),

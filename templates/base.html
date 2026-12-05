@@ -4,24 +4,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Магазин кафедры{% endblock %}</title>
+  <title>{% block title %}Магазин МУИВ{% endblock %}</title>
   <link rel="icon" href="{% static 'img/logo.svg' %}?v={{ product_version }}" type="image/svg+xml">
   <link rel="stylesheet" href="{% static 'css/site.css' %}?v={{ product_version }}">
 </head>
 <body>
   <header class="top">
     <div class="wrap top-line">
-      <p class="top-note">Учебный магазин кафедры информационных систем · Москва, 2-й Кожуховский проезд, д. 12, стр. 1</p>
+      <p class="top-note">Магазин МУИВ · Москва, 2-й Кожуховский проезд, д. 12, стр. 1</p>
     </div>
     <div class="wrap top-row">
       <a class="logo" href="{% url 'home' %}">
         <img src="{% static 'img/logo.svg' %}?v={{ product_version }}" alt="" width="40" height="40">
-        <span>Магазин кафедры</span>
+        <span>Магазин МУИВ</span>
       </a>
       <a class="catalog-btn" href="{% url 'catalog' %}">Каталог</a>
       <form class="finder" method="get" action="{% url 'catalog' %}">
         <label class="finder-label" for="finder-q">Поиск по каталогу</label>
-        <input id="finder-q" type="search" name="q" value="{{ request.GET.q }}" placeholder="Толстовка, блокнот, курс" autocomplete="off">
+        <input id="finder-q" type="search" name="q" value="{{ request.GET.q }}" placeholder="Толстовка, курс, мероприятие" autocomplete="off">
         <button type="submit">Найти</button>
       </form>
       <nav class="account">
@@ -47,6 +47,7 @@
       <a href="{% url 'cat_tolstovki' %}">Толстовки</a>
       <a href="{% url 'cat_kantselyariya' %}">Канцелярия</a>
       <a href="{% url 'cat_kursy' %}">Курсы</a>
+      <a href="{% url 'cat_meropriyatiya' %}">Мероприятия</a>
       <a href="{% url 'about' %}">О кафедре</a>
       <a href="{% url 'delivery' %}">Доставка</a>
       <a href="{% url 'articles' %}">Статьи</a>
@@ -86,7 +87,7 @@
     <div class="wrap subscribe-row">
       <div>
         <strong>Подпишитесь и будьте в курсе новинок</strong>
-        <p>Новый мерч кафедры и набор на курсы.</p>
+        <p>Новый мерч, набор на курсы и ближайшие мероприятия.</p>
       </div>
       <form method="post" action="{% url 'subscribe' %}">
         {% csrf_token %}
@@ -101,8 +102,8 @@
   <footer>
     <div class="wrap foot">
       <div>
-        <strong>Магазин кафедры</strong>
-        <p>Кафедра информационных систем</p>
+        <strong>Магазин МУИВ</strong>
+        <p>Московский университет им. С.Ю. Витте</p>
         <p>Москва, 2-й Кожуховский проезд, д. 12, стр. 1</p>
         <p><a class="policy-open" href="{% url 'privacy' %}">Политика обработки персональных данных</a></p>
         <p><a href="{% url 'partners' %}">Партнёрам</a></p>
