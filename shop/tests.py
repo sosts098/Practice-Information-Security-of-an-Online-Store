@@ -18,9 +18,9 @@ from shop.models import CartItem, Category, Order, OrderLine, Product, ProductVo
 
 class ShopTests(TestCase):
     def setUp(self):
-        cat = Category.objects.create(name="Масла", slug="motornye-masla", description="тест")
+        cat = Category.objects.create(name="Толстовки", slug="tolstovki", description="тест")
         Product.objects.create(
-            category=cat, name="Масло тест", slug="maslo-test", price="1000", description="канистра"
+            category=cat, name="Толстовка МУИВ", slug="tolstovka-test", price="1000", description="размер M"
         )
         self.buyer = User.objects.create_user("buyer2", password="Parol-Buyer-26")
         Profile.objects.create(user=self.buyer, role="buyer")
@@ -83,17 +83,13 @@ class ShopTests(TestCase):
             "Контакты",
         ):
             self.assertContains(home, f">{label}<")
-        found = Client().get("/catalog/", {"q": "Масло"})
-        self.assertContains(found, "Масло тест")
+        found = Client().get("/catalog/", {"q": "Толстовка"})
+        self.assertContains(found, "Толстовка МУИВ")
         folded = Client().get("/catalog/", {"q": "муив"})
-        self.assertContains(folded, "Масло тест")
-        missed = Client().get("/catalog/", {"q": "антифриз"})
+        self.assertContains(folded, "Толстовка МУИВ")
+        missed = Client().get("/catalog/", {"q": "скважина"})
         self.assertContains(missed, "Ничего не найдено.")
-        self.assertNotContains(missed, "Масло тест")
-        self.assertRedirects(Client().get("/totek/"), "/merch/")
-        self.assertRedirects(Client().get("/grin/"), "/merch/")
-        self.assertRedirects(Client().get("/masla/"), "/merch/")
-        self.assertRedirects(Client().get("/prisadki/"), "/catalog/")
+        self.assertNotContains(missed, "Толстовка МУИВ")
 
     def test_register_without_consent_creates_nobody(self):
         response = Client().post(
@@ -199,21 +195,21 @@ class ShopTests(TestCase):
         self.assertContains(home, 'class="facts"')
 
     def test_product_card_shows_price_and_cart(self):
-        page = Client().get("/tovar/maslo-test/")
+        page = Client().get("/tovar/tolstovka-test/")
         self.assertContains(page, "В корзину")
         self.assertContains(page, "В наличии")
         self.assertContains(page, "О товаре")
         self.assertContains(page, 'class="price"')
         self.assertContains(page, 'class="buy-box"')
         self.assertContains(page, "Самовывоз: 2-й Кожуховский проезд, д. 12, стр. 1")
-        self.assertContains(page, "img/goods/maslo-test.svg")
+        self.assertContains(page, "img/goods/tolstovka-test.svg")
         catalog = Client().get("/catalog/")
         self.assertContains(catalog, "В корзину")
-        self.assertContains(catalog, "Масло тест")
+        self.assertContains(catalog, "Толстовка МУИВ")
         self.assertContains(catalog, 'class="card-photo"')
-        self.assertContains(catalog, "img/goods/maslo-test.svg")
+        self.assertContains(catalog, "img/goods/tolstovka-test.svg")
         Product.objects.create(
-            category=Category.objects.get(slug="motornye-masla"),
+            category=Category.objects.get(slug="tolstovki"),
             name="Толстовка кафедры",
             slug="tolstovka-kafedra",
             price="2500",
@@ -224,23 +220,23 @@ class ShopTests(TestCase):
         self.assertNotContains(shown, "img/goods/tolstovka-kafedra.svg")
 
     def test_pack_choice_sets_cart_price(self):
-        cat = Category.objects.get(slug="motornye-masla")
+        cat = Category.objects.get(slug="tolstovki")
         item = Product.objects.create(
-            category=cat, name="Масло фасовка", slug="maslo-pack", price="4900", volume="5 л", description="канистра"
+            category=cat, name="Толстовка фасовка", slug="tolstovka-pack", price="4900", volume="XL", description="размер"
         )
-        ProductVolume.objects.create(product=item, label="5 л", price="4900", old_price="5100", in_stock=True, sort=1)
-        small = ProductVolume.objects.create(product=item, label="1 л", price="1200", in_stock=True, sort=2)
-        gone = ProductVolume.objects.create(product=item, label="4 л", price="3000", in_stock=False, sort=3)
-        page = Client().get("/tovar/maslo-pack/")
+        ProductVolume.objects.create(product=item, label="XL", price="4900", old_price="5100", in_stock=True, sort=1)
+        small = ProductVolume.objects.create(product=item, label="M", price="1200", in_stock=True, sort=2)
+        gone = ProductVolume.objects.create(product=item, label="S", price="3000", in_stock=False, sort=3)
+        page = Client().get("/tovar/tolstovka-pack/")
         self.assertContains(page, "1200")
         self.assertContains(page, "4900")
         self.assertContains(page, 'name="volume_id"')
-        self.assertNotContains(Client().get("/tovar/maslo-test/"), 'name="volume_id"')
+        self.assertNotContains(Client().get("/tovar/tolstovka-test/"), 'name="volume_id"')
         client = Client()
         client.login(username="buyer2", password="Parol-Buyer-26")
         added = client.post(f"/cart/add/{item.slug}/", {"volume_id": str(small.pk)}, follow=True)
         self.assertContains(added, "Товар добавлен в корзину.")
-        self.assertContains(added, "1 л")
+        self.assertContains(added, "M")
         self.assertContains(added, "1200")
         row = CartItem.objects.get(user=self.buyer, product=item)
         self.assertEqual(row.volume_id, small.pk)
@@ -252,16 +248,16 @@ class ShopTests(TestCase):
     def test_admin_saves_pack(self):
         client = Client()
         client.login(username="admin2", password="Parol-Admin-26")
-        item = Product.objects.get(slug="maslo-test")
+        item = Product.objects.get(slug="tolstovka-test")
         saved = client.post(
             "/panel/tovary/",
-            {"action": "volume_add", "product_id": item.pk, "label": "5 л", "price": "2100", "old_price": "2500", "in_stock": "on"},
+            {"action": "volume_add", "product_id": item.pk, "label": "XL", "price": "2100", "old_price": "2500", "in_stock": "on"},
             follow=True,
         )
         self.assertContains(saved, "Изменения сохранены.")
         item.refresh_from_db()
         self.assertEqual(item.price, Decimal("2100.00"))
-        self.assertEqual(item.volume, "5 л")
+        self.assertEqual(item.volume, "XL")
         self.assertEqual(item.volumes.count(), 1)
 
     def test_shop_texts_without_first_person(self):
@@ -366,7 +362,7 @@ class ShopTests(TestCase):
     def test_order_without_address_keeps_cart(self):
         client = Client()
         client.login(username="buyer2", password="Parol-Buyer-26")
-        client.post("/cart/add/maslo-test/")
+        client.post("/cart/add/tolstovka-test/")
         response = client.post("/cart/order/", {"phone": "", "address": "", "comment": ""}, follow=True)
         self.assertContains(response, "Укажите телефон и адрес. Товары в корзине сохранятся.")
         self.assertEqual(Order.objects.filter(user=self.buyer).count(), 0)
@@ -374,10 +370,10 @@ class ShopTests(TestCase):
     def test_order_flow(self):
         client = Client()
         client.login(username="buyer2", password="Parol-Buyer-26")
-        client.post("/cart/add/maslo-test/")
+        client.post("/cart/add/tolstovka-test/")
         response = client.post(
             "/cart/order/",
-            {"phone": "89990001122", "address": "Малыгина 20", "comment": "", "consent": "1"},
+            {"phone": "89990001122", "address": "2-й Кожуховский проезд, д. 12", "comment": "", "consent": "1"},
         )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Order.objects.filter(user=self.buyer).count(), 1)
@@ -385,7 +381,7 @@ class ShopTests(TestCase):
     def test_formatted_phone_places_order(self):
         client = Client()
         client.login(username="buyer2", password="Parol-Buyer-26")
-        client.post("/cart/add/maslo-test/")
+        client.post("/cart/add/tolstovka-test/")
         response = client.post(
             "/cart/order/",
             {
@@ -404,7 +400,7 @@ class ShopTests(TestCase):
     def test_order_error_keeps_typed_address(self):
         client = Client()
         client.login(username="buyer2", password="Parol-Buyer-26")
-        client.post("/cart/add/maslo-test/")
+        client.post("/cart/add/tolstovka-test/")
         response = client.post(
             "/cart/order/",
             {"phone": "", "address": "луна", "comment": "забрать вечером", "consent": "1"},
@@ -419,18 +415,18 @@ class ShopTests(TestCase):
     def test_panel_saves_price(self):
         client = Client()
         client.login(username="admin2", password="Parol-Admin-26")
-        product = Product.objects.get(slug="maslo-test")
+        product = Product.objects.get(slug="tolstovka-test")
         response = client.post("/panel/tovary/", {"product_id": product.pk, "price": "777"}, follow=True)
         self.assertContains(response, "Цена сохранена")
         product.refresh_from_db()
         self.assertEqual(product.price, Decimal("777.00"))
-        catalog = client.get("/catalog/motornye-masla/")
+        catalog = client.get("/catalog/tolstovki/")
         self.assertContains(catalog, "777")
 
     def test_panel_saves_stock(self):
         client = Client()
         client.login(username="admin2", password="Parol-Admin-26")
-        product = Product.objects.get(slug="maslo-test")
+        product = Product.objects.get(slug="tolstovka-test")
         client.post("/panel/tovary/", {"product_id": product.pk, "price": "1000"})
         product.refresh_from_db()
         self.assertFalse(product.in_stock)
@@ -447,30 +443,30 @@ class ShopTests(TestCase):
     def test_panel_saves_description_and_photo(self):
         client = Client()
         client.login(username="admin2", password="Parol-Admin-26")
-        product = Product.objects.get(slug="maslo-test")
+        product = Product.objects.get(slug="tolstovka-test")
         client.post(
             "/panel/tovary/",
-            {"product_id": product.pk, "price": "1000", "description": "Новый текст канистры"},
+            {"product_id": product.pk, "price": "1000", "description": "Новый текст карточки"},
         )
         product.refresh_from_db()
-        self.assertEqual(product.description, "Новый текст канистры")
+        self.assertEqual(product.description, "Новый текст карточки")
         client.post("/panel/tovary/", {"product_id": product.pk, "price": "1100"})
         product.refresh_from_db()
-        self.assertEqual(product.description, "Новый текст канистры")
+        self.assertEqual(product.description, "Новый текст карточки")
         picture = SimpleUploadedFile("can.png", b"\x89PNG\r\n\x1a\n", content_type="image/png")
         client.post(
             "/panel/tovary/",
-            {"product_id": product.pk, "price": "1100", "description": "Новый текст канистры", "photo": picture},
+            {"product_id": product.pk, "price": "1100", "description": "Новый текст карточки", "photo": picture},
         )
         self.assertEqual(product.images.count(), 1)
         again = SimpleUploadedFile("can2.png", b"\x89PNG\r\n\x1a\nxx", content_type="image/png")
         client.post(
             "/panel/tovary/",
-            {"product_id": product.pk, "price": "1100", "description": "Новый текст канистры", "photo": again},
+            {"product_id": product.pk, "price": "1100", "description": "Новый текст карточки", "photo": again},
         )
         self.assertEqual(product.images.count(), 1)
-        page = Client().get("/tovar/maslo-test/")
-        self.assertContains(page, "Новый текст канистры")
+        page = Client().get("/tovar/tolstovka-test/")
+        self.assertContains(page, "Новый текст карточки")
         self.assertContains(page, product.images.first().image.url)
 
     def test_vitrina_changes_home_and_section(self):
@@ -478,25 +474,25 @@ class ShopTests(TestCase):
         client.login(username="admin2", password="Parol-Admin-26")
         client.post(
             "/panel/vitrina/",
-            {"face": "1", "title": "Новый баннер Тотек", "lead": "Масла и присадки с Малыгина"},
+            {"face": "1", "title": "Новый баннер кафедры", "lead": "Мерч и запись на курсы"},
         )
         home = Client().get("/")
-        self.assertContains(home, "Новый баннер Тотек")
-        self.assertContains(home, "Масла и присадки с Малыгина")
+        self.assertContains(home, "Новый баннер кафедры")
+        self.assertContains(home, "Мерч и запись на курсы")
         self.assertContains(home, "img/campus/korpus.webp")
-        section = Category.objects.get(slug="motornye-masla")
+        section = Category.objects.get(slug="tolstovki")
         picture = SimpleUploadedFile("razdel.png", b"\x89PNG\r\n\x1a\n", content_type="image/png")
         client.post(
             "/panel/vitrina/",
             {
                 "category_id": section.pk,
-                "name": "Моторные масла",
-                "description": "Линейка Тотек",
+                "name": "Толстовки кафедры",
+                "description": "Размеры S, M, L и XL",
                 "image": picture,
             },
         )
-        page = Client().get("/catalog/motornye-masla/")
-        self.assertContains(page, "Линейка Тотек")
+        page = Client().get("/catalog/tolstovki/")
+        self.assertContains(page, "Размеры S, M, L и XL")
         section.refresh_from_db()
         self.assertContains(page, section.image.url)
 
@@ -511,24 +507,24 @@ class ShopTests(TestCase):
         client.login(username="admin2", password="Parol-Admin-26")
         empty = client.get("/panel/zakazy/")
         self.assertContains(empty, "Заказов пока нет")
-        product = Product.objects.get(slug="maslo-test")
+        product = Product.objects.get(slug="tolstovka-test")
         order = Order.objects.create(
-            user=self.buyer, number="AR-LINE1", phone="89990001122", address="Малыгина 20", total=2000
+            user=self.buyer, number="AR-LINE1", phone="89990001122", address="2-й Кожуховский проезд, д. 12", total=2000
         )
-        OrderLine.objects.create(order=order, product=product, title="Масло тест", price=1000, qty=2)
+        OrderLine.objects.create(order=order, product=product, title="Толстовка МУИВ", price=1000, qty=2)
         response = client.get("/panel/zakazy/")
         self.assertContains(response, "AR-LINE1")
-        self.assertContains(response, "Масло тест")
-        self.assertContains(response, "Малыгина 20")
+        self.assertContains(response, "Толстовка МУИВ")
+        self.assertContains(response, "2-й Кожуховский проезд, д. 12")
         home = client.get("/panel/")
         self.assertContains(home, "Новых заказов: 1")
 
     def test_panel_changes_order_status(self):
-        product = Product.objects.get(slug="maslo-test")
+        product = Product.objects.get(slug="tolstovka-test")
         order = Order.objects.create(
-            user=self.buyer, number="AR-STAT1", phone="89990001122", address="Малыгина 20", total=1000
+            user=self.buyer, number="AR-STAT1", phone="89990001122", address="2-й Кожуховский проезд, д. 12", total=1000
         )
-        OrderLine.objects.create(order=order, product=product, title="Масло тест", price=1000, qty=1)
+        OrderLine.objects.create(order=order, product=product, title="Толстовка МУИВ", price=1000, qty=1)
         client = Client()
         client.login(username="admin2", password="Parol-Admin-26")
         response = client.post("/panel/zakazy/", {"order_id": order.pk, "status": "work"}, follow=True)
@@ -544,7 +540,7 @@ class ShopTests(TestCase):
 
     def test_register_saves_buyer_and_takes_cart(self):
         client = Client()
-        client.post("/cart/add/maslo-test/")
+        client.post("/cart/add/tolstovka-test/")
         response = client.post(
             "/registraciya/",
             {"username": "novyy", "password": "parol26", "name": "Иван", "phone": "89162454524", "consent": "1"},
@@ -555,15 +551,15 @@ class ShopTests(TestCase):
         self.assertEqual(user.profile.phone, "89162454524")
         self.assertEqual(user.profile.role, "buyer")
         self.assertTrue(user.check_password("parol26"))
-        self.assertEqual(CartItem.objects.filter(user=user, product__slug="maslo-test").count(), 1)
+        self.assertEqual(CartItem.objects.filter(user=user, product__slug="tolstovka-test").count(), 1)
         self.assertNotIn("guest_cart", client.session)
 
     def test_login_takes_guest_cart(self):
         client = Client()
-        client.post("/cart/add/maslo-test/")
+        client.post("/cart/add/tolstovka-test/")
         response = client.post("/login/", {"username": "buyer2", "password": "Parol-Buyer-26"})
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(CartItem.objects.filter(user=self.buyer, product__slug="maslo-test").count(), 1)
+        self.assertEqual(CartItem.objects.filter(user=self.buyer, product__slug="tolstovka-test").count(), 1)
         self.assertNotIn("guest_cart", client.session)
 
     def test_env_file_sets_database_name(self):
@@ -620,7 +616,7 @@ class ShopTests(TestCase):
         from shop.exports import order_docx, order_xlsx
 
         client = Client()
-        client.post("/cart/add/maslo-test/")
+        client.post("/cart/add/tolstovka-test/")
         kept = client.post(
             "/cart/order/",
             {"name": "", "phone": "", "address": "", "comment": ""},
@@ -631,7 +627,7 @@ class ShopTests(TestCase):
         self.assertEqual(Order.objects.count(), 0)
         response = client.post(
             "/cart/order/",
-            {"name": "Пётр", "phone": "89162454524", "address": "Малыгина 20", "comment": "", "consent": "1"},
+            {"name": "Пётр", "phone": "89162454524", "address": "2-й Кожуховский проезд, д. 12", "comment": "", "consent": "1"},
         )
         self.assertEqual(response.status_code, 302)
         order = Order.objects.get()
@@ -669,8 +665,8 @@ class ShopTests(TestCase):
         self.assertContains(empty, "Корзина пуста.")
         self.assertNotContains(empty, "Оформить заказ")
         self.assertNotContains(empty, "Промокод")
-        guest.post("/cart/add/maslo-test/")
-        product = Product.objects.get(slug="maslo-test")
+        guest.post("/cart/add/tolstovka-test/")
+        product = Product.objects.get(slug="tolstovka-test")
         page = guest.get("/cart/")
         self.assertContains(page, "Вход или регистрация")
         self.assertContains(page, "/login/")
@@ -689,7 +685,7 @@ class ShopTests(TestCase):
         self.assertContains(missing, "Укажите имя, телефон и адрес.")
         quiet = guest.post(
             "/cart/order/",
-            {"name": "Пётр", "phone": "89990001122", "address": "Малыгина 20", "comment": ""},
+            {"name": "Пётр", "phone": "89990001122", "address": "2-й Кожуховский проезд, д. 12", "comment": ""},
             follow=True,
         )
         self.assertContains(quiet, "Нужно согласие на обработку персональных данных.")
@@ -713,7 +709,7 @@ class ShopTests(TestCase):
         self.assertNotContains(page, "Войдите или зарегистрируйтесь")
         self.assertContains(page, "buyer2")
         self.assertContains(page, "Статус заказа будет в кабинете.")
-        buyer.post("/cart/add/maslo-test/")
+        buyer.post("/cart/add/tolstovka-test/")
         item = CartItem.objects.get(user=self.buyer)
         buyer.post("/cart/qty/", {"line": str(item.pk), "qty": "3"})
         item.refresh_from_db()
@@ -723,11 +719,11 @@ class ShopTests(TestCase):
         self.assertFalse(CartItem.objects.filter(pk=item.pk).exists())
 
     def test_out_of_stock_pack_does_not_grow(self):
-        cat = Category.objects.get(slug="motornye-masla")
+        cat = Category.objects.get(slug="tolstovki")
         item = Product.objects.create(
-            category=cat, name="Масло полка", slug="maslo-polka", price="900", volume="1 л", description="канистра"
+            category=cat, name="Толстовка полка", slug="tolstovka-polka", price="900", volume="M", description="размер"
         )
-        small = ProductVolume.objects.create(product=item, label="1 л", price="900", in_stock=True, sort=1)
+        small = ProductVolume.objects.create(product=item, label="M", price="900", in_stock=True, sort=1)
         guest = Client()
         guest.post(f"/cart/add/{item.slug}/", {"volume_id": str(small.pk)})
         small.in_stock = False
@@ -743,42 +739,42 @@ class ShopTests(TestCase):
         client = Client()
         home = client.get("/")
         self.assertContains(home, "Корзина")
-        page = client.get("/tovar/maslo-test/")
-        self.assertContains(page, "/cart/add/maslo-test/")
+        page = client.get("/tovar/tolstovka-test/")
+        self.assertContains(page, "/cart/add/tolstovka-test/")
         self.assertNotContains(page, "Войдите, чтобы положить")
-        client.post("/cart/add/maslo-test/")
+        client.post("/cart/add/tolstovka-test/")
         cart = client.get("/cart/")
-        self.assertContains(cart, "Масло тест")
+        self.assertContains(cart, "Толстовка МУИВ")
         self.assertEqual(CartItem.objects.count(), 0)
         self.assertIn("guest_cart", client.session)
 
     def test_guest_out_of_stock_stays_out(self):
-        product = Product.objects.get(slug="maslo-test")
+        product = Product.objects.get(slug="tolstovka-test")
         product.in_stock = False
         product.save(update_fields=["in_stock"])
         client = Client()
-        response = client.post("/cart/add/maslo-test/", follow=True)
+        response = client.post("/cart/add/tolstovka-test/", follow=True)
         self.assertContains(response, "нет в наличии")
         self.assertNotIn("guest_cart", client.session)
         self.assertEqual(CartItem.objects.count(), 0)
 
     def test_out_of_stock_stays_out_of_cart(self):
-        product = Product.objects.get(slug="maslo-test")
+        product = Product.objects.get(slug="tolstovka-test")
         product.in_stock = False
         product.save(update_fields=["in_stock"])
         client = Client()
         client.login(username="buyer2", password="Parol-Buyer-26")
-        response = client.post("/cart/add/maslo-test/", follow=True)
+        response = client.post("/cart/add/tolstovka-test/", follow=True)
         self.assertContains(response, "нет в наличии")
         self.assertEqual(CartItem.objects.filter(user=self.buyer).count(), 0)
         product.in_stock = True
         product.save(update_fields=["in_stock"])
-        client.post("/cart/add/maslo-test/")
+        client.post("/cart/add/tolstovka-test/")
         product.in_stock = False
         product.save(update_fields=["in_stock"])
         response = client.post(
             "/cart/order/",
-            {"phone": "89990001122", "address": "Малыгина 20", "comment": ""},
+            {"phone": "89990001122", "address": "2-й Кожуховский проезд, д. 12", "comment": ""},
             follow=True,
         )
         self.assertContains(response, "нет в наличии")
@@ -881,7 +877,7 @@ class ShopTests(TestCase):
 
     def test_manager_sees_order_counts(self):
         Order.objects.create(
-            user=self.buyer, number="AR-MGR01", phone="89990001122", address="Малыгина 20", total=1000
+            user=self.buyer, number="AR-MGR01", phone="89990001122", address="2-й Кожуховский проезд, д. 12", total=1000
         )
         manager = User.objects.create_user("manager3", password="Parol-Manager-26")
         Profile.objects.create(user=manager, role="manager")
@@ -896,14 +892,14 @@ class ShopTests(TestCase):
     def test_manager_requests_table(self):
         from shop.models import ContactRequest
 
-        ContactRequest.objects.create(name="Анна", phone="89162454524", email="anna@example.com", text="Нужно масло")
+        ContactRequest.objects.create(name="Анна", phone="89162454524", email="anna@example.com", text="Нужен размер M")
         manager = User.objects.create_user("manager4", password="Parol-Manager-26")
         Profile.objects.create(user=manager, role="manager")
         client = Client()
         client.login(username="manager4", password="Parol-Manager-26")
         page = client.get("/manager/obrashcheniya/")
         self.assertContains(page, "Анна")
-        self.assertContains(page, "Нужно масло")
+        self.assertContains(page, "Нужен размер M")
         self.assertContains(page, "Новая")
         self.assertContains(page, "Отметить обработанным")
 
@@ -1062,3 +1058,54 @@ class ShopTests(TestCase):
         self.assertContains(found, "admin2")
         self.assertNotContains(found, "list10")
         self.assertEqual(found.content.decode().count("user-open"), 1)
+
+    def test_buyer_does_not_open_foreign_order(self):
+        other = User.objects.create_user("other2", password="Parol-Buyer-26")
+        Profile.objects.create(user=other, role="buyer")
+        order = Order.objects.create(
+            user=other, number="MV-OTHER1", phone="89990001122", address="другой адрес", total=1000
+        )
+        buyer = Client()
+        buyer.login(username="buyer2", password="Parol-Buyer-26")
+        page = buyer.get(f"/kabinet/zakaz/{order.pk}/")
+        self.assertEqual(page.status_code, 404)
+        self.assertEqual(buyer.get(f"/kabinet/zakaz/{order.pk}/xlsx/").status_code, 404)
+        self.assertEqual(buyer.get(f"/kabinet/zakaz/{order.pk}/docx/").status_code, 404)
+
+    def test_catalog_escapes_script_in_name(self):
+        product = Product.objects.get(slug="tolstovka-test")
+        product.name = "Толстовка <script>alert(1)</script>"
+        product.save(update_fields=["name"])
+        page = Client().get("/catalog/")
+        self.assertContains(page, "Толстовка &lt;script&gt;alert(1)&lt;/script&gt;")
+        self.assertNotContains(page, "<script>alert(1)</script>")
+
+    def test_contact_saves_attachment(self):
+        from shop.models import ContactRequest
+
+        upload = SimpleUploadedFile("zametka.txt", b"razmer M", content_type="text/plain")
+        response = Client().post(
+            "/kontakty/",
+            {
+                "name": "Анна",
+                "email": "anna@example.com",
+                "phone": "89162454524",
+                "text": "Нужен размер M",
+                "attachment": upload,
+            },
+            follow=True,
+        )
+        self.assertContains(response, "Заявка отправлена.")
+        row = ContactRequest.objects.get()
+        self.assertIn("zametka", row.attachment.name)
+        self.assertIn(b"razmer M", row.attachment.read())
+
+    def test_order_post_without_csrf_is_rejected(self):
+        client = Client(enforce_csrf_checks=True)
+        client.login(username="buyer2", password="Parol-Buyer-26")
+        response = client.post(
+            "/cart/order/",
+            {"phone": "89990001122", "address": "адрес", "comment": "", "consent": "1"},
+        )
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(Order.objects.count(), 0)

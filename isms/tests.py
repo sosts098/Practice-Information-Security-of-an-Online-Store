@@ -16,9 +16,9 @@ class AnomalyTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("pokup", password="Parol-Buyer-26")
         Profile.objects.create(user=self.user, role="buyer")
-        cat = Category.objects.create(name="Масла", slug="masla-test")
+        cat = Category.objects.create(name="Толстовки", slug="tolstovki")
         self.product = Product.objects.create(
-            category=cat, name="Канистра", slug="kanistra", price="1000", description="масло"
+            category=cat, name="Толстовка", slug="tolstovka-test", price="1000", description="размер M"
         )
 
     def test_nine_fails_no_incident(self):
@@ -49,7 +49,7 @@ class AnomalyTests(TestCase):
         client.post(f"/cart/add/{self.product.slug}/")
         response = client.post(
             "/cart/order/",
-            {"phone": "89162454524", "address": "Малыгина 20", "comment": "", "consent": "1"},
+            {"phone": "89162454524", "address": "2-й Кожуховский проезд, д. 12", "comment": "", "consent": "1"},
         )
         self.assertEqual(response.status_code, 302)
         order = Order.objects.get()

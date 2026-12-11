@@ -9,20 +9,21 @@ def _blob(item):
     return " ".join([item.name or "", item.brand or "", item.volume or "", item.description or ""]).casefold()
 
 
+LIVE_SECTIONS = ["tolstovki", "kantselyariya", "kursy", "meropriyatiya"]
+
+
 def shop_products():
-    """Товары витрины. Старые масла остаются в заказах, в каталог не попадают."""
+    """Товары витрины: мерч, курсы и мероприятия."""
     return (
         Product.objects.select_related("category")
         .prefetch_related("images", "volumes")
-        .exclude(slug__startswith="totek-")
-        .exclude(slug__startswith="grin-")
+        .filter(category__slug__in=LIVE_SECTIONS)
     )
 
 
 def shop_categories():
-    """Разделы мерча и курсов. Старые разделы масел в меню каталога не показываю."""
-    old = ["motornye-masla", "prisadki", "promyvka", "avtohimiya"]
-    return Category.objects.exclude(slug__in=old)
+    """Разделы мерча, курсов и мероприятий."""
+    return Category.objects.filter(slug__in=LIVE_SECTIONS)
 
 
 def goods_query(text="", brand=""):

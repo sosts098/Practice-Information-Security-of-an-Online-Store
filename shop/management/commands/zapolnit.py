@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.utils.crypto import get_random_string
 
 from isms.models import InfoAsset, RiskItem
@@ -21,7 +21,6 @@ from shop.models import (
     ProductVolume,
     Profile,
     Review,
-    Storefront,
     sync_default_pack,
 )
 
@@ -39,7 +38,7 @@ GOODS = [
 ]
 
 
-# Размер или вид вместо фасовки канистры: подпись, цена, старая цена, наличие.
+# Размер толстовки или вид позиции: подпись, цена, старая цена, наличие.
 PACKS = {
     "tolstovka-kafedra": [("S", "2500", "", True), ("M", "2500", "2700", True), ("L", "2700", "", True), ("XL", "2700", "", True)],
     "bloknot-kafedra": [("A5", "350", "", True)],
@@ -60,7 +59,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--katalog",
             action="store_true",
-            help="Обновить витрину и убрать старые масла, пароли учёток не менять.",
+            help="Обновить витрину текущего каталога, пароли учёток не менять.",
         )
 
     def handle(self, *args, **options):
@@ -103,12 +102,6 @@ class Command(BaseCommand):
                 )
             sync_default_pack(product)
         self._drop_old()
-        face = Storefront.objects.filter(pk=1).first()
-        oily = ("тотек", "масл", "малыгина", "учебн", "практик")
-        if face and any(word in f"{face.title} {face.lead}".casefold() for word in oily):
-            face.title = ""
-            face.lead = ""
-            face.save(update_fields=["title", "lead"])
         if not options["katalog"]:
             self._users()
         self._texts()
@@ -148,40 +141,15 @@ class Command(BaseCommand):
         review.save(update_fields=["text"])
 
     def _drop_old(self):
-        """Убираю масла, старые заказы и отзывы. Пароли учёток здесь не трогаю."""
-        old_sections = ["motornye-masla", "prisadki", "promyvka", "avtohimiya"]
+        """Оставляю только позиции текущего каталога. Пароли учёток не трогаю."""
         keep = [row[2] for row in GOODS]
-        oil = Product.objects.exclude(slug__in=keep).filter(
-            Q(slug__startswith="totek-")
-            | Q(slug__startswith="grin-")
-            | Q(category__slug__in=old_sections)
-            | Q(brand__in=["ТОТЕК", "GREENOL", "Тотек"])
-            | Q(name__icontains="масл")
-            | Q(name__icontains="тотек")
-            | Q(name__icontains="присад")
-            | Q(name__icontains="greenol")
-            | Q(name__icontains="гринол")
-        )
-        OrderLine.objects.filter(
-            Q(product__in=oil)
-            | Q(title__icontains="тотек")
-            | Q(title__icontains="greenol")
-            | Q(title__icontains="присад")
-            | Q(title__icontains="5W")
-            | Q(title__icontains="масл")
-        ).delete()
-        CartItem.objects.filter(product__in=oil).delete()
-        oil.delete()
+        live = ["tolstovki", "kantselyariya", "kursy", "meropriyatiya"]
+        gone = Product.objects.exclude(slug__in=keep)
+        OrderLine.objects.filter(product__in=gone).delete()
+        CartItem.objects.filter(product__in=gone).delete()
+        gone.delete()
         Order.objects.annotate(line_count=Count("lines")).filter(line_count=0).delete()
-        Category.objects.filter(slug__in=old_sections).delete()
-        Review.objects.filter(
-            Q(text__icontains="5W30")
-            | Q(text__icontains="Малыгина")
-            | Q(text__icontains="канистр")
-            | Q(text__icontains="Тотек")
-            | Q(text__icontains="тотек")
-            | Q(text__icontains="масл")
-        ).delete()
+        Category.objects.exclude(slug__in=live).delete()
         for order in Order.objects.filter(number__startswith="AR-"):
             fresh = "MV-" + order.number[3:]
             if Order.objects.filter(number=fresh).exclude(pk=order.pk).exists():
